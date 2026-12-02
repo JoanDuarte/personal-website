@@ -2,8 +2,7 @@
 /* eslint-disable react-hooks/immutability */
 
 import { useEffect, useMemo, useRef } from "react"
-import { useTexture } from "@react-three/drei"
-import { Canvas, useFrame, useThree } from "@react-three/fiber"
+import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber"
 import * as THREE from "three"
 
 export type AgentState = null | "thinking" | "listening" | "talking"
@@ -99,8 +98,11 @@ function Scene({
   const targetColor1Ref = useRef(new THREE.Color(colors[0]))
   const targetColor2Ref = useRef(new THREE.Color(colors[1]))
   const animSpeedRef = useRef(0.1)
-  const perlinNoiseTexture = useTexture(
-    "https://storage.googleapis.com/eleven-public-cdn/images/perlin-noise.png"
+  const perlinNoiseTexture = useLoader(
+    THREE.TextureLoader,
+    // Self-hosted copy of ElevenLabs' texture, so the orb does not wait on a
+    // second origin.
+    "/images/perlin-noise.png"
   )
 
   const agentRef = useRef<AgentState>(agentState)

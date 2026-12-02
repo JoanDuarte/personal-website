@@ -147,8 +147,8 @@ person explaining what happened, not as marketing copy or a list of punchlines.
 ## Technology and Content Constraints
 
 **Stack.** Next.js 16 (App Router, Turbopack), React 19, Tailwind CSS v4, TypeScript
-in strict mode, `bun` as package manager and runtime. The page's entrance uses the
-`motion` package, imported from `motion/react`. The grid behind the page is plain
+in strict mode, `bun` as package manager and runtime. The page's entrance is a CSS
+keyframe, so the text paints without JavaScript. The grid behind the page is plain
 three.js; the orb is react-three-fiber. React StrictMode is off in
 `next.config.ts` for the reason recorded there: under StrictMode's simulated
 remount, fiber 9.5 marks the orb's root inactive and force-loses its WebGL context
@@ -195,7 +195,7 @@ not go on the page; the orb can say it.
      in the tree for months after its last caller left, and to five shadcn
      components and seven dependencies when the page became one screen.
 2. `bun run build` MUST pass. Vercel runs it on every deploy; run it locally for
-   anything touching `next.config.ts`, the metadata image routes, or MDX. Do not
+   anything touching `next.config.ts`, the metadata image routes. Do not
    run it while `bun dev` is running: the two fight over `.next` and the build
    fails on a font lookup that has nothing to do with fonts.
 3. If a rendered page changed, it MUST be opened in a browser and exercised

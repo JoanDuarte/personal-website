@@ -40,11 +40,6 @@ the minimum is 4.5 and `--text-tertiary` is the tightest at 5.02.
 | `--primary-foreground` | `oklch(0.145 0.004 260)` | kept for the outline utilities |
 | `--ring` | `oklch(0.75 0.13 66)` | focus ring |
 
-`--surface`, `--border-hover`, `--muted-foreground` and `--destructive` are
-still in `globals.css` under a comment: `/chess` uses them, and `/chess` leaves
-in its own pull request. Nothing on the home page may use them. The
-`--chess-*` block is the same story.
-
 **Rules.** No hardcoded `rgba`. Borders are opaque oklch. Colors derived from a
 token (the vignette behind the text) use relative color syntax,
 `oklch(from var(--background) l c h / a)`, not a second literal. The grid reads
@@ -98,7 +93,10 @@ label under it is rendered by the page from the session state:
 | talking | Joan is talking | `--primary` |
 | error | Voice unavailable, plus one truncated line of detail | `--text-tertiary` |
 
-Clicking during a session ends it. If the orb's module never loads, if the
+The orb and the grid are mounted once the entrance has finished and the
+browser is idle, so three.js never competes with the text for the first
+second, and the ElevenLabs client is fetched when the pointer or focus
+reaches the button, not on load. Clicking during a session ends it. If the orb's module never loads, if the
 agent id is missing, or if it throws, a 56px disc in `--primary` at 25% takes
 its place and the label stays "Talk to me". The page never waits on the
 session.
@@ -130,12 +128,14 @@ opacity 0.12, fog from 20 to 180 in `--background`, camera at `(0, 4, 40)`.
 Three things move, and nothing else:
 
 1. **The entrance.** On load, the header block, the name, the line, each fact
-   row and the socials fade in top to bottom with an 8px rise: `motion`
-   variants, `staggerChildren 0.06`, `delayChildren 0.1`, `duration 0.5`, ease
-   `[0.22, 1, 0.36, 1]`. About a second in total. Every animated element
-   carries `data-reveal`; the `MotionConfig reducedMotion="user"` provider makes
-   it instant under reduced motion, and the `<noscript>` rule in `layout.tsx`
-   plus the CSS fallback keep it visible without JavaScript.
+   row and the socials fade in top to bottom with an 8px rise: a CSS
+   keyframe (`.reveal` in `globals.css`), 0.06s between elements after a 0.1s
+   delay, 0.5s each, ease `cubic-bezier(0.22, 1, 0.36, 1)`. About a second in
+   total. Each element sets `--i`, its place in the order. It is CSS so the
+   text is in the first paint and never waits on JavaScript; it was `motion`
+   variants until December 2026, which put `opacity: 0` in the server HTML and
+   kept the page blank until the whole bundle had run. Under reduced motion
+   the animation is off entirely.
 2. **The grid**, as above.
 3. **The orb**, which owns its own idle animation.
 

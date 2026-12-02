@@ -1,6 +1,3 @@
-"use client";
-
-import { motion, type Variants } from "motion/react";
 import projects from "@/data/projects.json";
 
 // The five rows of the page. Project names are looked up in projects.json so
@@ -55,7 +52,7 @@ function span(date: string): [number, number | null] {
   return [start, Number(b)];
 }
 
-export function dateLabel(row: FactRow): string {
+function dateLabel(row: FactRow): string {
   if (row.label) return row.label;
   const spans = row.projects.map((n) => span(project(n).date));
   const start = Math.min(...spans.map(([s]) => s));
@@ -83,15 +80,15 @@ function Name({ name }: { name: string }) {
   );
 }
 
-export function Facts({ item }: { item?: Variants }) {
+// `first` is the row's place in the page's entrance order (see .reveal).
+export function Facts({ first }: { first: number }) {
   return (
     <ul className="mb-7 list-none p-0">
-      {rows.map((row) => (
-        <motion.li
+      {rows.map((row, i) => (
+        <li
           key={row.text}
-          variants={item}
-          data-reveal
-          className="mb-1.5 text-foreground max-[480px]:mb-3"
+          style={{ "--i": first + i } as React.CSSProperties}
+          className="reveal mb-1.5 text-foreground max-[480px]:mb-3"
         >
           <span className="inline-block w-[10ch] text-text-tertiary max-[480px]:block max-[480px]:w-auto">
             {dateLabel(row)}
@@ -106,7 +103,7 @@ export function Facts({ item }: { item?: Variants }) {
             {row.projects.length > 0 && !row.text.startsWith(".") ? " " : ""}
             {row.text}
           </span>
-        </motion.li>
+        </li>
       ))}
     </ul>
   );

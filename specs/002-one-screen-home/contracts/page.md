@@ -8,7 +8,7 @@ each line against the rendered page.
 ```text
 <main>  h-dvh, overflow-hidden, flex, items-center
   <GridBackground/>            fixed, inset 0, z -1, aria-hidden; absent without WebGL
-  <div data-reveal>            column, max-w 560px, centered, vignette behind
+  <div>                        column, max-w 560px, centered, vignette behind
     <header> centered
       <button aria-label="Talk to Joan"> 56px orb (dynamic import, skeleton while loading)
       <p> label                "Talk to me" | "Requesting microphone…" | "Listening" |
@@ -55,7 +55,7 @@ color at reduced alpha via `text-decoration-color`; hover sets it to `--primary`
 | reduced motion | one static frame, no parallax | none | as above |
 | no WebGL | not rendered | as default | as above |
 | orb module fails | not affected | as default | Talk to me (click does nothing) |
-| JavaScript off | not rendered | `[data-reveal]` forced visible | Talk to me |
+| JavaScript off | not rendered | as default (it is CSS) | Talk to me |
 
 ## Viewport
 

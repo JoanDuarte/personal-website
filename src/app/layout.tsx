@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import bio from "@/data/bio.json";
 import { Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
-import { MotionProvider } from "@/components/motion/motion-provider";
 import "./globals.css";
 
 // One typeface for the whole page. Geist Mono was already here for metadata;
@@ -47,13 +46,7 @@ export default function RootLayout({
       className={`${geistMono.variable} dark antialiased bg-background`}
     >
       <body className="min-h-dvh text-foreground">
-        {/* Motion writes the `initial` state (opacity 0) into the server HTML.
-            Without JavaScript nothing would ever animate it back, so this rule
-            makes every animated element visible for that reader. */}
-        <noscript>
-          <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
-        </noscript>
-        <MotionProvider>{children}</MotionProvider>
+        {children}
         <Analytics />
       </body>
     </html>
