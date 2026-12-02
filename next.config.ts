@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-import createMDX from "@next/mdx";
 
 const nextConfig: NextConfig = {
   // Off on purpose, and only for development. StrictMode's simulated
@@ -9,7 +8,6 @@ const nextConfig: NextConfig = {
   // and fine in production. Turn this back on when fiber handles the
   // simulated remount; check by running dev with it on and looking at the orb.
   reactStrictMode: false,
-  pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
   // The metadata image routes read these off disk at request time. Path joins
   // built from process.cwd() are invisible to build-time tracing, so they have
   // to be declared or they get left out of the deployed function bundles.
@@ -20,6 +18,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-const withMDX = createMDX({});
-
-export default withMDX(nextConfig);
+export default nextConfig;

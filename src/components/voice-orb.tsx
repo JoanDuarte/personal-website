@@ -1,14 +1,20 @@
 "use client";
 
-import { Conversation, type VoiceConversation } from "@elevenlabs/client";
+import type { VoiceConversation } from "@elevenlabs/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import agents from "../../agents.json";
 import { Orb, type AgentState } from "@/components/ui/orb";
+import { OrbSkeleton } from "@/components/orb-skeleton";
 
 export type OrbStatus = "idle" | "connecting" | "listening" | "talking" | "error";
 
 const fallbackAgentId = agents.agents[0]?.id ?? "";
 const agentId = process.env.NEXT_PUBLIC_ELEVENLABS_AGENT_ID ?? fallbackAgentId;
+
+// The ElevenLabs client brings WebRTC with it and is most of the page's
+// JavaScript, so it is fetched when someone reaches for the orb rather than on
+// load. Hovering or focusing the button starts the download; the click awaits it.
+const loadClient = () => import("@elevenlabs/client");
 
 // The orb only moves while someone is talking; between words the grid would
 // go flat, so the activity the grid sees never drops under this while a
@@ -26,12 +32,6 @@ function getAgentState(status: OrbStatus): AgentState {
     default:
       return null;
   }
-}
-
-// The disc the page shows while the orb's module loads, if the agent id is
-// missing, or if the orb throws. Same size, same place, so nothing shifts.
-export function OrbSkeleton() {
-  return <div aria-hidden className="h-14 w-14 rounded-full bg-primary/25" />;
 }
 
 export function VoiceOrb({
@@ -87,6 +87,7 @@ export function VoiceOrb({
     setStatus("connecting");
 
     try {
+      const { Conversation } = await loadClient();
       const conversation = await Conversation.startSession({
         agentId,
         connectionType: "webrtc",
@@ -162,6 +163,8 @@ export function VoiceOrb({
     <button
       type="button"
       onClick={() => void handleActivate()}
+      onPointerEnter={() => void loadClient().catch(() => {})}
+      onFocus={() => void loadClient().catch(() => {})}
       aria-label={open ? "End the conversation" : "Talk to Joan"}
       aria-pressed={open}
       className="group h-14 w-14 cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"

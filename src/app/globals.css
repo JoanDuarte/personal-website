@@ -10,13 +10,6 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-ring: var(--ring);
   --font-mono: var(--font-geist-mono);
-
-  /* Used only by /chess, which is leaving in its own pull request. They are
-     not measured by design:contrast and nothing on the home page may use them. */
-  --color-surface: var(--surface);
-  --color-border-hover: var(--border-hover);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-destructive: var(--destructive);
 }
 
 :root {
@@ -33,29 +26,6 @@
   --primary: oklch(0.8370 0.1280 66.2900);
   --primary-foreground: oklch(0.145 0.004 260);
   --ring: oklch(0.75 0.13 66);
-
-  /* /chess only. See the note in @theme above. */
-  --surface: oklch(0.18 0.004 260);
-  --border-hover: oklch(0.36 0.005 260);
-  --muted-foreground: oklch(0.70 0.006 260);
-  --destructive: oklch(0.6368 0.2078 25.3313);
-
-  /* Chess board. Warm woods rather than the usual green/beige, so the board
-     reads as part of the page instead of an embedded widget.
-
-     The lightness gaps are the constraint, not the hue. An earlier pass sat the
-     dark square at 0.385 against a 0.205 black piece: a gap of 0.18 that held up
-     in a zoomed screenshot and collapsed at the size the board actually renders,
-     where a knight on b8 disappeared into its own square. Every piece-on-square
-     pair now clears 0.25. */
-  --chess-light: oklch(0.76 0.038 76);
-  --chess-dark: oklch(0.45 0.042 58);
-  --chess-piece-light: oklch(0.97 0.012 90);
-  --chess-piece-dark: oklch(0.19 0.01 60);
-  --chess-selected: oklch(0.837 0.128 66.29 / 0.55);
-  --chess-last: oklch(0.837 0.128 66.29 / 0.25);
-  --chess-focus: oklch(0.837 0.128 66.29 / 0.4);
-  --chess-danger: oklch(0.6368 0.2078 25.3313 / 0.45);
 }
 
 @layer base {
@@ -102,13 +72,24 @@ body::before {
   );
 }
 
+/* The entrance. Plain CSS so the text paints with the HTML and never waits on
+   JavaScript: each element sets --i, its place in the top-to-bottom order. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.reveal {
+  animation: reveal 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(0.1s + var(--i, 0) * 0.06s);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  /* Motion's MotionConfig already collapses the entrance to its final state;
-     this guarantees it even if the provider is missing. The no-JavaScript case
-     is handled by the <noscript> style in layout.tsx. */
-  [data-reveal] {
-    opacity: 1 !important;
-    transform: none !important;
+  /* No entrance at all, rather than a short one: the delay would still hide
+     the last rows for half a second. */
+  .reveal {
+    animation: none;
   }
 
   *, *::before, *::after {

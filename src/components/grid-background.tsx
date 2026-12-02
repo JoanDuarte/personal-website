@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useReducedMotion } from "motion/react";
 import * as THREE from "three";
 
 // A wireframe plane in perspective, receding into fog, sliding toward the
@@ -43,12 +42,13 @@ function hasWebGL(): boolean {
 }
 
 export function GridBackground({ activityRef }: Props) {
-  const reduced = useReducedMotion() ?? false;
   const host = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = host.current;
     if (!el || !hasWebGL()) return;
+    // Read once at mount; a visitor who flips the setting sees it on reload.
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -84,9 +84,12 @@ export function GridBackground({ activityRef }: Props) {
         const x = base[i];
         const yw = base[i + 1] - slide;
         pos[i + 2] =
-          Math.sin(x * 0.08 + time * 0.4) * 1.2 +
-          Math.cos(yw * 0.1 + time * 0.3) * 1.2 +
-          activity * Math.sin(Math.hypot(x, yw) * 0.3 - time * 5) * 2.5;
+          Math.sin(x * 0.08 + time * 0.4) * 1.2 + Math.cos(yw * 0.1 + time * 0.3) * 1.2;
+        // The ripple is only there while the orb has a session open; skipping
+        // it otherwise is about half of the per-frame work.
+        if (activity > 0.001) {
+          pos[i + 2] += activity * Math.sin(Math.hypot(x, yw) * 0.3 - time * 5) * 2.5;
+        }
       }
       geometry.attributes.position.needsUpdate = true;
       material.opacity = IDLE_OPACITY + activity * IDLE_OPACITY;
@@ -161,7 +164,7 @@ export function GridBackground({ activityRef }: Props) {
       renderer.dispose();
       el.removeChild(renderer.domElement);
     };
-  }, [reduced, activityRef]);
+  }, [activityRef]);
 
   return <div ref={host} aria-hidden className="pointer-events-none fixed inset-0 -z-10" />;
 }

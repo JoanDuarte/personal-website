@@ -2,6 +2,80 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.0] - 2026-12-02
+
+Joan said the page felt slow and asked for the repo to be cleaned up. This
+release is both.
+
+The text was in the HTML but invisible until all the JavaScript had run.
+`motion` writes the entrance's starting state, `opacity: 0`, into the server
+markup, so the name and the fact rows waited on hydration, and hydration waited
+on about 650 KB of gzipped script. Most of that was not needed to show text:
+`home.tsx` imported the orb's placeholder disc from `voice-orb.tsx`, which
+statically imports the orb, so three.js, react-three-fiber and the ElevenLabs
+client with its WebRTC stack all landed in the page's own bundle.
+
+Measured with Lighthouse (mobile profile: slow 4G, 4x CPU) against
+`bun run start` on the same machine. Before is a single run; after is three
+runs of the final build, which agreed with each other.
+
+| | Before | After |
+|---|---|---|
+| Performance score | 42 | 96 |
+| First contentful paint | 3.9s | 0.8s |
+| Largest contentful paint | 5.3s | 2.7s |
+| Total blocking time | 2,900ms | 30 to 80ms |
+| First paint, unthrottled | 887ms | about 90ms |
+| Script in the HTML, gzipped | about 650 KB | 189 KB |
+
+An intermediate build mounted the orb and the grid at the first idle moment,
+which fell in the middle of the entrance. It scored between 66 and 84 with a
+largest contentful paint of 4.2s, because three.js was parsing while the text
+was still fading in. Waiting for the entrance to finish first is what took it
+to 96. The cost is that the orb and the grid appear about a second after the
+text rather than with it.
+
+### Changed
+- The entrance is a CSS keyframe (`.reveal`, ordered by `--i`) with the same
+  timing and curve. `home.tsx` and `facts.tsx` are server components now
+- The orb and the grid mount once the entrance has finished and the browser
+  is idle, from the new
+  `voice-stage.tsx`, behind `React.lazy`. `next/dynamic` was tried first and
+  still put the chunks in the HTML as scripts
+- `@elevenlabs/client` is fetched on hover, focus or click of the orb, not on
+  load
+- The orb's noise texture is served from `public/images/perlin-noise.png`
+  instead of ElevenLabs' storage bucket, loaded with fiber's `useLoader`
+- The grid skips the ripple term while no session is open, about half of its
+  per-frame arithmetic, and reads `prefers-reduced-motion` with `matchMedia`
+
+### Removed
+- `motion` and `@react-three/drei` (drei was there for one `useTexture` call),
+  `motion-provider.tsx`, the `data-reveal` attribute and the `<noscript>` rule
+  that existed to undo `opacity: 0` for readers without JavaScript
+
+- `/chess`, at Joan's request: the trainer, `src/lib/chess/`,
+  `src/components/chess/`, the chess.com proxy route, the six scripts under
+  `scripts/chess/`, the vendored Stockfish build (7 MB in `public/engine/`),
+  `chess.js`, the `--chess-*` and `/chess`-only color tokens, the chess step in
+  CI and the lint and knip exceptions that existed for the engine. A branch
+  removed it in September and was never merged; this is that removal landing.
+  Chess as something Joan does is still on the page and in `joan-kb.md`
+- `/blog` and its one post, `mdx-components.tsx`, the four MDX packages and the
+  MDX wrapper in `next.config.ts`. Nothing on the page linked to it
+- `specs/001-premium-home-redesign/`, the spec for the September design that
+  002 replaced. It is in git history
+- The chess items in `TODOS.md`, and the chess sections of `README.md` and
+  `AGENTS.md`
+
+### Verified
+- Driven in Chrome against the production build and against `bun dev`: no
+  scroll at 1440×900, 1280×720 and 390×844, the orb renders amber in both, the
+  grid draws, a click opens a session ("Listening") and a second click ends it. The
+  entrance runs as nine staggered animations; under reduced motion there are
+  none and the grid is one still frame; with JavaScript off the text, the disc
+  and "Talk to me" all show
+
 ## [1.0.0] - 2026-11-05
 
 The home page is one screen now. Joan looked at the September design two months
@@ -68,6 +142,20 @@ glyphs, a serif, a pill button under the tagline) are in
   AGENTS updated to the new file layout
 - The Open Graph and Twitter cards are the page: name and line in Geist Mono on
   the background color, no photo. Title and description come from `bio.json`
+
+- `/chess`, at Joan's request: the trainer, `src/lib/chess/`,
+  `src/components/chess/`, the chess.com proxy route, the six scripts under
+  `scripts/chess/`, the vendored Stockfish build (7 MB in `public/engine/`),
+  `chess.js`, the `--chess-*` and `/chess`-only color tokens, the chess step in
+  CI and the lint and knip exceptions that existed for the engine. A branch
+  removed it in September and was never merged; this is that removal landing.
+  Chess as something Joan does is still on the page and in `joan-kb.md`
+- `/blog` and its one post, `mdx-components.tsx`, the four MDX packages and the
+  MDX wrapper in `next.config.ts`. Nothing on the page linked to it
+- `specs/001-premium-home-redesign/`, the spec for the September design that
+  002 replaced. It is in git history
+- The chess items in `TODOS.md`, and the chess sections of `README.md` and
+  `AGENTS.md`
 
 ### Verified
 - `bun run check` and `bun run build` clean. `bun run design:contrast`: foreground
