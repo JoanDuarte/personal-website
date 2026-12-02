@@ -44,3 +44,6 @@ next-env.d.ts
 
 # claude code local settings (may hold credentials)
 .claude/settings.local.json
+
+# firecrawl CLI scratch output
+.firecrawl/
