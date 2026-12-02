@@ -17,17 +17,16 @@ each line against the rendered page.
       <h1> Joan Mateo Duarte Politi
       <p> Co-founder of Catherby. Building an agentic operating system for a farm's back office.
     <ul> left-aligned
-      <li> <span date> 2026–     <a>Catherby</a> — with Franco Quattroqui. Agents running a farm's back office.
-      <li> <span date> 2026–     <a>Verelyn</a>, <a>Flare</a>, <a>Privé</a> — three products shipped this year. Two still earn.
-      <li> <span date> 2020–26   <a>Inception Crypto</a> — started at 21, dropped out for it. 150 ASICs. It funded everything after.
+      <li> <span date> 2026      <a>Catherby</a>, with Franco Quattroqui. Agents running a farm's back office.
+      <li> <span date> 2026      <a>Verelyn</a>, <a>Flare</a>, <a>Privé</a>. Three products shipped this year, two still earn.
+      <li> <span date> 2020–26   <a>Inception Crypto</a>. Started at 21, dropped out for it. 150 ASICs. It funded everything after.
       <li> <span date> 2022–26   <a>Stevay</a>, <a>DL3ARN</a>, <a>Clikan</a>, Aequsy, Bloorfy. The ones that didn't make it.
       <li> <span date> Argentine Math olympiads as a kid. Chess, still.
     <nav> centered              <a>GitHub</a> <a>LinkedIn</a> <a>X</a>
 ```
 
-Row 2's date is `2026–` by derivation (see data-model.md); the mockup said
-`2026`. Either is acceptable to the spec; the data-derived one ships unless Joan
-overrides it with a row label.
+An open-ended project shows its start year alone (`2026`, not `2026–`), and no
+row uses an em-dash; both were Joan's call in December 2026.
 
 ## Links
 
@@ -43,8 +42,7 @@ overrides it with a row label.
 | Clikan | (App Store URL in projects.json) | text-secondary |
 | GitHub, LinkedIn, X | the three URLs in today's footer | text-tertiary |
 
-All external links: `target="_blank" rel="noreferrer"`. Underline in the link's
-color at reduced alpha via `text-decoration-color`; hover sets it to `--primary`.
+All external links: `target="_blank" rel="noreferrer"`. Underline in `--text-tertiary` under every link via `text-decoration-color`; hover sets it to `--primary`.
 
 ## States and motion
 

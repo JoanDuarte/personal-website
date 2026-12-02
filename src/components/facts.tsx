@@ -2,7 +2,7 @@ import projects from "@/data/projects.json";
 
 // The five rows of the page. Project names are looked up in projects.json so
 // the links and the dates come from the data; the sentence after the names is
-// the only prose typed here. A row that names a project the file does not
+// the only prose typed here, and it brings its own leading punctuation. A row that names a project the file does not
 // have fails the build with the name, rather than shipping a dead link.
 
 type FactRow = {
@@ -14,15 +14,15 @@ type FactRow = {
 const rows: FactRow[] = [
   {
     projects: ["Catherby"],
-    text: "— with Franco Quattroqui. Agents running a farm's back office.",
+    text: ", with Franco Quattroqui. Agents running a farm's back office.",
   },
   {
     projects: ["Verelyn", "Flare", "Privé"],
-    text: "— three products shipped this year. Two still earn.",
+    text: ". Three products shipped this year, two still earn.",
   },
   {
     projects: ["Inception Crypto"],
-    text: "— started at 21, dropped out for it. 150 ASICs. It funded everything after.",
+    text: ". Started at 21, dropped out for it. 150 ASICs. It funded everything after.",
   },
   {
     projects: ["Stevay", "DL3ARN", "Clikan", "Aequsy", "Bloorfy"],
@@ -56,7 +56,7 @@ function dateLabel(row: FactRow): string {
   if (row.label) return row.label;
   const spans = row.projects.map((n) => span(project(n).date));
   const start = Math.min(...spans.map(([s]) => s));
-  if (spans.some(([, e]) => e === null)) return `${start}–`;
+  if (spans.some(([, e]) => e === null)) return `${start}`;
   const end = Math.max(...spans.map(([, e]) => e as number));
   return end === start ? `${start}` : `${start}–${String(end).slice(2)}`;
 }
@@ -72,7 +72,7 @@ function Name({ name }: { name: string }) {
       className={
         p.status === "active"
           ? "text-foreground underline decoration-text-tertiary underline-offset-[3px] hover:decoration-primary"
-          : "text-text-secondary underline decoration-border underline-offset-[3px] hover:decoration-primary"
+          : "text-text-secondary underline decoration-text-tertiary underline-offset-[3px] hover:decoration-primary"
       }
     >
       {name}
@@ -100,7 +100,6 @@ export function Facts({ first }: { first: number }) {
             </span>
           ))}
           <span className="text-text-secondary">
-            {row.projects.length > 0 && !row.text.startsWith(".") ? " " : ""}
             {row.text}
           </span>
         </li>
