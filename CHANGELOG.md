@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.1] - 2026-12-02
+
+Joan looked at the page after the speed work and two things read wrong to him.
+Catherby looked underlined and Flare did not: both were, but past projects and
+the social links had their underline in `--border`, which is nearly the
+background color. And the rows had an em-dash after each name, which he reads
+as AI writing. Both were tried in a standalone mockup first and ported once he
+approved it.
+
+### Changed
+- Every link has the same underline, `--text-tertiary`. Active and past
+  projects differ only in the color of the text
+- The three rows that used an em-dash are rewritten with commas and periods
+- An open-ended project shows `2026` in the date column, not `2026–`
+
 ## [1.1.0] - 2026-12-02
 
 Joan said the page felt slow and asked for the repo to be cleaned up. This

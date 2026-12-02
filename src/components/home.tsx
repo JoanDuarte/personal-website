@@ -41,7 +41,7 @@ export function Home() {
               href={s.href}
               target="_blank"
               rel="noreferrer"
-              className="text-text-tertiary underline decoration-border underline-offset-[3px] hover:text-text-secondary hover:decoration-primary"
+              className="text-text-tertiary underline decoration-text-tertiary underline-offset-[3px] hover:text-text-secondary hover:decoration-primary"
             >
               {s.label}
             </a>

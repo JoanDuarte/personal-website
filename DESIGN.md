@@ -35,7 +35,7 @@ the minimum is 4.5 and `--text-tertiary` is the tightest at 5.02.
 | `--foreground` | `oklch(0.93 0.004 260)` | name, fact text, active project links |
 | `--text-secondary` | `oklch(0.70 0.006 260)` | positioning line, fact prose, past project links |
 | `--text-tertiary` | `oklch(0.60 0.006 260)` | date column, idle label, social links |
-| `--border` | `oklch(0.27 0.004 260)` | the only hairline; underline on past links and socials |
+| `--border` | `oklch(0.27 0.004 260)` | the only hairline |
 | `--primary` | `oklch(0.8370 0.1280 66.2900)` | orb colors, label while listening or talking |
 | `--primary-foreground` | `oklch(0.145 0.004 260)` | kept for the outline utilities |
 | `--ring` | `oklch(0.75 0.13 66)` | focus ring |
@@ -54,9 +54,11 @@ and no display face; Space Grotesk left with the old hero.
 - Everything else: 15px, line-height 1.6; 14px under 480px.
 - Positioning line, fact prose: `--text-secondary`. Dates, idle label, social
   links: `--text-tertiary`.
-- Links: underlined, `underline-offset` 3px, `text-decoration-color` in a
-  dimmer tone than the text (`--text-tertiary` under active project links,
-  `--border` under past ones and socials); hover turns the underline amber.
+- Links: underlined, `underline-offset` 3px, `text-decoration-color`
+  `--text-tertiary` under every link; hover turns the underline amber. Active
+  and past projects differ only in the color of the text. Past links and
+  socials used `--border` for the underline until December 2026, which was so
+  close to the background that Joan read Flare as not underlined at all.
 
 ## Layout
 
@@ -160,5 +162,7 @@ Geist Mono on the background color, no photo. Satori reads
 - Not a second hue. Amber is for the orb and the active label only.
 - Not lifeless. The grid and the orb are what moves, and they do move; the
   restraint is in the text, not in the absence of motion.
-- Not a place for em-dashes as decoration. The rows use one as punctuation
-  after a name, which is prose, not a separator.
+- Not a place for em-dashes, anywhere. The rows had one after each name and
+  Joan read them as AI writing; the sentences use commas and periods. The
+  only dash on the page is the en dash inside a year range (`2020–26`), and an
+  open-ended project shows its start year alone.
