@@ -1,0 +1,7 @@
+# Project-scoped Codex MCP servers, mirroring .mcp.json. Codex loads this only
+# after the repository is trusted. Credentials are per developer (codex mcp login)
+# and never live in this file.
+
+[mcp_servers.elevenlabs]
+url = "https://api.us.elevenlabs.io/v1/mcp"
+required = false
