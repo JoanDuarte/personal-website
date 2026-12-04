@@ -1,83 +1,167 @@
 {
-  "version": 1,
   "skills": {
+    "agents": {
+      "commit": "6be8ff288ff1cf1b89e7095f3d6b8a097b562df7",
+      "computedHash": "2ca8e9f8b520a98cbe5e032e12f28776e9474b90ade8ae67c5bc5d230ebdd75f",
+      "skillPath": "agents/SKILL.md",
+      "source": "elevenlabs/skills",
+      "sourceType": "github"
+    },
     "brandkit": {
-      "source": "Leonxlnx/taste-skill",
-      "sourceType": "github",
+      "computedHash": "c89a5763a53a705a6fb3a3af83796b10d2aa05faf7b8b8fe1db0589c454ba80e",
       "skillPath": "skills/brandkit/SKILL.md",
-      "computedHash": "b63012f3c3d21197e0185d3e9cc7ec40c589fb10e0b5a32a561739de31aa3f20"
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
     },
     "design-taste-frontend": {
-      "source": "Leonxlnx/taste-skill",
-      "sourceType": "github",
+      "computedHash": "44f5bbbf437a1d5d08f2540a3db55c2e930395cbdc029276819e942dc158217b",
       "skillPath": "skills/taste-skill/SKILL.md",
-      "computedHash": "6d838b246d0e35d0b53f4f23f98ba7a1dd561937e64f7d0c7553b0928e376c3e"
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
     },
     "design-taste-frontend-v1": {
-      "source": "Leonxlnx/taste-skill",
-      "sourceType": "github",
+      "computedHash": "ee02c3e557cee17595d2e896de2e4e4e142dbc7c20fb7628534e352331634a0c",
       "skillPath": "skills/taste-skill-v1/SKILL.md",
-      "computedHash": "d704ab912c4d0ca954ffa858983da755ae4cd5cad9ba22554db5557382f5bd34"
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
+    },
+    "dubbing": {
+      "commit": "6be8ff288ff1cf1b89e7095f3d6b8a097b562df7",
+      "computedHash": "02199ec6cbcb7387988149082c8a4412a0cf66f8feb85e26c77771cb487df798",
+      "skillPath": "dubbing/SKILL.md",
+      "source": "elevenlabs/skills",
+      "sourceType": "github"
     },
     "full-output-enforcement": {
-      "source": "Leonxlnx/taste-skill",
-      "sourceType": "github",
+      "computedHash": "9f39bf2e92322e91e2446f709b44537aaee222949dd5860c56eccb50d66331b3",
       "skillPath": "skills/output-skill/SKILL.md",
-      "computedHash": "26bd29ce4c5e02c7666b2d503609bf466bd32290822e91f0e984147048dbb924"
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
     },
     "gpt-taste": {
-      "source": "Leonxlnx/taste-skill",
-      "sourceType": "github",
+      "computedHash": "f0eefce6ce80f76a3645e0ad4cecfd45ef185fed1311e45b1b467d3fedc7bf52",
       "skillPath": "skills/gpt-tasteskill/SKILL.md",
-      "computedHash": "cc8f0c601d8240a124e1d11634351a2be7b8a72fd807c75e5b6bf7afcd5ddee0"
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
     },
     "high-end-visual-design": {
-      "source": "Leonxlnx/taste-skill",
-      "sourceType": "github",
+      "computedHash": "d5f1d07d14b1e72454e49c4de69adc65022f4eda0126e1902b84a2e0c3fec47b",
       "skillPath": "skills/soft-skill/SKILL.md",
-      "computedHash": "7db385e4c5370e5a7fca9704a1361b056e4504ea6a03924bb86f33a4f00b5c73"
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
     },
     "image-to-code": {
-      "source": "Leonxlnx/taste-skill",
-      "sourceType": "github",
+      "computedHash": "95eb38f750f046fafe47f4c053f2a075ed07f2ae1925774a6f435c81f503fba8",
       "skillPath": "skills/image-to-code-skill/SKILL.md",
-      "computedHash": "58517b03b2a01f4c9ba65861559d03df931400871bbc200978c975b24bb92c73"
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
     },
     "imagegen-frontend-mobile": {
-      "source": "Leonxlnx/taste-skill",
-      "sourceType": "github",
+      "computedHash": "bf3296b937c3fd58c9d1531983bb339ec86d612fe6db7eb5bb48935c838b27d3",
       "skillPath": "skills/imagegen-frontend-mobile/SKILL.md",
-      "computedHash": "9ab7f4f6ce66a3cff02bbf5894e5bd5af50bf5d6ef0adffdc88e8fab772fe44f"
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
     },
     "imagegen-frontend-web": {
-      "source": "Leonxlnx/taste-skill",
-      "sourceType": "github",
+      "computedHash": "5494a06e7bd76130ffad8d1f36d26fe28cdd53f3ba27f2f9f4525e487dc1b1bd",
       "skillPath": "skills/imagegen-frontend-web/SKILL.md",
-      "computedHash": "65f5ae59fa317567809438310b1c54f78cd133426deb43e4d3d4ca4c8f541628"
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
     },
     "industrial-brutalist-ui": {
-      "source": "Leonxlnx/taste-skill",
-      "sourceType": "github",
+      "computedHash": "5a181aaf5fcacff516dbc4773eca28d8cca472733b2b22687c9bf8d10ea73365",
       "skillPath": "skills/brutalist-skill/SKILL.md",
-      "computedHash": "8fc355c4aadb7d29c53ca28bc41be3cd6eea765d121e3737c4dc2d0f90a8effa"
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
     },
     "minimalist-ui": {
-      "source": "Leonxlnx/taste-skill",
-      "sourceType": "github",
+      "computedHash": "6fe7616c22141da6f52a9d7d55521d08c519d7de595f154d1d6358ecb988c9be",
       "skillPath": "skills/minimalist-skill/SKILL.md",
-      "computedHash": "08873a3131d3be27bef9bf3304b310b16b44ca6e3561aebe532797be3443f6bd"
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
+    },
+    "music": {
+      "commit": "6be8ff288ff1cf1b89e7095f3d6b8a097b562df7",
+      "computedHash": "526c5156d1c711c459c6ad8688a8bee245a6605545a59c0c46decc948337a701",
+      "skillPath": "music/SKILL.md",
+      "source": "elevenlabs/skills",
+      "sourceType": "github"
+    },
+    "onboarding": {
+      "commit": "6be8ff288ff1cf1b89e7095f3d6b8a097b562df7",
+      "computedHash": "0d119f0575e5b6f50528af2d0284cfbd0786935ccb130ad279b47ae3ea9d5a3d",
+      "skillPath": "onboarding/SKILL.md",
+      "source": "elevenlabs/skills",
+      "sourceType": "github"
+    },
+    "realtime": {
+      "commit": "6be8ff288ff1cf1b89e7095f3d6b8a097b562df7",
+      "computedHash": "8e31cd0fe0f10c17bad926431d993b61a52368498df43b8f1f89479543ffd6d3",
+      "skillPath": "realtime/SKILL.md",
+      "source": "elevenlabs/skills",
+      "sourceType": "github"
     },
     "redesign-existing-projects": {
-      "source": "Leonxlnx/taste-skill",
-      "sourceType": "github",
+      "computedHash": "a462c359ad5d5d2d96d18f9c1d2abefdf08318a1ec78f7852660d51ae098be4f",
       "skillPath": "skills/redesign-skill/SKILL.md",
-      "computedHash": "b405eee0e0e80fc243f731d9aa368bca307e356db7e6157d27101d369dac6726"
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
+    },
+    "setup-api-key": {
+      "commit": "6be8ff288ff1cf1b89e7095f3d6b8a097b562df7",
+      "computedHash": "a2ba053366a4c07c6f845c3673f6d2aea97a8a9a45f91806c80405f8bf429af8",
+      "skillPath": "setup-api-key/SKILL.md",
+      "source": "elevenlabs/skills",
+      "sourceType": "github"
+    },
+    "sound-effects": {
+      "commit": "6be8ff288ff1cf1b89e7095f3d6b8a097b562df7",
+      "computedHash": "5c0a1d653194633986f9887c599f3f98c595bce0fcb0e16dc5d90935ec65a6df",
+      "skillPath": "sound-effects/SKILL.md",
+      "source": "elevenlabs/skills",
+      "sourceType": "github"
+    },
+    "speech-engine": {
+      "commit": "6be8ff288ff1cf1b89e7095f3d6b8a097b562df7",
+      "computedHash": "8c6eefc33160da76ce84dba3ac99ac537f6ed8e51c6cb59a9c9b8726d01ecefe",
+      "skillPath": "speech-engine/SKILL.md",
+      "source": "elevenlabs/skills",
+      "sourceType": "github"
+    },
+    "speech-to-text": {
+      "commit": "6be8ff288ff1cf1b89e7095f3d6b8a097b562df7",
+      "computedHash": "d0f943e97c587802f1ff2f53a107eafc6492f4bc07b433208ef526a9c0d5627b",
+      "skillPath": "speech-to-text/SKILL.md",
+      "source": "elevenlabs/skills",
+      "sourceType": "github"
     },
     "stitch-design-taste": {
-      "source": "Leonxlnx/taste-skill",
-      "sourceType": "github",
+      "computedHash": "b0fed0044377622a841738e7742bc99d5afbae288e9e0c0021707cc401bb63b1",
       "skillPath": "skills/stitch-skill/SKILL.md",
-      "computedHash": "13322f38406cd3abf16ba45e35bdc9b18002d0153a79b4612b97aefc65d5a335"
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
+    },
+    "text-to-speech": {
+      "commit": "6be8ff288ff1cf1b89e7095f3d6b8a097b562df7",
+      "computedHash": "fec523d1f12af3c06c94783129f2d556fafc9309ee3f13578170f7ef33c5f97e",
+      "skillPath": "text-to-speech/SKILL.md",
+      "source": "elevenlabs/skills",
+      "sourceType": "github"
+    },
+    "voice-changer": {
+      "commit": "6be8ff288ff1cf1b89e7095f3d6b8a097b562df7",
+      "computedHash": "c7dbca7fbc40c9216f0065d2d4aaa015e297280922dec2a6659a3ffd4d3b416c",
+      "skillPath": "voice-changer/SKILL.md",
+      "source": "elevenlabs/skills",
+      "sourceType": "github"
+    },
+    "voice-isolator": {
+      "commit": "6be8ff288ff1cf1b89e7095f3d6b8a097b562df7",
+      "computedHash": "8bc07ba491ce751835f29027fb879f54e518851bcb60fd29d1e0c39cc3a2547d",
+      "skillPath": "voice-isolator/SKILL.md",
+      "source": "elevenlabs/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
