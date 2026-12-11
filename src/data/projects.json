@@ -60,7 +60,7 @@
   {
     "name": "Inception Crypto",
     "tagline": "Built and hosted cryptocurrency mining farms",
-    "description": "Started this at 21 with friends, first with Ethereum rigs and later Bitcoin equipment. We built and hosted mining farms for customers, growing to around 150 ASIC miners. I handled sales, customer relationships and finances; Franco led the technical setup and operations. Income from the business supported us while we worked on our later software projects. We ran it from September 2020 to July 2026.",
+    "description": "Started this at 21 with friends, first with Ethereum rigs and later Bitcoin equipment. We built and hosted mining farms for customers, growing to around 150 ASIC miners. I handled sales, customer relationships and finances; Franco led the technical setup and operations. Income from the business supported us while we worked on our later software projects. We ran it from September 2020 to June 2026.",
     "status": "inactive",
     "date": "2020–2026",
     "logo": "/logos/inception.png",
@@ -73,10 +73,10 @@
   },
   {
     "name": "Stevay",
-    "tagline": "AI agents for construction companies",
-    "description": "A construction company's data is scattered across ERPs, spreadsheets and WhatsApp, and none of it lines up until the year closes. Stevay sat on top and read it as it arrived, then structured the administrative work and ran it: 75+ agents across finances, documentation, purchasing, progress, certification, management and communication. Nothing new to adopt, and a human signed off on anything that touched money. I co-founded it with Franco Quattroqui and owned tech and product. We shipped it, then stopped taking it forward.",
-    "status": "inactive",
-    "date": "2026",
+    "tagline": "AI product studio",
+    "description": "The AI product studio I run with Franco Quattroqui. We build our own products and custom AI software for companies, working embedded with the people who use it. Catherby is our main product; Verelyn, Privé and Flare are ours too. For clients we built the sales and operations system of La Cortinería, a curtain and blinds store in Rosario, ObraYa for architect Pablo Bralla, and a website and a WhatsApp agent for Duamak. I build our products; Franco leads sales, onboarding and client relationships, and the builds for La Cortinería and ObraYa.",
+    "status": "active",
+    "date": "2025–present",
     "logo": "/logos/stevay.png",
     "link": "https://stevay.com",
     "tags": [

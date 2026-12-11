@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.2] - 2026-12-11
+
+The page put Stevay in the row of projects that didn't make it, next to Clikan
+and Aequsy. That stopped being true: Stevay is the studio Joan runs with Franco, and
+Catherby, Verelyn, Privé and Flare are its products. Clikan became Flare and
+Aequsy was its first product, so they leave that row too. The voice orb's
+knowledge base said the same wrong thing and is rewritten to match.
+
+### Changed
+- The last project row now lists only DL3ARN and Bloorfy
+- Stevay's entry in `projects.json` is active, from 2025, and describes the studio
+- `joan-kb.md` tells Stevay as the studio, with Catherby as its main product
+  (one paying farm, two more trying it) and the client work for La Cortinería,
+  ObraYa and Duamak. Inception Crypto ends in June 2026, here and in `projects.json`
+- The LinkedIn link points to `/in/joanduarte`, the handle used everywhere else
+
 ## [1.1.1] - 2026-12-02
 
 Joan looked at the page after the speed work and two things read wrong to him.

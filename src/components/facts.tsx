@@ -25,7 +25,7 @@ const rows: FactRow[] = [
     text: ". Started at 21, dropped out for it. 150 ASICs. It funded everything after.",
   },
   {
-    projects: ["Stevay", "DL3ARN", "Clikan", "Aequsy", "Bloorfy"],
+    projects: ["DL3ARN", "Bloorfy"],
     text: ". The ones that didn't make it.",
   },
   {
