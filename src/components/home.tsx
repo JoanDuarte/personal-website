@@ -4,7 +4,7 @@ import { VoiceStage } from "@/components/voice-stage";
 
 const social = [
   { label: "GitHub", href: "https://github.com/JoanDuarte" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/joanmateoduarte/" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/joanduarte" },
   { label: "X", href: "https://x.com/jotyduarte" },
 ];
 
