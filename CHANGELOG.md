@@ -17,6 +17,10 @@ knowledge base said the same wrong thing and is rewritten to match.
   (one paying farm, two more trying it) and the client work for La Cortinería,
   ObraYa and Duamak. Inception Crypto ends in June 2026, here and in `projects.json`
 - The LinkedIn link points to `/in/joanduarte`, the handle used everywhere else
+- The line under the name says co-founder of Stevay, with Catherby as its main
+  product, instead of co-founder of Catherby
+- The voice orb's prompt treats Stevay as the current company and no longer lists
+  it among the earlier projects. Inception Crypto ends in June 2026 there too
 
 ## [1.1.1] - 2026-12-02
 
