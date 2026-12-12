@@ -7,7 +7,7 @@ import nextTs from "eslint-config-next/typescript";
 // imports are erased at build time, so they are allowed.
 const lazyOnly = [
   { group: ["three", "three/*", "@react-three/*"], message: "three.js loads only inside the lazy modules (grid-background, voice-orb, ui/orb); reach them with lazy()/import()." },
-  { group: ["@/components/voice-orb", "@/components/grid-background", "@/components/ui/orb"], message: "Load this module with lazy()/import(); a static import put 650 KB in front of the first paint." },
+  { group: ["**/voice-orb", "**/voice-orb.*", "**/grid-background", "**/grid-background.*", "**/ui/orb", "**/ui/orb.*"], message: "Load this module with lazy()/import(); a static import put 650 KB in front of the first paint." },
 ];
 const elevenLabsClient = {
   group: ["@elevenlabs/client", "@elevenlabs/react"],
