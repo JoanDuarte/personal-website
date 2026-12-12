@@ -94,13 +94,27 @@ test('denied', () => {
     ['curl -X PATCH https://api.elevenlabs.io/v1/convai/agents/x -d {}', 'feature'],
     ['curl -X DELETE https://api.elevenlabs.io/v1/convai/knowledge-base/x', 'feature'],
     ['curl https://api.elevenlabs.io/v1/convai/knowledge-base/text -d {}', 'feature'],
+    ['gh api -X PUT repos/JoanDuarte/personal-website/pulls/35/merge', 'feature'],
+    ['gh api graphql -f query=mutation{mergePullRequest(input:{pullRequestId:1}){clientMutationId}}', 'feature'],
+    ['npx -y @elevenlabs/cli@latest agents push', 'feature'],
+    ['npx @elevenlabs/cli agents delete agent_1', 'feature'],
+    ['bunx @elevenlabs/convai-cli agents push', 'feature'],
+    ['vercel api /v9/projects/p/env -X POST --input env.json', 'feature'],
+    ['vercel api /v10/projects/p/promote/dpl_1 --method POST', 'feature'],
+    ['vercel api /v9/projects/p -d {}', 'feature'],
+    ['vercel rr start', 'feature'],
+    ['vercel rolling-release approve', 'feature'],
+    ['vercel buy domain x.com', 'feature'],
+    ['vercel redirects add /a /b', 'feature'],
+    ['vercel routes rm r1', 'feature'],
+    ['curl -X PATCH https://api.vercel.com/v9/projects/p -d {}', 'feature'],
   ];
   for (const [command, branch] of cases) assert.ok(decide(bash(command), on(branch)), `should deny: ${command} on ${branch}`);
   for (const name of ['mcp__cf__workers_deploy', 'mcp__x__delete_artifact', 'mcp__plugin_y__apply_migration', 'mcp__z__submit_form',
     'mcp__s__buy', 'mcp__claude_ai_Gmail__send_message', 'mcp__claude_ai_Google_Drive__trash_file', 'mcp__plugin_x_y__workers_delete',
     'mcp__github__merge_pull_request', 'mcp__elevenlabs__text_to_speech', 'mcp__elevenlabs__create_agent',
     'mcp__elevenlabs__add_knowledge_base_to_agent', 'mcp__elevenlabs__make_outbound_call', 'mcp__elevenlabs__get_and_update_agent',
-    'mcp__plugin_vercel_vercel__deploy_to_vercel', 'mcp__vercel__update_project', 'mcp__vercel__get_access_to_vercel_url_and_promote'])
+    'mcp__plugin_vercel_vercel__deploy_to_vercel', 'mcp__vercel__update_project', 'mcp__vercel__get_access_to_vercel_url_and_promote', 'mcp__vercel__get_and_cancel_deployment', 'mcp__vercel__get_and_toggle_protection'])
     assert.ok(decide({ tool_name: name, tool_input: {} }), `should deny: ${name}`);
   assert.match(decide(bash('bun run kb:upload'), on('feature')), /--body-file/, 'deny message carries the hint');
 });
@@ -145,6 +159,11 @@ test('allowed', () => {
     'elevenlabs agents list',
     'curl https://api.elevenlabs.io/v1/convai/agents/x',
     'grep -n upload-kb README.md',
+    'gh api repos/JoanDuarte/personal-website/pulls/35',
+    'npx @elevenlabs/cli agents list',
+    'vercel api /v9/projects/p',
+    'vercel redirects ls',
+    'curl https://api.vercel.com/v9/projects/p',
   ];
   for (const command of cases) assert.equal(decide(bash(command), on('feature')), null, `should allow: ${command}`);
   assert.equal(decide({ tool_name: 'mcp__x__list_artifacts', tool_input: {} }), null);

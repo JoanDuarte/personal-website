@@ -12,7 +12,7 @@ const MCP_DENY = /deploy|delete|apply|submit|buy|send|trash|merge/i;
 // (create_agent, add_knowledge_base_to_agent, text_to_speech spends credits...). There only reads are allowed.
 const PROD_SERVER = /vercel|elevenlabs/i;
 const READ_WORDS = new Set(['list', 'get', 'search', 'read', 'describe', 'fetch', 'check']);
-const WRITE_WORDS = /^(?:put|post|patch|update|create|add|set|write|upload|edit|execute|exec|run|delete|remove|purge|deploy|apply|migrate|rollback|promote|send|trash|submit|buy|merge|make|call)$/;
+const WRITE_WORDS = /^(?:put|post|patch|update|create|add|set|write|upload|edit|execute|exec|run|delete|remove|purge|deploy|apply|migrate|rollback|promote|send|trash|submit|buy|merge|make|call|cancel|toggle|approve|invalidate|pause|resume|enable|disable|start|stop|transfer|assign|link|unlink|revoke|rename|move|clone|duplicate|share|publish)$/;
 function prodReads(tool) {
   const words = tool.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
   return words.some((w) => READ_WORDS.has(w)) && !words.some((w) => WRITE_WORDS.test(w));
@@ -30,7 +30,7 @@ const RUNNER_LATE = String.raw`(?:^|[\s/])(?:npm|pnpm|yarn|bun)\s(?:.*\s)?(?:run
 const NODE_RUN = String.raw`(?:^|[\s/])node(?:\s+-\S+)*\s+--run\s+(?:-\S+\s+)*kb:upload\b`;
 // The Vercel CLI (`vercel` or its alias `vc`): production deploys and anything that moves, removes or reconfigures it.
 const VERCEL = String.raw`(?:^|[\s/])(?:vercel|vc)(?:@\S*)?\s+`;
-const VERCEL_PROD = new RegExp(`${VERCEL}(?:.*\\s)?(?:--prod(?:uction)?\\b|--target[=\\s]+production\\b|promote|rollback|redeploy|alias|rm|remove|env\\s+(?:add|rm|remove|update)|(?:domains?|dns|certs?)\\s+(?:add|rm|remove|buy|move|transfer-in|import|issue)|project\\s+(?:rm|remove))(?:\\s|$)`);
+const VERCEL_PROD = new RegExp(`${VERCEL}(?:.*\\s)?(?:--prod(?:uction)?\\b|--target[=\\s]+production\\b|promote|rollback|redeploy|alias|rm|remove|buy|rr|rolling-release|api\\s+(?:.*\\s)?(?:-X\\s*(?!GET\\b)\\S+|--method[=\\s]+(?!GET\\b)\\S+|-d|--data\\S*|-F|--field|--input)|(?:redirects|routes)\\s+(?!ls\\b|list\\b)\\S+|env\\s+(?:add|rm|remove|update)|(?:domains?|dns|certs?)\\s+(?:add|rm|remove|buy|move|transfer-in|import|issue)|project\\s+(?:rm|remove))(?:\\s|$)`);
 
 // Split a shell line into simple commands; drop quotes, leading env assignments and `sudo`.
 export function segments(command) {
@@ -70,7 +70,7 @@ function rule(raw, cwd, branchOf) {
     if (cd) dir = resolve(dir, cd[1].replace(/^~(?=\/|$)/, process.env.HOME ?? '~'));
     // `git commit -n` is the short form of the flag above (on push, -n means dry run).
     if (new RegExp(`${GIT}(?:.*\\s)?commit\\s+(?:.*\\s)?-[a-zA-Z]*n[a-zA-Z]*(?:\\s|$)`).test(seg)) return 'Do not skip git hooks (git commit -n).';
-    if (/(?:^|[\s/])gh\s+(?:.*\s)?pr\s+merge\b/.test(seg)) {
+    if (/(?:^|[\s/])gh\s+(?:.*\s)?pr\s+merge\b/.test(seg) || /pulls\/\S+\/merge\b|mergePullRequest/.test(seg)) {
       return 'Production: merging into main deploys the site on Vercel and needs a person\'s yes, every time.';
     }
     if (VERCEL_PROD.test(seg)) {
@@ -80,11 +80,14 @@ function rule(raw, cwd, branchOf) {
         /(?:^|[\s/])upload-kb\.sh\b/.test(seg)) {
       return 'Production: `kb:upload` / `upload-kb.sh` changes the live voice agent\'s knowledge base and needs a person\'s yes, every time.';
     }
-    if (/(?:^|[\s/])elevenlabs(?:@\S*)?\s+(?:.*\s)?(?:push|delete|add|deploy)\b/.test(seg)) {
+    if (/(?:^|[\s/@])elevenlabs(?:\/(?:cli|convai-cli))?(?:@\S*)?\s+(?:.*\s)?(?:push|delete|add|deploy)\b/.test(seg)) {
       return 'Production: `elevenlabs agents push/delete/add` changes the live voice agent and needs a person\'s yes, every time.';
     }
     if (/elevenlabs\.io/.test(seg) && /(?:^|\s)(?:-X\s*(?!GET\b)\S|--request\b|-d\b|--data|-F\b|--form)/.test(seg)) {
       return 'Production: a write to the ElevenLabs API changes the live voice agent and needs a person\'s yes, every time.';
+    }
+    if (/api\.vercel\.com/.test(seg) && /(?:^|\s)(?:-X\s*(?!GET\b)\S|--request\b|-d\b|--data|-F\b|--form)/.test(seg)) {
+      return 'Production: a write to the Vercel API needs a person\'s yes, every time.';
     }
     const push = seg.match(new RegExp(`${GIT}push\\b(.*)$`));
     if (push) {
