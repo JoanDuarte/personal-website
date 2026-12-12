@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "knip": "knip",
     "design:contrast": "bun run scripts/design/check-contrast.ts",
-    "check": "bun run lint && bun run typecheck && bun run knip",
+    "test": "node --test scripts/hooks/guard.check.mjs scripts/rules.check.mjs",
+    "check": "bun run lint && bun run typecheck && bun run knip && bun run test",
     "kb:upload": "./upload-kb.sh"
   },
   "dependencies": {

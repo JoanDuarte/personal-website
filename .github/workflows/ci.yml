@@ -1,6 +1,7 @@
 # The gates from .specify/memory/constitution.md, run on every push and PR.
 # Vercel builds and deploys on its own; this only runs what Vercel does not:
-# lint, types and dead code.
+# lint, types, dead code and the tests (the agent guard and the rules that used
+# to be prose in AGENTS.md), all through `bun run check`.
 name: ci
 
 on:
@@ -13,6 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # The tests use node --test, and the guard needs import.meta.main (Node 24+).
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest

@@ -1,6 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  // The contrast script is run by hand (bun run design:contrast). Nothing
-  // imports it, so knip needs to be told it is a root.
-  "entry": ["scripts/**/*.ts"]
+  // The contrast script is run by hand (bun run design:contrast) and the hooks
+  // and checks by Claude Code and node --test. Nothing imports them, so knip
+  // needs to be told they are roots.
+  "entry": ["scripts/**/*.ts", "scripts/**/*.mjs"]
 }
