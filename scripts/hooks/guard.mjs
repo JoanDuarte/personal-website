@@ -20,6 +20,7 @@ export function segments(command) {
     .filter(Boolean);
 }
 
+const READERS = /^(?:cat|less|more|head|tail|grep|rg|wc|ls|diff|file|stat|bat|git|code|vi|vim|nano)\b/;
 const VERCEL = String.raw`(?:^|[\s/])(?:vercel|vc)(?:@\S*)?\s+`;
 
 function rule(raw) {
@@ -35,17 +36,19 @@ function rule(raw) {
     if (/(?:^|[\s/])(?:(?:npm|pnpm|yarn|bun)(?:\s+-\S+)*(?:\s+(?:run|run-script|rum|urn))?|node(?:\s+-\S+)*\s+--run(?==))(?:\s+-\S+)*[\s=]+kb:upload\b/.test(seg) ||
         /(?:^|[\s/])(?:npm|pnpm|yarn|bun)\s(?:.*\s)?(?:run|run-script|rum|urn)\s+(?:.*\s)?kb:upload(?:\s|$)/.test(seg) ||
         /(?:^|[\s/])node(?:\s+-\S+)*\s+--run\s+(?:-\S+\s+)*kb:upload\b/.test(seg) ||
-        // Run, not read: at the start of a command, or after a shell, `source` or `.`.
-        /^(?:(?:ba|z|da)?sh\s+(?:-\S+\s+)*|source\s+|\.\s+)?\S*upload-kb\.sh\b/.test(seg)) {
+        // Named anywhere it runs (timeout, env, nice, bash -c...), unless the command only reads the file.
+        /upload-kb\.sh\b/.test(seg) && !READERS.test(seg) ||
+        /upload-kb\.sh\b/.test(command) && /^(?:\S*\/)?(?:ba|z|da|k)?sh(?:\s+-\S+)*$/.test(seg)) {
       return 'Production: `kb:upload` / `upload-kb.sh` changes the live voice agent\'s knowledge base and needs a person\'s yes, every time.';
     }
     if (/(?:^|[\s/])(?:elevenlabs|@elevenlabs\/cli)(?:@\S*)?\s+(?:.*\s)?(?:push|delete|add|deploy)\b/.test(seg) ||
         /(?:^|[\s/])(?:curl|wget|http|xh)\b.*(?:api\.(?:us\.)?elevenlabs\.io|api\.vercel\.com)/.test(seg) &&
-          /\s(?:-X\s*(?:POST|PUT|PATCH|DELETE)|--request[\s=]+(?:POST|PUT|PATCH|DELETE)|-d|--data\S*|-F|--form|-T|--upload-file|--post-\S+|--method[\s=]+(?:POST|PUT|PATCH|DELETE))\b/i.test(seg)) {
+          (/\s-[a-zA-Z]*X\s*(?!GET\b|HEAD\b)[a-zA-Z]|--(?:request|method)[\s=]+(?!GET\b|HEAD\b)[a-zA-Z]/i.test(seg) ||
+           /\s-[a-zA-Z]*[dFT](?:\s|$)|--(?:data|form|json|upload-file|post)/.test(seg) || /\b(?:POST|PUT|PATCH|DELETE)\b/.test(seg))) {
       return 'Production: this writes to the live ElevenLabs agent or the Vercel project and needs a person\'s yes, every time.';
     }
     // Merging: `gh pr merge`, or the API (REST pulls/<n>/merge, GraphQL mergePullRequest / enablePullRequestAutoMerge).
-    if (/(?:^|[\s/])gh\s+(?:-\S+\s+\S+\s+)*pr\s+merge\b/.test(seg) ||
+    if (/(?:^|[\s/])gh\s+(?:-\S+(?:\s+[^-\s]\S*)?\s+)*pr\s+(?:-\S+(?:\s+[^-\s]\S*)?\s+)*merge\b/.test(seg) ||
         /(?:^|[\s/])gh\s+(?:.*\s)?api\b.*(?:pulls\/[^/\s]+\/merge\b|mergePullRequest|enablePullRequestAutoMerge)/i.test(seg) ||
         /(?:^|[\s/])curl\b.*api\.github\.com\/repos\/.*\/pulls\/[^/\s]+\/merge\b/.test(seg)) {
       return 'Agents never merge: a person merges in GitHub.';

@@ -10,6 +10,7 @@ export const size = { width: 1200, height: 630 };
 // --background oklch(0.145 0.004 260) ≈ #141416, --foreground oklch(0.93 0.004 260)
 // ≈ #ececef, --text-secondary oklch(0.70 0.006 260) ≈ #a5a5aa. If a token moves,
 // move these with it.
+// Satori has no `inset` shorthand: an absolute element needs top/left/width/height or it collapses to nothing.
 const BACKGROUND = "#141416";
 const FOREGROUND = "#ececef";
 const SECONDARY = "#a5a5aa";

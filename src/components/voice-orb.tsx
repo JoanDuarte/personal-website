@@ -2,6 +2,7 @@
 
 import type { VoiceConversation } from "@elevenlabs/client";
 import { useCallback, useEffect, useRef, useState } from "react";
+// agents.json stays at the root: it is the ElevenLabs agents CLI layout, and this is the fallback agent id.
 import agents from "../../agents.json";
 import { Orb, type AgentState } from "@/components/ui/orb";
 import { OrbSkeleton } from "@/components/orb-skeleton";

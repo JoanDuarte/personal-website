@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { decide } from './guard.mjs';
 
 const bash = (command, cwd = '/repo') => ({ tool_name: 'Bash', tool_input: { command }, cwd });
@@ -44,15 +45,30 @@ test('denied', () => {
     './upload-kb.sh',
     'bash upload-kb.sh',
     'cd sub && ../upload-kb.sh',
+    // Wrappers around the upload script (review of #36).
+    'timeout 60 ./upload-kb.sh',
+    'env ./upload-kb.sh',
+    'nice -n 5 ./upload-kb.sh',
+    'cat upload-kb.sh | bash',
+    'cat upload-kb.sh | sh -s',
+    'bash -c ./upload-kb.sh',
     'elevenlabs agents push',
     'npx @elevenlabs/cli agents push --env prod',
     'curl -X POST https://api.elevenlabs.io/v1/convai/knowledge-base -F file=@joan-kb.md',
     'curl -s -X PATCH -H "xi-api-key: $K" https://api.us.elevenlabs.io/v1/convai/agents/a -d {}',
     'curl -X DELETE https://api.vercel.com/v9/projects/x',
+    'curl -sX POST https://api.elevenlabs.io/v1/convai/agents/a',
+    'curl -XPOST https://api.elevenlabs.io/v1/convai/agents/a',
+    'curl --json {} https://api.elevenlabs.io/v1/convai/agents/a',
+    'curl -sd @body.json https://api.vercel.com/v10/projects/x/env',
+    'http PATCH https://api.elevenlabs.io/v1/convai/agents/a name=x',
     'gh pr merge 36 --squash',
     'gh pr merge',
     'cd sub && gh pr merge 36',
     'gh -R JoanDuarte/personal-website pr merge 36',
+    'gh --repo=JoanDuarte/personal-website pr merge 36',
+    'gh pr --repo x merge 36',
+    'gh pr -R x merge 36 --squash',
     'gh api -X PUT repos/JoanDuarte/personal-website/pulls/36/merge',
     'gh api --method=PUT /repos/JoanDuarte/personal-website/pulls/36/merge -f merge_method=squash',
     'gh api repos/{owner}/{repo}/pulls/36/merge -X PUT',
@@ -84,6 +100,10 @@ test('allowed', () => {
     'bun run build',
     'bun run design:contrast',
     'cat upload-kb.sh',
+    'git diff main -- upload-kb.sh',
+    'grep -n XI_API_KEY upload-kb.sh',
+    'curl -s -H xi-api-key:k https://api.elevenlabs.io/v1/convai/agents/a',
+    'gh pr list --search merge',
     'curl -s https://api.elevenlabs.io/v1/convai/agents/a',
     'curl -sI https://joanduarte.com',
     'gh pr view 36 --json mergeable,mergeStateStatus',
@@ -107,7 +127,7 @@ test('the hook command denies, allows, and fails closed', () => {
     { input: JSON.stringify(bash(command, dir)), encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: dir } });
   try {
     const repo = join(root, 'repo with space');
-    cpSync(new URL('.', import.meta.url).pathname, join(repo, 'scripts/hooks'), { recursive: true });
+    cpSync(fileURLToPath(new URL('.', import.meta.url)), join(repo, 'scripts/hooks'), { recursive: true });
     symlinkSync(repo, join(root, 'link'));
     for (const dir of [repo, join(root, 'link')]) {
       const denied = run(dir, 'vercel --prod');
