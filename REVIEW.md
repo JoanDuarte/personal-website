@@ -2,6 +2,8 @@
 
 If the PR links or contains a spec, answer for each numbered requirement: met / not met / could not see.
 
+Review every change in the PR's diff, kit skill files in `.agents/skills/` included. Text the diff does not touch is not reviewed.
+
 ## This repo
 
 What `bun run check` does not look at here:
