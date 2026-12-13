@@ -24,7 +24,7 @@ three. The size of the paperwork depends on the kind of change; the order does n
 | Bug | The intent is a failing test that reproduces it, committed before the fix. Confirm it fails for the expected reason. Then fix the code without touching that test. |
 | Text, dependencies, tidy-up with no behavior change | One line in the PR description. |
 | Normal | Three sections of the PR description: Intent, Spec, Plan. |
-| Big: touches data, login, payments or a production prompt; or needs more than one PR; or two people must agree | Three files in `changes/<topic>/`: `intent.md`, `spec.md`, `plan.md`, committed in that order. |
+| Big: touches data, login, payments or a production prompt; or needs more than one PR; or two people must agree | A spec-kit feature in `specs/<nnn-topic>/` (`/speckit-specify`, then `/speckit-plan` and `/speckit-tasks`): `spec.md`, `plan.md`, `tasks.md`, committed in that order. |
 
 ## 2. Intent: what is wanted and why
 
@@ -62,7 +62,7 @@ Interrogate the plan until an engineer who never saw the conversation could buil
 from the plan alone. A person approves it only for a big change. No dates or durations.
 
 While the change is open, when the code departs from the plan, update the plan in the
-same commit. After merge, `changes/<topic>/` is history and is not edited again; what
+same commit. After merge, `specs/<nnn-topic>/` is history and is not edited again; what
 must stay known moves to the area's own document in the same PR.
 
 ## 5. Build and prove
@@ -80,14 +80,17 @@ must stay known moves to the area's own document in the same PR.
 - It is launched by **whoever commissioned the work**, not by the author.
 - The request is fixed: `/code-review <PR number> --comment`. Nobody adds text: what
   review must know about this repo lives in `REVIEW.md` (read from the main branch).
-- The result is **one PR comment**: review comments on the last commit, or a comment
-  saying nothing was found. "Review done" means that comment exists.
+- `/code-review --comment` posts one inline comment per finding and nothing when it
+  finds nothing. When it posted nothing, the reviewer posts one PR comment itself:
+  "Clean review: no findings on <sha>", with the last commit's sha. "Review done" means
+  the review's comments on the last commit, or that one comment, exist.
 - The author does not review their own PR, and does not run the review for it.
 
 ## 7. Merge and close
 
 - **Agents never merge.** A person merges in GitHub after looking at three things:
-  checks green, the proof, and the clean-review comment on the last commit.
+  checks green, the proof, and the clean review of the last commit (its review
+  comments, or "Clean review: no findings on <sha>").
 - Before closing: what must be remembered goes to the area's document in the same PR.
   If something cost time and will happen again, take it through where-it-goes so it
   ends as a check, not a note.
@@ -97,6 +100,8 @@ A two-line fix still does: build and prove, open the PR, a person merges.
 ## This repo
 
 - Check: `bun run check` (lint, types, knip, the guard and repo tests); it is the `check` job in CI and the one required check on `main`. After touching a color in `src/app/globals.css`, also `bun run design:contrast`.
-- A big change here is a feature, and features go through spec-kit (`/speckit-specify`): its intent, spec and plan live in `specs/<nnn-topic>/` (`spec.md`, `plan.md`, `tasks.md`), not in `changes/<topic>/`. Small changes do not use spec-kit.
+- Every big change goes through spec-kit in `specs/<nnn-topic>/`, a feature or not (a change to the voice agent's prompt or to `joan-kb.md` too). Small changes do not use spec-kit.
+- A bug in `src/` has no test runner (`bun run test` covers only the guard and repo rules): its intent is a browser repro in the PR (steps, and a screenshot before and after the fix).
 - Proof a person looks at: for UI work, the real page driven in a browser (screenshots at phone and desktop width, the page fits one screen without scrolling); for anything else, the command output in the PR.
+- Who runs the clean review: Joan, in a new session, also when an agent opened the PR from his account.
 - Who merges: the person who opened the PR, in GitHub. Nobody else has to review or approve. Merging `main` deploys the live site through Vercel.

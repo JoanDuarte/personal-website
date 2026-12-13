@@ -4,7 +4,7 @@
 
 ## Spec
 
-<!-- Numbered requirements (R1, R2...), each with how it is checked. Say which proof a person will look at. For a big change: link changes/<topic>/spec.md. -->
+<!-- Numbered requirements (R1, R2...), each with how it is checked. Say which proof a person will look at. For a big change (a spec-kit feature): link specs/<nnn-topic>/spec.md. -->
 
 ## Plan
 
