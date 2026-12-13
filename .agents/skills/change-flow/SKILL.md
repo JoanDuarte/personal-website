@@ -24,7 +24,7 @@ three. The size of the paperwork depends on the kind of change; the order does n
 | Bug | The intent is a failing test that reproduces it, committed before the fix. Confirm it fails for the expected reason. Then fix the code without touching that test. |
 | Text, dependencies, tidy-up with no behavior change | One line in the PR description. |
 | Normal | Three sections of the PR description: Intent, Spec, Plan. |
-| Big: touches data, login, payments or a production prompt; or needs more than one PR; or two people must agree | A spec-kit feature in `specs/<nnn-topic>/` (`/speckit-specify`, then `/speckit-plan` and `/speckit-tasks`): `spec.md`, `plan.md`, `tasks.md`, committed in that order. |
+| Big: touches data, login, payments or a production prompt; or needs more than one PR; or two people must agree | Three files in `changes/<topic>/`: `intent.md`, `spec.md`, `plan.md`, committed in that order. |
 
 ## 2. Intent: what is wanted and why
 
@@ -62,7 +62,7 @@ Interrogate the plan until an engineer who never saw the conversation could buil
 from the plan alone. A person approves it only for a big change. No dates or durations.
 
 While the change is open, when the code departs from the plan, update the plan in the
-same commit. After merge, `specs/<nnn-topic>/` is history and is not edited again; what
+same commit. After merge, `changes/<topic>/` is history and is not edited again; what
 must stay known moves to the area's own document in the same PR.
 
 ## 5. Build and prove
@@ -100,8 +100,8 @@ A two-line fix still does: build and prove, open the PR, a person merges.
 ## This repo
 
 - Check: `bun run check` (lint, types, knip, the guard and repo tests); it is the `check` job in CI and the one required check on `main`. After touching a color in `src/app/globals.css`, also `bun run design:contrast`.
-- Every big change goes through spec-kit in `specs/<nnn-topic>/`, a feature or not (a change to the voice agent's prompt or to `joan-kb.md` too). Small changes do not use spec-kit.
+- AGENTS.md wins over the size table in step 1: every feature, and every big change (the voice agent's prompt or `joan-kb.md` too), goes through spec-kit, and spec-kit's `specs/<nnn-topic>/` (`spec.md`, `plan.md`, `tasks.md`) is its intent, spec and plan, in place of `changes/<topic>/`. The size table applies here only to bugs and to text, dependency or tidy-up changes with no behavior change.
 - A bug in `src/` has no test runner (`bun run test` covers only the guard and repo rules): its intent is a browser repro in the PR (steps, and a screenshot before and after the fix).
 - Proof a person looks at: for UI work, the real page driven in a browser (screenshots at phone and desktop width, the page fits one screen without scrolling); for anything else, the command output in the PR.
 - Who runs the clean review: Joan, in a new session, also when an agent opened the PR from his account.
-- Who merges: the person who opened the PR, in GitHub. Nobody else has to review or approve. Merging `main` deploys the live site through Vercel.
+- Who merges: the person who opened the PR, in GitHub, never an agent. Nobody else has to review or approve. Merging `main` deploys the live site through Vercel.
