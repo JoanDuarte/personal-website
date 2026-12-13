@@ -14,6 +14,8 @@ Commands: `bun run check` (the CI gate) · `bun run design:contrast` after touch
 
 Production is the live site and the live voice agent. Vercel deploys `main` when a PR merges. A Vercel production deploy, promote, rollback, env or domain change, `bun run kb:upload` and any change to the ElevenLabs agent need a person's yes, every time.
 
+Every code change follows the change-flow skill: intent, spec and plan sized to the change, then a PR with Intent, Spec, Plan and Proof.
+
 Agents never merge. A person merges in GitHub.
 
 <!-- SPECKIT START -->
