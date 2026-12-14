@@ -26,14 +26,6 @@ export default async function Icon() {
           overflow: "hidden",
         }}
       >
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            background:
-              "radial-gradient(circle at 50% 40%, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.04) 40%, transparent 70%)",
-          }}
-        />
         <img
           src={`data:image/jpeg;base64,${avatar.toString("base64")}`}
           alt="Joan Mateo Duarte Politi"

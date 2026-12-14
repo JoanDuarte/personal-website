@@ -7,19 +7,91 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, sep } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
 
-// Returns the broken rules under `root`, empty when all hold.
+function stripComments(src) {
+  return src.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
+}
+
+function globMatches(pattern, relPath) {
+  const normalizedPattern = pattern.replace(/^\.\//, '');
+  const normalizedPath = relPath.replace(/^\.\//, '');
+  if (normalizedPattern === normalizedPath) return true;
+  const escaped = normalizedPattern
+    .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+    .replace(/\*\*/g, '.*')
+    .replace(/\*/g, '[^/]*');
+  return new RegExp(`^${escaped}$`).test(normalizedPath);
+}
+
+function parseTracingIncludes(configSrc) {
+  const cleaned = stripComments(configSrc);
+  const blockMatch = cleaned.match(/outputFileTracingIncludes\s*:\s*\{([\s\S]*?)\}/);
+  const map = new Map();
+  if (!blockMatch) return map;
+  const entryRe = /["']([^"']+)["']\s*:\s*\[([^\]]*)\]/g;
+  for (const m of blockMatch[1].matchAll(entryRe)) {
+    const patterns = [...m[2].matchAll(/["']([^"']+)["']/g)].map((p) => p[1]);
+    map.set(m[1], patterns);
+  }
+  return map;
+}
+
+function checkMetadataRoutes(root, configSrc, out) {
+  const appDir = join(root, 'src/app');
+  if (!existsSync(appDir)) return;
+  const files = readdirSync(appDir).filter((f) => f.endsWith('.tsx'));
+  const contents = new Map(files.map((f) => [f, readFileSync(join(appDir, f), 'utf8')]));
+  const tracing = parseTracingIncludes(configSrc);
+  const routeFiles = new Set(['opengraph-image.tsx', 'twitter-image.tsx', 'apple-icon.tsx', 'icon.tsx']);
+
+  for (const [file, src] of contents) {
+    const cleaned = stripComments(src);
+    if (!/from\s+["']next\/og["']/.test(cleaned)) continue;
+
+    if (/\binset\s*:/.test(cleaned)) {
+      out.push(`src/app/${file} uses Satori-unsupported \`inset\`; use explicit top/left/width/height instead`);
+    }
+
+    const diskPaths = [...cleaned.matchAll(/join\(\s*process\.cwd\(\)\s*,\s*["']([^"']+)["']\s*\)/g)].map((m) => m[1]);
+    if (diskPaths.length === 0) continue;
+
+    let routes = [];
+    if (routeFiles.has(file)) {
+      routes = [`/${file.replace(/\.tsx$/, '')}`];
+    } else {
+      const stem = file.replace(/\.tsx$/, '');
+      const importRe = new RegExp(`from\\s+["']\\./${stem}(?:\\.tsx)?["']`);
+      routes = files
+        .filter((f) => routeFiles.has(f) && importRe.test(stripComments(contents.get(f))))
+        .map((f) => `/${f.replace(/\.tsx$/, '')}`);
+    }
+
+    for (const rel of diskPaths) {
+      if (!existsSync(join(root, rel))) {
+        out.push(`src/app/${file} reads missing disk asset ${rel}`);
+      }
+      for (const route of routes) {
+        const patterns = tracing.get(route) ?? [];
+        if (!patterns.some((p) => globMatches(p, rel))) {
+          out.push(
+            `next.config.ts outputFileTracingIncludes["${route}"] must cover ${rel} (read by src/app/${file})`
+          );
+        }
+      }
+    }
+  }
+}
+
 function problems(root) {
   const out = [];
   if (readFileSync(join(root, 'CLAUDE.md'), 'utf8').trim() !== '@AGENTS.md') {
     out.push('CLAUDE.md must be exactly @AGENTS.md; put instructions in AGENTS.md');
   }
   const shared = realpathSync(join(root, '.agents/skills')) + sep;
-  // Dotfiles (Finder's .DS_Store) are not skills.
   for (const name of readdirSync(join(root, '.claude/skills')).filter((n) => !n.startsWith('.'))) {
     const entry = join(root, '.claude/skills', name);
     const linked = lstatSync(entry).isSymbolicLink() && realpathSync(entry).startsWith(shared);
@@ -32,10 +104,26 @@ function problems(root) {
   if (!/reactStrictMode:\s*false/.test(config) || !/@react-three\/fiber/.test(config)) {
     out.push('next.config.ts must keep reactStrictMode: false with its @react-three/fiber reason');
   }
+  checkMetadataRoutes(root, config, out);
   return out;
 }
 
-function fixture({ claude = '@AGENTS.md\n', link = true, strict = 'false', claudeOnlySpeckit = false, dsStore = false } = {}) {
+function writeNested(root, rel, content) {
+  const full = join(root, rel);
+  mkdirSync(dirname(full), { recursive: true });
+  writeFileSync(full, content);
+}
+
+function fixture({
+  claude = '@AGENTS.md\n',
+  link = true,
+  strict = 'false',
+  claudeOnlySpeckit = false,
+  dsStore = false,
+  satoriInset = false,
+  omitTracingRoute = false,
+  missingAsset = false,
+} = {}) {
   const root = mkdtempSync(join(tmpdir(), 'repo-check-'));
   mkdirSync(join(root, '.agents/skills/demo'), { recursive: true });
   mkdirSync(join(root, '.claude/skills/speckit-plan'), { recursive: true });
@@ -44,7 +132,34 @@ function fixture({ claude = '@AGENTS.md\n', link = true, strict = 'false', claud
   if (link) symlinkSync('../../.agents/skills/demo', join(root, '.claude/skills/demo'));
   else mkdirSync(join(root, '.claude/skills/demo'));
   writeFileSync(join(root, 'CLAUDE.md'), claude);
-  writeFileSync(join(root, 'next.config.ts'), `// @react-three/fiber 9.5 loses the orb's context\nreactStrictMode: ${strict},\n`);
+
+  const tracingBlock = omitTracingRoute
+    ? `outputFileTracingIncludes: {\n    "/opengraph-image": ["./src/app/fonts/**"],\n  },`
+    : `outputFileTracingIncludes: {\n    "/opengraph-image": ["./src/app/fonts/**"],\n    "/apple-icon": ["./public/images/joan-avatar.jpg"],\n  },`;
+  writeFileSync(
+    join(root, 'next.config.ts'),
+    `// @react-three/fiber 9.5 loses the orb's context\nconst c = {\n  reactStrictMode: ${strict},\n  ${tracingBlock}\n};\n`
+  );
+
+  if (!missingAsset) {
+    writeNested(root, 'src/app/fonts/GeistMono-Regular.ttf', 'font');
+    writeNested(root, 'public/images/joan-avatar.jpg', 'jpg');
+  }
+  writeNested(
+    root,
+    'src/app/og-card.tsx',
+    `import { ImageResponse } from "next/og";\nimport { join } from "node:path";\nconst f = readFile(join(process.cwd(), "src/app/fonts/GeistMono-Regular.ttf"));\n`
+  );
+  writeNested(
+    root,
+    'src/app/opengraph-image.tsx',
+    `import { renderOgCard } from "./og-card";\nexport default function Image() { return renderOgCard(); }\n`
+  );
+  writeNested(
+    root,
+    'src/app/apple-icon.tsx',
+    `import { ImageResponse } from "next/og";\nimport { join } from "node:path";\nconst a = readFile(join(process.cwd(), "public/images/joan-avatar.jpg"));\nconst s = { position: "absolute", ${satoriInset ? 'inset: 0,' : 'top: 0, left: 0,'} };\n`
+  );
   return root;
 }
 
@@ -64,6 +179,8 @@ test('bad fixtures fail', () => {
     [{ link: false }, /\.claude\/skills\/demo/],
     [{ strict: 'true' }, /reactStrictMode/],
     [{ claudeOnlySpeckit: true }, /speckit-plan/],
+    [{ satoriInset: true }, /Satori-unsupported `inset`/],
+    [{ omitTracingRoute: true }, /outputFileTracingIncludes\["\/apple-icon"\]/],
   ]) {
     const root = fixture(opts);
     try {
@@ -72,6 +189,15 @@ test('bad fixtures fail', () => {
       assert.match(found[0], expected);
     } finally { rmSync(root, { recursive: true }); }
   }
+});
+
+test('missing metadata asset on disk fails', () => {
+  const root = fixture({ missingAsset: true });
+  try {
+    const found = problems(root);
+    assert.ok(found.some((m) => /missing disk asset src\/app\/fonts\/GeistMono-Regular\.ttf/.test(m)), JSON.stringify(found));
+    assert.ok(found.some((m) => /missing disk asset public\/images\/joan-avatar\.jpg/.test(m)), JSON.stringify(found));
+  } finally { rmSync(root, { recursive: true }); }
 });
 
 test('the repo follows the rules', () => {
