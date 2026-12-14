@@ -12,14 +12,8 @@ export type OrbStatus = "idle" | "connecting" | "listening" | "talking" | "error
 const fallbackAgentId = agents.agents[0]?.id ?? "";
 const agentId = process.env.NEXT_PUBLIC_ELEVENLABS_AGENT_ID ?? fallbackAgentId;
 
-// The ElevenLabs client brings WebRTC with it and is most of the page's
-// JavaScript, so it is fetched when someone reaches for the orb rather than on
-// load. Hovering or focusing the button starts the download; the click awaits it.
 const loadClient = () => import("@elevenlabs/client");
 
-// The orb only moves while someone is talking; between words the grid would
-// go flat, so the activity the grid sees never drops under this while a
-// session is open.
 const ACTIVITY_FLOOR = 0.35;
 
 function getAgentState(status: OrbStatus): AgentState {
@@ -60,7 +54,6 @@ export function VoiceOrb({
     try {
       await current?.endSession();
     } catch {
-      // The session may already be closed. Keep the UI deterministic.
     } finally {
       setStatus("idle");
     }
@@ -127,8 +120,6 @@ export function VoiceOrb({
     }
   }, [status, endConversation, setStatus]);
 
-  // Feed the grid. One requestAnimationFrame loop while a session is open,
-  // nothing otherwise.
   useEffect(() => {
     if (!open) {
       activityRef.current = 0;
@@ -152,9 +143,7 @@ export function VoiceOrb({
       const current = conversationRef.current;
       if (!current) return;
       conversationRef.current = null;
-      void current.endSession().catch(() => {
-        // Ignore cleanup errors during unmount.
-      });
+      void current.endSession().catch(() => {});
     };
   }, []);
 

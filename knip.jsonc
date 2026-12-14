@@ -1,9 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  // The contrast script is run by hand (bun run design:contrast) and the hook
-  // guard by Claude Code. Nothing imports them, so knip needs to be told they are roots.
+  // Claude Code invokes scripts/hooks/guard.mjs from .claude/settings.json, outside JS imports.
   "entry": ["scripts/**/*.ts", "scripts/**/*.mjs"],
-  // Installed agent skills carry their own helper scripts and tests outside the app.
-  // .claude/skills holds symlinks into .agents/skills, which knip does not follow.
+  // Knip does not follow .claude/skills symlinks; vendored skills carry standalone scripts.
   "ignore": [".agents/skills/**"]
 }

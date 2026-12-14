@@ -1,24 +1,9 @@
 #!/bin/bash
-# Upload the knowledge base documents to ElevenLabs and link them to the agent.
-#
-# This only touches the knowledge base. It deliberately does NOT push the agent
-# config: the previous version ran `elevenlabs agents push` first, which would
-# overwrite the live agent's prompt and settings with whatever happens to be in
-# agent_configs/ locally. Edit the agent in the ElevenLabs dashboard instead, or
-# push the config as a separate, deliberate step.
-#
-# Uploading creates new documents rather than updating in place, so each run
-# leaves the previous ones unreferenced. Orphans are reported at the end; they
-# are not deleted automatically.
+# ElevenLabs POST /convai/knowledge-base/text creates new doc IDs rather than
+# updating in place, leaving prior documents as orphans.
 
 set -euo pipefail
 
-# file:display name. The name is what shows up in the ElevenLabs dashboard.
-#
-# One document per subject. joan-founder-kb.md and joan-context-v1.md used to be
-# separate entries here; they told the same founder story twice and had drifted
-# apart on the details, so retrieval could land on either version. Merged into
-# joan-kb.md.
 DOCS=(
   "flare-product-kb.md:Flare Product"
   "joan-kb.md:Joan"
@@ -53,7 +38,6 @@ if [ -z "$AGENT_ID" ] || [ "$AGENT_ID" = "null" ]; then
 fi
 
 api() {
-  # api <method> <path> [body] -> prints body, fails on non-2xx
   local method="$1" path="$2" body="${3:-}" out code
   out=$(mktemp)
   if [ -n "$body" ]; then

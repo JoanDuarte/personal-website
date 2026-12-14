@@ -1,19 +1,15 @@
 # Review instructions
 
-If the PR links or contains a spec, answer for each numbered requirement: met / not met / could not see.
+If the PR links or contains a spec, answer each numbered requirement with met, not met, or could not see.
 
-Review the PR's diff and anything the diff can break outside it: callers, docs, and numbers quoted elsewhere.
+Review the PR diff and anything it can break outside it, including callers, docs, and numbers quoted elsewhere.
 
-## This repo
+## What `bun run check` does not catch
 
-What `bun run check` does not look at here:
-
-- The home page fits one screen without scrolling, at phone and desktop width. A UI change needs browser screenshots in the PR.
-- three.js and the ElevenLabs client stay behind `lazy` or `import()`. A static import of `voice-orb.tsx` or anything under it puts them in front of the first paint.
-- The orb and the grid degrade to a static disc and the plain background when WebGL or the voice agent is missing. No COOP/COEP headers in `next.config.ts` or `vercel.json`.
-- Colors come from the tokens in `src/app/globals.css` and follow `DESIGN.md`: tokens only, no hardcoded `rgba`. Not a finding: hex and `rgba` in the metadata image routes (`og-card.tsx`, `apple-icon.tsx`), which mirror the tokens because Satori cannot read CSS variables, and the hex passed to the three.js orb (`voice-orb.tsx`, `ui/orb.tsx`).
-- A file a metadata image route reads off disk is listed in `outputFileTracingIncludes` in `next.config.ts`.
-- `joan-kb.md` and `flare-product-kb.md` stay one document per subject; no second KB file. Changing them does not change the live agent until someone uploads them with `bun run kb:upload`, which needs a person's yes.
+- The home page fits one screen without scrolling at desktop, laptop, and phone widths. UI changes need browser screenshots or `verify-personal-website` output in the PR.
+- The orb and the grid degrade cleanly to a static disc and the plain background when WebGL or the voice agent is missing.
+- Hex colors in `og-card.tsx`, `apple-icon.tsx` (Satori cannot read CSS variables), `voice-orb.tsx`, and `ui/orb.tsx` (three.js shader) are intentional, not findings.
+- Editing `joan-kb.md` or `flare-product-kb.md` does not change the live voice agent until a person approves `bun run kb:upload`.
 - A user-visible change bumps `VERSION` and adds a `CHANGELOG.md` entry.
 
-Do not report: installed skill files in `.agents/skills/` and `.claude/skills/`, `bun.lock`, `skills-lock.json`, or anything lint, types, knip or the tests already catch.
+Do not report installed vendored skills in `.agents/skills/` and `.claude/skills/`, `bun.lock`, `skills-lock.json`, or anything `bun run check` catches.

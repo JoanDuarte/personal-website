@@ -8,9 +8,6 @@ const social = [
   { label: "X", href: "https://x.com/jotyduarte" },
 ];
 
-// The entrance order, top to bottom: the orb block is 0 (VoiceStage, no --i),
-// then the name, the line, the five fact rows and the socials. See .reveal in
-// globals.css.
 const order = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
 export function Home() {

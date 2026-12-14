@@ -3,25 +3,19 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-// A wireframe plane in perspective, receding into fog, sliding toward the
-// viewer and undulating. It is the only thing on the page besides the orb
-// that moves, and the page reads the same without it: no WebGL, no canvas.
-//
-// Plain three.js rather than react-three-fiber on purpose. The orb is a fiber
-// Canvas, and two fiber roots mounting and unmounting under React's dev
-// StrictMode left the orb's WebGL context lost (black orb in `bun dev`, fine
-// in production). One renderer owned by one effect has no such interplay.
+// Plain three.js rather than @react-three/fiber: two fiber roots under dev
+// StrictMode caused fiber 9.5 to force-lose the orb's WebGL context.
 
 const SIZE = 400;
 const SEGMENTS = 80;
-const CELL = SIZE / SEGMENTS; // the slide wraps every cell, where the lines repeat
+const CELL = SIZE / SEGMENTS;
 const SLIDE_SPEED = 4;
 const IDLE_OPACITY = 0.12;
+const MAX_FRAME_DELTA_S = 0.05;
 
 type Props = { activityRef: React.RefObject<number> };
 
-// Resolve a CSS color token (oklch) to something three understands by letting
-// the browser paint it once. Falls back to a neutral if the token is missing.
+// three.js Color cannot parse CSS oklch(); rasterize via 2D canvas to rgb().
 function cssColor(name: string, fallback: string): string {
   const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const ctx = document.createElement("canvas").getContext("2d");
@@ -47,7 +41,6 @@ export function GridBackground({ activityRef }: Props) {
   useEffect(() => {
     const el = host.current;
     if (!el || !hasWebGL()) return;
-    // Read once at mount; a visitor who flips the setting sees it on reload.
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
@@ -73,31 +66,24 @@ export function GridBackground({ activityRef }: Props) {
     mesh.position.y = -8;
     scene.add(mesh);
 
-    // The wave is computed in world space (y minus the slide), so the mesh
-    // can wrap every cell without the wave wrapping with it. The first mockup
-    // tied it to local coordinates and the loop visibly stuttered.
     const update = (time: number, activity: number) => {
       const pos = geometry.attributes.position.array as Float32Array;
       const slide = (time * SLIDE_SPEED) % CELL;
       mesh.position.z = slide;
       for (let i = 0; i < pos.length; i += 3) {
         const x = base[i];
-        const yw = base[i + 1] - slide;
+        const worldY = base[i + 1] - slide;
         pos[i + 2] =
-          Math.sin(x * 0.08 + time * 0.4) * 1.2 + Math.cos(yw * 0.1 + time * 0.3) * 1.2;
-        // The ripple is only there while the orb has a session open; skipping
-        // it otherwise is about half of the per-frame work.
+          Math.sin(x * 0.08 + time * 0.4) * 1.2 + Math.cos(worldY * 0.1 + time * 0.3) * 1.2;
         if (activity > 0.001) {
-          pos[i + 2] += activity * Math.sin(Math.hypot(x, yw) * 0.3 - time * 5) * 2.5;
+          pos[i + 2] += activity * Math.sin(Math.hypot(x, worldY) * 0.3 - time * 5) * 2.5;
         }
       }
       geometry.attributes.position.needsUpdate = true;
       material.opacity = IDLE_OPACITY + activity * IDLE_OPACITY;
     };
 
-    // ResizeObserver rather than the window's resize event: a tab that loads
-    // in the background has no layout yet, and gets none of those events when
-    // it is finally shown.
+    // Background tabs have 0x0 layout on load and receive no window resize event when shown.
     const resize = () => {
       if (el.clientWidth === 0 || el.clientHeight === 0) return;
       renderer.setSize(el.clientWidth, el.clientHeight, false);
@@ -109,7 +95,6 @@ export function GridBackground({ activityRef }: Props) {
     const observer = new ResizeObserver(resize);
     observer.observe(el);
 
-    // Reduced motion: one static frame at phase zero, no parallax.
     if (reduced) {
       update(0, 0);
       renderer.render(scene, camera);
@@ -141,9 +126,7 @@ export function GridBackground({ activityRef }: Props) {
     let frame = 0;
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
-      // Accumulate clamped deltas rather than reading a clock, so a tab that
-      // was in the background resumes where it left off instead of jumping.
-      t += Math.min((now - last) / 1000, 0.05);
+      t += Math.min((now - last) / 1000, MAX_FRAME_DELTA_S);
       last = now;
       amp += (activityRef.current - amp) * 0.05;
       update(t, amp);

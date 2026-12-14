@@ -1,10 +1,5 @@
 import projects from "@/data/projects.json";
 
-// The five rows of the page. Project names are looked up in projects.json so
-// the links and the dates come from the data; the sentence after the names is
-// the only prose typed here, and it brings its own leading punctuation. A row that names a project the file does not
-// have fails the build with the name, rather than shipping a dead link.
-
 type FactRow = {
   label?: string;
   projects: string[];
@@ -43,7 +38,6 @@ function project(name: string): Project {
   return found;
 }
 
-// "2026–present" → [2026, null]; "2020–2026" → [2020, 2026]; "2025" → [2025, 2025]
 function span(date: string): [number, number | null] {
   const [a, b] = date.split("–");
   const start = Number(a);
@@ -80,7 +74,6 @@ function Name({ name }: { name: string }) {
   );
 }
 
-// `first` is the row's place in the page's entrance order (see .reveal).
 export function Facts({ first }: { first: number }) {
   return (
     <ul className="mb-7 list-none p-0">
