@@ -159,6 +159,94 @@ function checkSkillsAndSpecify(root, out) {
   }
 }
 
+function checkKnowledgeBase(root, out) {
+  const kbFiles = readdirSync(root).filter((f) => f.endsWith('-kb.md')).sort();
+  const bySubject = new Map();
+  for (const file of kbFiles) {
+    const subject = file.split('-')[0];
+    const list = bySubject.get(subject) ?? [];
+    list.push(file);
+    bySubject.set(subject, list);
+  }
+  for (const [subject, files] of bySubject) {
+    if (files.length > 1) {
+      out.push(`multiple knowledge base docs for subject "${subject}": ${files.join(', ')} (keep one document per subject)`);
+    }
+  }
+
+  const uploadPath = join(root, 'upload-kb.sh');
+  if (!existsSync(uploadPath)) return;
+  const uploadSrc = readFileSync(uploadPath, 'utf8');
+  const docsMatch = uploadSrc.match(/DOCS=\(([\s\S]*?)\)/);
+  const uploaded = new Set(
+    docsMatch ? [...docsMatch[1].matchAll(/"([^":]+):[^"]+"/g)].map((m) => m[1]) : []
+  );
+  for (const file of kbFiles) {
+    if (!uploaded.has(file)) {
+      out.push(`${file} is not listed in upload-kb.sh DOCS; add it or merge it into the subject's single KB doc`);
+    }
+  }
+  for (const file of uploaded) {
+    if (!existsSync(join(root, file))) {
+      out.push(`upload-kb.sh DOCS references missing file ${file}`);
+    }
+  }
+}
+
+function checkNoCoopCoep(root, configSrc, out) {
+  const headerRe = /Cross-Origin-(?:Opener|Embedder)-Policy/i;
+  if (headerRe.test(stripComments(configSrc))) {
+    out.push('next.config.ts sets COOP/COEP headers, which break the ElevenLabs voice orb; remove them');
+  }
+  const vercelPath = join(root, 'vercel.json');
+  if (existsSync(vercelPath) && headerRe.test(readFileSync(vercelPath, 'utf8'))) {
+    out.push('vercel.json sets COOP/COEP headers, which break the ElevenLabs voice orb; remove them');
+  }
+}
+
+function checkUiCopyAndData(root, out) {
+  for (const rel of [
+    'src/data/bio.json',
+    'src/components/home.tsx',
+    'src/components/facts.tsx',
+    'src/components/voice-stage.tsx',
+  ]) {
+    const full = join(root, rel);
+    if (!existsSync(full)) continue;
+    const raw = readFileSync(full, 'utf8');
+    const text = rel.endsWith('.json') ? raw : stripComments(raw);
+    if (text.includes('\u2014')) {
+      out.push(`${rel} contains an em-dash (\u2014); DESIGN.md bans em-dashes in page copy`);
+    }
+  }
+
+  const projectsPath = join(root, 'src/data/projects.json');
+  if (!existsSync(projectsPath)) return;
+  const projects = JSON.parse(readFileSync(projectsPath, 'utf8'));
+  const projectNames = new Set();
+  for (const p of projects) {
+    projectNames.add(p.name);
+    if (!/^\d{4}(?:\u2013(?:\d{4}|present))?$/.test(p.date ?? '')) {
+      out.push(`src/data/projects.json entry "${p.name}" has invalid date "${p.date}"; use YYYY, YYYY\u2013YYYY, or YYYY\u2013present`);
+    }
+    if (p.link !== null && p.link !== undefined && !/^https:\/\//.test(p.link)) {
+      out.push(`src/data/projects.json entry "${p.name}" has non-HTTPS link "${p.link}"`);
+    }
+  }
+
+  const factsPath = join(root, 'src/components/facts.tsx');
+  if (existsSync(factsPath)) {
+    const facts = stripComments(readFileSync(factsPath, 'utf8'));
+    for (const m of facts.matchAll(/projects\s*:\s*\[([^\]]*)\]/g)) {
+      for (const nameMatch of m[1].matchAll(/["']([^"']+)["']/g)) {
+        if (!projectNames.has(nameMatch[1])) {
+          out.push(`src/components/facts.tsx references unknown project "${nameMatch[1]}" missing from src/data/projects.json`);
+        }
+      }
+    }
+  }
+}
+
 function problems(root) {
   const out = [];
   if (readFileSync(join(root, 'CLAUDE.md'), 'utf8').trim() !== '@AGENTS.md') {
@@ -171,6 +259,9 @@ function problems(root) {
   }
   checkMetadataRoutes(root, config, out);
   checkTokensAndUnderlines(root, out);
+  checkKnowledgeBase(root, out);
+  checkNoCoopCoep(root, config, out);
+  checkUiCopyAndData(root, out);
   return out;
 }
 
@@ -195,6 +286,13 @@ function fixture({
   cssRgba = false,
   componentRgba = false,
   decorationBorder = false,
+  duplicateKb = false,
+  unlistedKb = false,
+  coopInConfig = false,
+  coopInVercel = false,
+  emDashInFacts = false,
+  unknownFactProject = false,
+  badProjectDate = false,
 } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'repo-check-'));
   mkdirSync(join(root, '.agents/skills/demo'), { recursive: true });
@@ -214,7 +312,32 @@ function fixture({
     : `outputFileTracingIncludes: {\n    "/opengraph-image": ["./src/app/fonts/**"],\n    "/apple-icon": ["./public/images/joan-avatar.jpg"],\n  },`;
   writeFileSync(
     join(root, 'next.config.ts'),
-    `// @react-three/fiber 9.5 loses the orb's context\nconst c = {\n  reactStrictMode: ${strict},\n  ${tracingBlock}\n};\n`
+    `// @react-three/fiber 9.5 loses the orb's context\nconst c = {\n  reactStrictMode: ${strict},\n  ${tracingBlock}\n  ${coopInConfig ? 'headers: async () => [{ source: "/(.*)", headers: [{ key: "Cross-Origin-Opener-Policy", value: "same-origin" }] }],' : ''}\n};\n`
+  );
+  writeFileSync(
+    join(root, 'vercel.json'),
+    coopInVercel
+      ? '{"headers":[{"source":"/(.*)","headers":[{"key":"Cross-Origin-Embedder-Policy","value":"require-corp"}]}]}\n'
+      : '{"framework":"nextjs"}\n'
+  );
+  writeFileSync(join(root, 'joan-kb.md'), '# Joan\n');
+  writeFileSync(join(root, 'flare-product-kb.md'), '# Flare\n');
+  if (duplicateKb) writeFileSync(join(root, 'joan-context-kb.md'), '# Duplicate Joan\n');
+  if (unlistedKb) writeFileSync(join(root, 'extra-kb.md'), '# Extra\n');
+  writeFileSync(
+    join(root, 'upload-kb.sh'),
+    `DOCS=(\n  "flare-product-kb.md:Flare Product"\n  "joan-kb.md:Joan"${duplicateKb ? '\n  "joan-context-kb.md:Joan 2"' : ''}\n)\n`
+  );
+  writeNested(root, 'src/data/bio.json', '{"name":"Joan","positioning":"Building Catherby."}\n');
+  writeNested(
+    root,
+    'src/data/projects.json',
+    JSON.stringify([{ name: 'Catherby', date: badProjectDate ? '2026\u2013' : '2026\u2013present', link: 'https://catherby.app/en' }])
+  );
+  writeNested(
+    root,
+    'src/components/facts.tsx',
+    `const rows = [{ projects: ["${unknownFactProject ? 'GhostProject' : 'Catherby'}"], text: "${emDashInFacts ? '\u2014 agents.' : ', agents.'}" }];\n`
   );
 
   if (!missingAsset) {
@@ -275,6 +398,13 @@ test('bad fixtures fail', () => {
     [{ cssRgba: true }, /globals\.css uses hardcoded rgba/],
     [{ componentRgba: true }, /home\.tsx uses hardcoded rgba/],
     [{ decorationBorder: true }, /decoration-text-tertiary/],
+    [{ duplicateKb: true }, /multiple knowledge base docs for subject "joan"/],
+    [{ unlistedKb: true }, /extra-kb\.md is not listed in upload-kb\.sh DOCS/],
+    [{ coopInConfig: true }, /next\.config\.ts sets COOP\/COEP/],
+    [{ coopInVercel: true }, /vercel\.json sets COOP\/COEP/],
+    [{ emDashInFacts: true }, /facts\.tsx contains an em-dash/],
+    [{ unknownFactProject: true }, /unknown project "GhostProject"/],
+    [{ badProjectDate: true }, /invalid date/],
   ]) {
     const root = fixture(opts);
     try {
