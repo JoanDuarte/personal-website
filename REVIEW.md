@@ -2,7 +2,7 @@
 
 If the PR links or contains a spec, answer for each numbered requirement: met / not met / could not see.
 
-Review the PR's diff, kit skill files in `.agents/skills/` included, and anything the diff can break outside it: callers, docs, and numbers quoted elsewhere. A kit base update (`KIT.md` moves a skill to a newer base version with no Variant reason, and the skill's text changes to match) is not a finding.
+Review the PR's diff and anything the diff can break outside it: callers, docs, and numbers quoted elsewhere.
 
 ## This repo
 
@@ -16,4 +16,4 @@ What `bun run check` does not look at here:
 - `joan-kb.md` and `flare-product-kb.md` stay one document per subject; no second KB file. Changing them does not change the live agent until someone uploads them with `bun run kb:upload`, which needs a person's yes.
 - A user-visible change bumps `VERSION` and adds a `CHANGELOG.md` entry.
 
-Do not report: generated `speckit-*` skill text, `bun.lock`, `skills-lock.json`, or anything lint, types, knip or the tests already catch.
+Do not report: installed skill files in `.agents/skills/` and `.claude/skills/`, `bun.lock`, `skills-lock.json`, or anything lint, types, knip or the tests already catch.
