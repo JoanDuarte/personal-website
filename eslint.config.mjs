@@ -34,6 +34,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Installed agent skills carry helper scripts and tests outside the app.
+    ".agents/skills/**",
+    ".claude/skills/**",
   ]),
 ]);
 

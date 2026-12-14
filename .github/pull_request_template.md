@@ -1,15 +1,23 @@
-## Intent
+## Why
 
-<!-- What is wanted and why. For a bug: the failing test, committed before the fix. For text, dependencies or a tidy-up: one line here and delete the rest. -->
+<!-- Goal and context. For a spec-kit feature, link specs/<nnn-topic>/spec.md. -->
 
-## Spec
+## What changed
 
-<!-- Numbered requirements (R1, R2...), each with how it is checked. Say which proof a person will look at. For a big change (a spec-kit feature): link specs/<nnn-topic>/spec.md. -->
+<!-- Concrete summary of the change. -->
 
-## Plan
+## Scope
 
-<!-- Files that change, in what order, which test proves each requirement, the riskiest step, what was ruled out. -->
+<!-- What is included and what is out of scope. -->
 
-## Proof
+## Tradeoffs
 
-<!-- Command output, test names, screenshots or video that show each requirement met. -->
+<!-- Rejected alternatives a reviewer would otherwise ask about. Drop if empty. -->
+
+## Blast Radius
+
+<!-- Callers, docs, or runtime behavior this change can affect. -->
+
+## Verification
+
+<!-- Commands, tests, or browser screenshots proving the change works. -->
