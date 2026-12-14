@@ -5,7 +5,7 @@
 // stays off in next.config.ts for the reason written there.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -119,20 +119,52 @@ function checkMetadataRoutes(root, configSrc, out) {
   }
 }
 
+function checkSkillsAndSpecify(root, out) {
+  const agentsDir = join(root, '.agents/skills');
+  const claudeDir = join(root, '.claude/skills');
+  const shared = realpathSync(agentsDir) + sep;
+  const claudeEntries = new Set(readdirSync(claudeDir).filter((n) => !n.startsWith('.')));
+
+  for (const name of claudeEntries) {
+    const entry = join(claudeDir, name);
+    const isLink = lstatSync(entry).isSymbolicLink();
+    if (isLink && !existsSync(entry)) {
+      out.push(`.claude/skills/${name} is a dangling symlink; remove it or restore .agents/skills/${name}`);
+      continue;
+    }
+    const linked = isLink && realpathSync(entry).startsWith(shared);
+    const specKitRender = name.startsWith('speckit-') && existsSync(join(agentsDir, name));
+    if (!linked && !specKitRender) {
+      out.push(`.claude/skills/${name} must be a symlink into .agents/skills (or a speckit-* render installed for both agents)`);
+    }
+  }
+
+  for (const name of readdirSync(agentsDir).filter((n) => !n.startsWith('.'))) {
+    if (claudeEntries.has(name)) continue;
+    if (name.startsWith('speckit-')) {
+      out.push(`.agents/skills/${name} is missing its .claude/skills/${name} render; run \`specify integration use claude\``);
+    } else {
+      out.push(`.agents/skills/${name} is missing its Claude symlink; run \`ln -s ../../.agents/skills/${name} .claude/skills/${name}\``);
+    }
+  }
+
+  const specifyBash = join(root, '.specify/scripts/bash');
+  if (existsSync(specifyBash)) {
+    for (const file of readdirSync(specifyBash).filter((f) => f.endsWith('.sh'))) {
+      const mode = statSync(join(specifyBash, file)).mode;
+      if ((mode & 0o111) === 0) {
+        out.push(`.specify/scripts/bash/${file} is not executable; run \`chmod +x .specify/scripts/bash/*.sh\``);
+      }
+    }
+  }
+}
+
 function problems(root) {
   const out = [];
   if (readFileSync(join(root, 'CLAUDE.md'), 'utf8').trim() !== '@AGENTS.md') {
     out.push('CLAUDE.md must be exactly @AGENTS.md; put instructions in AGENTS.md');
   }
-  const shared = realpathSync(join(root, '.agents/skills')) + sep;
-  for (const name of readdirSync(join(root, '.claude/skills')).filter((n) => !n.startsWith('.'))) {
-    const entry = join(root, '.claude/skills', name);
-    const linked = lstatSync(entry).isSymbolicLink() && realpathSync(entry).startsWith(shared);
-    const specKitRender = name.startsWith('speckit-') && existsSync(join(root, '.agents/skills', name));
-    if (!linked && !specKitRender) {
-      out.push(`.claude/skills/${name} must be a symlink into .agents/skills (or a speckit-* render installed for both agents)`);
-    }
-  }
+  checkSkillsAndSpecify(root, out);
   const config = readFileSync(join(root, 'next.config.ts'), 'utf8');
   if (!/reactStrictMode:\s*false/.test(config) || !/@react-three\/fiber/.test(config)) {
     out.push('next.config.ts must keep reactStrictMode: false with its @react-three/fiber reason');
@@ -153,6 +185,9 @@ function fixture({
   link = true,
   strict = 'false',
   claudeOnlySpeckit = false,
+  agentsOnlySkill = false,
+  danglingLink = false,
+  nonExecSpecifyScript = false,
   dsStore = false,
   satoriInset = false,
   omitTracingRoute = false,
@@ -165,9 +200,13 @@ function fixture({
   mkdirSync(join(root, '.agents/skills/demo'), { recursive: true });
   mkdirSync(join(root, '.claude/skills/speckit-plan'), { recursive: true });
   if (!claudeOnlySpeckit) mkdirSync(join(root, '.agents/skills/speckit-plan'));
+  if (agentsOnlySkill) mkdirSync(join(root, '.agents/skills/unlinked'), { recursive: true });
+  if (danglingLink) symlinkSync('../../.agents/skills/ghost', join(root, '.claude/skills/ghost'));
   if (dsStore) writeFileSync(join(root, '.claude/skills/.DS_Store'), '');
   if (link) symlinkSync('../../.agents/skills/demo', join(root, '.claude/skills/demo'));
   else mkdirSync(join(root, '.claude/skills/demo'));
+  writeNested(root, '.specify/scripts/bash/common.sh', '#!/usr/bin/env bash\n');
+  chmodSync(join(root, '.specify/scripts/bash/common.sh'), nonExecSpecifyScript ? 0o644 : 0o755);
   writeFileSync(join(root, 'CLAUDE.md'), claude);
 
   const tracingBlock = omitTracingRoute
@@ -228,6 +267,9 @@ test('bad fixtures fail', () => {
     [{ link: false }, /\.claude\/skills\/demo/],
     [{ strict: 'true' }, /reactStrictMode/],
     [{ claudeOnlySpeckit: true }, /speckit-plan/],
+    [{ agentsOnlySkill: true }, /\.agents\/skills\/unlinked is missing its Claude symlink/],
+    [{ danglingLink: true }, /dangling symlink/],
+    [{ nonExecSpecifyScript: true }, /common\.sh is not executable/],
     [{ satoriInset: true }, /Satori-unsupported `inset`/],
     [{ omitTracingRoute: true }, /outputFileTracingIncludes\["\/apple-icon"\]/],
     [{ cssRgba: true }, /globals\.css uses hardcoded rgba/],

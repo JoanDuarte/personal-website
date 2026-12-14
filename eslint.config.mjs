@@ -23,6 +23,17 @@ const eslintConfig = defineConfig([
     rules: { "@typescript-eslint/no-restricted-imports": restrict([...lazyOnly, elevenLabsClient]) },
   },
   {
+    files: ["src/components/ui/**/*.{ts,tsx}"],
+    ignores: ["src/components/ui/orb.tsx"],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": restrict([
+        ...lazyOnly,
+        { group: ["./orb", "./orb.*"], message: "Load ui/orb from a lazy module; a static import pulls three.js into the first paint." },
+        elevenLabsClient,
+      ]),
+    },
+  },
+  {
     // The lazy-loaded modules themselves, and what only they import.
     files: ["src/components/voice-orb.tsx", "src/components/grid-background.tsx", "src/components/ui/orb.tsx"],
     rules: { "@typescript-eslint/no-restricted-imports": restrict([elevenLabsClient]) },
