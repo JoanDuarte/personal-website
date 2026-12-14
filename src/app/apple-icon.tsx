@@ -6,8 +6,6 @@ export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
 export default async function Icon() {
-  // Read from disk instead of fetching the site's own origin over HTTP, which
-  // broke whenever NEXT_PUBLIC_SITE_URL was unset or pointed at a stale deploy.
   const avatar = await readFile(
     join(process.cwd(), "public/images/joan-avatar.jpg")
   );

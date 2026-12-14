@@ -5,19 +5,12 @@ import bio from "@/data/bio.json";
 
 export const size = { width: 1200, height: 630 };
 
-// The card is the page: name and line in Geist Mono on the page's black.
-// Satori wants hex, so these are the tokens from globals.css converted once:
-// --background oklch(0.145 0.004 260) ≈ #141416, --foreground oklch(0.93 0.004 260)
-// ≈ #ececef, --text-secondary oklch(0.70 0.006 260) ≈ #a5a5aa. If a token moves,
-// move these with it.
-// Satori has no `inset` shorthand: an absolute element needs top/left/width/height or it collapses to nothing.
+// Satori cannot read CSS custom properties or oklch(); these mirror globals.css tokens.
 const BACKGROUND = "#141416";
 const FOREGROUND = "#ececef";
 const SECONDARY = "#a5a5aa";
 
-// The font is read from disk rather than fetched: a fonts.gstatic.com URL
-// 404'd once and took every link preview down with it. Satori needs at least
-// one font, so there is no "render without it" fallback.
+// Satori throws if no font is passed, so the font is read from disk instead of fetched.
 export async function renderOgCard() {
   const font = await readFile(
     join(process.cwd(), "src/app/fonts/GeistMono-Regular.ttf")

@@ -1,13 +1,3 @@
-// Measures the WCAG contrast of every text/background token pair the home page
-// relies on, straight from the :root block of globals.css. Exits non-zero when a
-// pair is under its minimum, so a token change cannot quietly break legibility.
-//
-//   bun run design:contrast
-//
-// The conversion is oklch -> oklab -> linear sRGB (Björn Ottosson's matrices),
-// then WCAG relative luminance from the linear channels. Tokens with an alpha
-// are composited over --background before measuring, in linear light.
-
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -18,7 +8,6 @@ const rootStart = css.indexOf(":root {");
 const rootEnd = css.indexOf("\n}", rootStart);
 const root = css.slice(rootStart, rootEnd);
 
-// Two token shapes are allowed: a literal oklch(...) or a var(--other) alias.
 const literal = /--([\w-]+):\s*oklch\(([^)]+)\)/g;
 const alias = /--([\w-]+):\s*var\(--([\w-]+)\)/g;
 
@@ -45,6 +34,7 @@ function parseOklch(v: string): { l: number; c: number; h: number; alpha: number
   return { l, c, h, alpha };
 }
 
+// Björn Ottosson's OKLab to linear sRGB matrices (https://bottosson.github.io/posts/oklab/).
 function oklchToLinearSrgb(l: number, c: number, hDeg: number): Rgb {
   const h = (hDeg * Math.PI) / 180;
   const a = c * Math.cos(h);
@@ -88,10 +78,6 @@ function contrast(fg: string, bg: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-// The pairs from specs/002-one-screen-home/contracts/tokens.md. `min` of 0
-// means "report only": the border is not a text pair and WCAG has no rule for it.
-// The vignette behind the text never darkens below --background, so the page
-// pairs are the worst case; there are no panels any more.
 const pairs: { fg: string; bg: string; min: number; use: string }[] = [
   { fg: "foreground", bg: "background", min: 4.5, use: "name, fact text, active project links" },
   { fg: "text-secondary", bg: "background", min: 4.5, use: "positioning line, past project links, fact prose" },

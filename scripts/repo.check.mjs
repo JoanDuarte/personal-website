@@ -1,8 +1,3 @@
-// Run with `node --test scripts/repo.check.mjs` (part of `bun run check`).
-// Repo rules that used to live only in an agent's memory: AGENTS.md is the one
-// instruction file, shared skills live once in .agents/skills (spec-kit renders
-// its own speckit-* copy per agent, so those are the exception), and StrictMode
-// stays off in next.config.ts for the reason written there.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';

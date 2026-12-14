@@ -4,8 +4,6 @@ import { Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
-// One typeface for the whole page. Geist Mono was already here for metadata;
-// now it is everything. Self-hosted by next/font at build time.
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],

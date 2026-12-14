@@ -13,11 +13,6 @@
 }
 
 :root {
-  /* Neutral near-black base. Chroma is held at or under 0.006 so the greys read
-     as neither blue nor brown; the only chromatic color is the amber, and it
-     appears on the orb and on the label while a session is open. Every
-     text/background pair below is measured by scripts/design/check-contrast.ts
-     against specs/002-one-screen-home/contracts/tokens.md. */
   --background: oklch(0.145 0.004 260);
   --foreground: oklch(0.93 0.004 260);
   --text-secondary: oklch(0.70 0.006 260);
@@ -42,7 +37,6 @@
   }
 }
 
-/* Background grain texture */
 body::before {
   content: "";
   position: fixed;
@@ -55,9 +49,6 @@ body::before {
   background-size: 256px 256px;
 }
 
-/* The soft darkening behind the text block, so the grid never lowers the
-   measured contrast of the text. Relative color syntax keeps it tied to the
-   background token rather than a second literal. */
 .vignette::before {
   content: "";
   position: absolute;
@@ -72,8 +63,6 @@ body::before {
   );
 }
 
-/* The entrance. Plain CSS so the text paints with the HTML and never waits on
-   JavaScript: each element sets --i, its place in the top-to-bottom order. */
 @keyframes reveal {
   from {
     opacity: 0;
@@ -86,8 +75,6 @@ body::before {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* No entrance at all, rather than a short one: the delay would still hide
-     the last rows for half a second. */
   .reveal {
     animation: none;
   }

@@ -5,13 +5,7 @@ import { ErrorBoundary } from "@/components/error-boundary";
 import { OrbSkeleton } from "@/components/orb-skeleton";
 import type { OrbStatus } from "@/components/voice-orb";
 
-// The two things on the page that need WebGL, and the only client code the
-// page ships. Both are enhancements: the text is server HTML and is already
-// painted, so their modules (three.js for both) are not requested until the
-// entrance has finished and the browser is idle. Until then the skeleton holds the orb's place and there is
-// no grid, which is also what the page looks like if either never arrives.
-// React.lazy rather than next/dynamic on purpose: next/dynamic puts the chunks
-// in the HTML as scripts whether or not the component has rendered yet.
+// React.lazy rather than next/dynamic: next/dynamic injects script tags into SSR HTML before render.
 const GridBackground = lazy(() =>
   import("@/components/grid-background").then((m) => ({ default: m.GridBackground }))
 );
@@ -32,15 +26,11 @@ export function VoiceStage() {
   const [ready, setReady] = useState(false);
   const [status, setStatus] = useState<OrbStatus>("idle");
   const [detail, setDetail] = useState<string | null>(null);
-  // 0..1, written by the orb while a session is open and read by the grid
-  // every frame. A ref so volume never goes through React state.
   const activityRef = useRef(0);
   const open = status === "listening" || status === "talking";
 
   useEffect(() => {
     let cancelled = false;
-    // Wait for the entrance to finish, then for the browser to be idle. Under
-    // reduced motion there are no animations and this resolves at once.
     void Promise.allSettled(document.getAnimations().map((a) => a.finished)).then(() => {
       const start = () => !cancelled && setReady(true);
       // Safari has no requestIdleCallback.
