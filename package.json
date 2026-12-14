@@ -11,7 +11,7 @@
     "knip": "knip",
     "design:contrast": "bun run scripts/design/check-contrast.ts",
     "test": "node --test scripts/hooks/guard.check.mjs scripts/repo.check.mjs",
-    "check": "bun run lint && bun run typecheck && bun run knip && bun run test",
+    "check": "bun run lint && bun run typecheck && bun run knip && bun run test && bun run design:contrast",
     "kb:upload": "./upload-kb.sh"
   },
   "dependencies": {

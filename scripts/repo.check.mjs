@@ -7,13 +7,46 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, sep } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
 
 function stripComments(src) {
   return src.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
+}
+
+function walkFiles(dir, predicate, out = []) {
+  if (!existsSync(dir)) return out;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name.startsWith('.')) continue;
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) walkFiles(full, predicate, out);
+    else if (predicate(full)) out.push(full);
+  }
+  return out;
+}
+
+function checkTokensAndUnderlines(root, out) {
+  const cssPath = join(root, 'src/app/globals.css');
+  if (existsSync(cssPath)) {
+    const css = stripComments(readFileSync(cssPath, 'utf8'));
+    if (/\brgba\s*\(/i.test(css)) {
+      out.push('src/app/globals.css uses hardcoded rgba(); use oklch tokens or oklch(from var(--...) l c h / a)');
+    }
+  }
+  const srcRoot = join(root, 'src');
+  for (const full of walkFiles(srcRoot, (f) => /\.(?:ts|tsx)$/.test(f))) {
+    const rel = relative(root, full).replaceAll('\\', '/');
+    const cleaned = stripComments(readFileSync(full, 'utf8'));
+    const isSatori = /from\s+["']next\/og["']/.test(cleaned);
+    if (!isSatori && /\brgba\s*\(/i.test(cleaned)) {
+      out.push(`${rel} uses hardcoded rgba(); use oklch tokens from src/app/globals.css or oklch(from var(--...) l c h / a)`);
+    }
+    if (/\bdecoration-border\b/.test(cleaned)) {
+      out.push(`${rel} uses decoration-border (low contrast); use decoration-text-tertiary instead`);
+    }
+  }
 }
 
 function globMatches(pattern, relPath) {
@@ -105,6 +138,7 @@ function problems(root) {
     out.push('next.config.ts must keep reactStrictMode: false with its @react-three/fiber reason');
   }
   checkMetadataRoutes(root, config, out);
+  checkTokensAndUnderlines(root, out);
   return out;
 }
 
@@ -123,6 +157,9 @@ function fixture({
   satoriInset = false,
   omitTracingRoute = false,
   missingAsset = false,
+  cssRgba = false,
+  componentRgba = false,
+  decorationBorder = false,
 } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'repo-check-'));
   mkdirSync(join(root, '.agents/skills/demo'), { recursive: true });
@@ -157,8 +194,20 @@ function fixture({
   );
   writeNested(
     root,
+    'src/app/globals.css',
+    cssRgba
+      ? ':root { --border: rgba(255, 255, 255, 0.1); }\n'
+      : ':root { --background: oklch(0.145 0.004 260); }\n'
+  );
+  writeNested(
+    root,
+    'src/components/home.tsx',
+    `export function Home() { return <a className="${decorationBorder ? 'underline decoration-border' : 'underline decoration-text-tertiary'}" style={${componentRgba ? '{ color: "rgba(255,255,255,0.5)" }' : '{}'}}>x</a>; }\n`
+  );
+  writeNested(
+    root,
     'src/app/apple-icon.tsx',
-    `import { ImageResponse } from "next/og";\nimport { join } from "node:path";\nconst a = readFile(join(process.cwd(), "public/images/joan-avatar.jpg"));\nconst s = { position: "absolute", ${satoriInset ? 'inset: 0,' : 'top: 0, left: 0,'} };\n`
+    `import { ImageResponse } from "next/og";\nimport { join } from "node:path";\nconst a = readFile(join(process.cwd(), "public/images/joan-avatar.jpg"));\nconst s = { position: "absolute", ${satoriInset ? 'inset: 0,' : 'top: 0, left: 0,'} background: "rgba(0,0,0,0.4)" };\n`
   );
   return root;
 }
@@ -181,6 +230,9 @@ test('bad fixtures fail', () => {
     [{ claudeOnlySpeckit: true }, /speckit-plan/],
     [{ satoriInset: true }, /Satori-unsupported `inset`/],
     [{ omitTracingRoute: true }, /outputFileTracingIncludes\["\/apple-icon"\]/],
+    [{ cssRgba: true }, /globals\.css uses hardcoded rgba/],
+    [{ componentRgba: true }, /home\.tsx uses hardcoded rgba/],
+    [{ decorationBorder: true }, /decoration-text-tertiary/],
   ]) {
     const root = fixture(opts);
     try {
