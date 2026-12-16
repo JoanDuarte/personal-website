@@ -21,7 +21,7 @@ Open [http://localhost:3000](http://localhost:3000).
 - `src/app/page.tsx` is the landing, a server component. It renders the copy and pills, reads the contribution calendar, and lists the posts. It revalidates every 6 hours.
 - `src/components/pill.tsx` is a project pill with its hover card.
 - `src/components/voice-orb.tsx` is the orb row, the only client component. It fetches the ElevenLabs client on hover, focus or click.
-- `src/lib/contributions.ts` reads the calendar from GitHub GraphQL with `GITHUB_TOKEN`. Without the token, or when GitHub fails, it returns `src/data/contributions.json`, a committed snapshot.
+- `src/lib/contributions.ts` reads the calendar from GitHub's public contribution page, `github.com/users/JoanDuarte/contributions`, once a day. It needs no token and includes private contributions. When GitHub fails or the markup stops parsing, it returns `src/data/contributions.json`, a committed snapshot.
 - `src/app/writing/[slug]/page.tsx` renders the posts from `src/data/posts.json`, statically, with per-post metadata.
 - `scripts/import-posts.ts` (`bun run posts:import`) rebuilds `src/data/posts.json` and `public/writing/` from jdbrain. See `DESIGN.md`, Posts.
 - `src/app/globals.css` holds all styles, ported from the approved HTML design.
@@ -48,13 +48,10 @@ The first two variables are set in all three Vercel environments. Pull them with
 ```bash
 NEXT_PUBLIC_ELEVENLABS_AGENT_ID=your_public_agent_id
 NEXT_PUBLIC_SITE_URL=https://joanduarte.com
-GITHUB_TOKEN=a_github_token   # server only, for the contribution graph
 ```
 
-`GITHUB_TOKEN` only needs to read public data (a fine-grained token with no
-repository access is enough). Until it is set, the graph shows the snapshot in
-`src/data/contributions.json`. Refresh the snapshot with
-`GITHUB_TOKEN=$(gh auth token) bun run contributions:snapshot`.
+The contribution graph needs no variable. Refresh its fallback snapshot in
+`src/data/contributions.json` with `bun run contributions:snapshot`.
 
 `NEXT_PUBLIC_SITE_URL` is the `metadataBase` for every generated link preview. If
 it points anywhere that does not serve a 200, crawlers get broken preview URLs.
