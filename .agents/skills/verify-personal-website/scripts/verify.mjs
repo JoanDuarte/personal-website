@@ -411,7 +411,7 @@ async function driveHomeLayout(state) {
 const EXPECTED_LINKS = [
   "https://dl3arn.vercel.app", "https://stevay.com", "https://catherby.app", "https://heyflare.app",
   "https://apps.apple.com/us/app/clikan-capture-your-real-life/id6754784652", "https://verelyn.com", "https://heyprive.com",
-  "https://aequsy.com", "https://lacortineriadeco.com", "https://obraya-swart.vercel.app", "https://duamak.com.ar",
+  "https://aequsy.vercel.app", "https://lacortineriadeco.com", "https://obraya-swart.vercel.app", "https://duamak.com.ar",
   "https://github.com/JoanDuarte/lc-checker", "https://github.com/JoanDuarte/grain-lineups",
   "https://github.com/nautechsystems/nautilus_trader/pulls?q=is%3Apr+author%3AJoanDuarte",
   "https://github.com/electricitymaps/electricitymaps-contrib/pulls?q=is%3Apr+author%3AJoanDuarte",

@@ -62,7 +62,7 @@ export default async function Page() {
           ,{" "}
           <Pill href="https://heyprive.com" logo="heyprive.png" name="Privé" closed card={{ status: "closed", meta: "2026", text: "Sell and get paid through Telegram, with Mercado Pago.", cta: site }} />
           ,{" "}
-          <Pill href="https://aequsy.com" logo="aequsy.png" name="Aequsy" closed card={{ status: "closed", meta: "2025", text: "Prize draws for life goals, verified on-chain.", cta: site }} />
+          <Pill href="https://aequsy.vercel.app" logo="aequsy.png" name="Aequsy" closed card={{ status: "closed", meta: "2025", text: "Prize draws for life goals, verified on-chain.", cta: site }} />
           ,{" "}
           <Pill href="https://lacortineriadeco.com" logo="lacortineriadeco.png" name="La Cortinería" card={{ status: "client", text: "Quote blinds and awnings online at showroom prices.", cta: site }} />
           ,{" "}

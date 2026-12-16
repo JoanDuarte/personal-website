@@ -10,6 +10,7 @@ All notable changes to this project will be documented in this file.
   the graph is gone
 - The Writing heading reads "Writing (5 posts)", counted from the posts list
 - The Stevay pill uses the new Stevay logo from stevay.com
+- The Aequsy pill links to its public archive at aequsy.vercel.app
 
 ## [2.1.0] - 2026-12-16
 
