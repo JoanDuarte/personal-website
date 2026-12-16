@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.1.2] - 2026-12-16
+
+### Changed
+- The contribution graph and its yearly total come from GitHub's public
+  contribution page, the same calendar the GitHub profile shows, private
+  contributions included. The site reads it once a day and no longer uses a
+  GitHub token. When GitHub fails, the graph shows the committed snapshot.
+
 ## [2.1.1] - 2026-12-16
 
 ### Changed

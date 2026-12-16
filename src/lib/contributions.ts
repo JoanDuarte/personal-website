@@ -5,44 +5,50 @@ export type Calendar = { total: number; weeks: Day[][] };
 
 const fallback = snapshot as Calendar;
 
-const LEVELS = { NONE: 0, FIRST_QUARTILE: 1, SECOND_QUARTILE: 2, THIRD_QUARTILE: 3, FOURTH_QUARTILE: 4 } as const;
+const attr = (tag: string, name: string) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
 
-const QUERY = `query{user(login:"JoanDuarte"){contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount contributionLevel}}}}}}`;
+// GitHub's public contribution page, the same calendar the profile shows,
+// private contributions included. Throws when the markup does not parse.
+export function parseCalendar(html: string): Calendar {
+  const total = Number(html.match(/([\d,]+)\s+contributions?\s+in the last year/)?.[1]?.replaceAll(",", ""));
+  if (!Number.isFinite(total)) throw new Error("no yearly total");
 
-type GraphQLResponse = {
-  data?: {
-    user?: {
-      contributionsCollection: {
-        contributionCalendar: {
-          totalContributions: number;
-          weeks: { contributionDays: { date: string; contributionCount: number; contributionLevel: keyof typeof LEVELS }[] }[];
-        };
-      };
-    };
-  };
-};
+  const counts = new Map<string, number>();
+  for (const [, id, text] of html.matchAll(/<tool-tip[^>]*\sfor="([^"]+)"[^>]*>([^<]*)<\/tool-tip>/g)) {
+    counts.set(id, text.startsWith("No contributions") ? 0 : Number(text.match(/^[\d,]+/)?.[0].replaceAll(",", "")));
+  }
 
-// GitHub GraphQL needs a token even for public data. Without GITHUB_TOKEN, or if
-// GitHub fails, the page renders the committed snapshot instead of failing the build.
+  const days: Day[] = [];
+  for (const [tag] of html.matchAll(/<td[^>]*\sdata-date="[^"]*"[^>]*>/g)) {
+    const date = attr(tag, "data-date")!;
+    const level = Number(attr(tag, "data-level"));
+    const count = counts.get(attr(tag, "id") ?? "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !(level >= 0 && level <= 4) || !Number.isInteger(count)) {
+      throw new Error(`bad day ${date}`);
+    }
+    days.push({ date, count: count!, level: level as Day["level"] });
+  }
+  if (days.length < 360) throw new Error(`only ${days.length} days`);
+
+  days.sort((a, b) => a.date.localeCompare(b.date));
+  const weeks: Day[][] = [];
+  for (const day of days) {
+    if (weeks.length === 0 || new Date(`${day.date}T00:00:00Z`).getUTCDay() === 0) weeks.push([]);
+    weeks.at(-1)!.push(day);
+  }
+  return { total, weeks };
+}
+
+export async function fetchCalendar(): Promise<Calendar> {
+  const res = await fetch("https://github.com/users/JoanDuarte/contributions", { next: { revalidate: 86400 } });
+  if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
+  return parseCalendar(await res.text());
+}
+
+// If GitHub fails or its markup changes, the page renders the committed snapshot.
 export async function getCalendar(): Promise<Calendar> {
-  const token = process.env.GITHUB_TOKEN;
-  if (!token) return fallback;
   try {
-    const res = await fetch("https://api.github.com/graphql", {
-      method: "POST",
-      headers: { Authorization: `bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ query: QUERY }),
-      next: { revalidate: 21600 },
-    });
-    const json = (await res.json()) as GraphQLResponse;
-    const cal = json.data?.user?.contributionsCollection.contributionCalendar;
-    if (!res.ok || !cal) return fallback;
-    return {
-      total: cal.totalContributions,
-      weeks: cal.weeks.map((w) =>
-        w.contributionDays.map((d) => ({ date: d.date, count: d.contributionCount, level: LEVELS[d.contributionLevel] }))
-      ),
-    };
+    return await fetchCalendar();
   } catch {
     return fallback;
   }

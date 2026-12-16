@@ -27,8 +27,8 @@ posts in `jdbrain/writing/*.md`, laid out like `career/website-v7/post-drafts/`.
 
 - FR-1: The landing matches `landing.html` with background `bb`, without the
   Play bar. The orb halo does not rotate.
-- FR-2: Contributions come from GitHub GraphQL for `JoanDuarte` on the server.
-  No token reaches the client. Without `GITHUB_TOKEN` the page renders a
+- FR-2: Contributions come from GitHub's public contribution page for
+  `JoanDuarte` on the server, with no token. When it fails the page renders a
   committed snapshot.
 - FR-3: Five post pages, statically rendered, with title, description, Open
   Graph and Twitter metadata. `messi-trophy-press.jpg` is never published.
