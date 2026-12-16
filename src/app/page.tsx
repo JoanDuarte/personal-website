@@ -29,7 +29,7 @@ export default async function Page() {
           I&apos;m Joan, from{" "}
           <a className="ul loc" href="https://www.google.com/maps/place/Rosario,+Santa+Fe,+Argentina" target="_blank" rel="noreferrer">
             Rosario, Argentina
-            <span className="map">
+            <span className="map" aria-hidden="true">
               <span className="m" />
               <span className="c">
                 Rosario, Santa Fe<em>Open in Google Maps ↗</em>

@@ -12,6 +12,17 @@ const writing = join(brain, "writing");
 const drafts = join(brain, "career/website-v7/post-drafts");
 const landing = readFileSync(join(brain, "career/website-v7/landing.html"), "utf8");
 const MAX_EDGE = 1200;
+// A smaller copy for slots up to 320px wide at 2x: the grids, and phones.
+const SMALL_WIDTH = 640;
+const ALTS: Record<string, string> = JSON.parse(readFileSync("scripts/photo-alts.json", "utf8"));
+// Slot widths from globals.css: a 600px column, 20px phone padding, 8px gaps.
+const SIZES: Record<string, string> = {
+  big: "(max-width: 680px) calc(100vw - 40px), 600px",
+  g2: "(max-width: 680px) calc(50vw - 24px), 296px",
+  row3: "(max-width: 680px) calc(33vw - 19px), 195px",
+  mosaic: "(max-width: 680px) calc(33vw - 19px), 195px",
+  wide: "(max-width: 680px) calc(67vw - 29px), 398px",
+};
 const EXCLUDED = ["messi-trophy-press.jpg"];
 
 function frontmatter(md: string) {
@@ -72,6 +83,19 @@ function exportPhoto(source: string, out: string) {
   return dims(out);
 }
 
+// The layout a photo sits in: its own class (big, wide), or the grid it is in.
+function slot(kind: string, before: string) {
+  if (kind === "big" || kind === "wide") return kind;
+  return before.match(/<div class="(g2|row3|mosaic)">(?![\s\S]*<\/div>)/)?.[1] ?? "big";
+}
+
+// Writes <name>-640.jpg next to the photo and returns its URL.
+function smallCopy(out: string) {
+  const small = out.replace(/\.jpg$/, `-${SMALL_WIDTH}.jpg`);
+  execFileSync("sips", ["--resampleWidth", String(SMALL_WIDTH), "-s", "formatOptions", "72", out, "--out", small], { stdio: "ignore" });
+  return "/" + small.replace(/^public\//, "");
+}
+
 function dims(file: string) {
   const out = execFileSync("sips", ["-g", "pixelWidth", "-g", "pixelHeight", file], { encoding: "utf8" });
   const n = (k: string) => Number(out.match(new RegExp(`${k}: (\\d+)`))?.[1]);
@@ -102,7 +126,7 @@ const posts = readdirSync(writing)
     if (!subtitle) throw new Error(`${stem}: no Writing row in landing.html titled "${meta.title}"`);
 
     const images: string[] = [];
-    const html = body.replace(/<img( class="\w+")? src="([^"]+)">/g, (_, cls = "", src: string) => {
+    const html = body.replace(/<img( class="(\w+)")? src="([^"]+)">/g, (_, cls = "", kind = "", src: string, at: number) => {
       const name = basename(src);
       const matches = meta.photos.filter((p) => basename(p).endsWith(name));
       if (matches.length !== 1) throw new Error(`${stem}: ${src} matches ${matches.length} frontmatter photos`);
@@ -113,7 +137,12 @@ const posts = readdirSync(writing)
       const { width, height } = exportPhoto(source, out);
       const url = `/writing/${slug}/${basename(source)}`;
       images.push(url);
-      return `<img${cls} src="${url}" alt="" width="${width}" height="${height}" loading="lazy" decoding="async">`;
+      // A big photo that opens the post is its LCP element (Messi and me), so it is not lazy.
+      const lazy = images.length === 1 && kind === "big" ? "" : ' loading="lazy"';
+      const alt = ALTS[basename(source)];
+      if (!alt) throw new Error(`${stem}: no alt text for ${basename(source)} in scripts/photo-alts.json`);
+      const responsive = width > SMALL_WIDTH ? ` srcset="${smallCopy(out)} ${SMALL_WIDTH}w, ${url} ${width}w" sizes="${SIZES[slot(kind, body.slice(0, at))]}"` : "";
+      return `<img${cls} src="${url}"${responsive} alt="${alt.replace(/"/g, "&quot;")}" width="${width}" height="${height}"${lazy} decoding="async">`;
     });
 
     return { slug, title: meta.title, date: meta.date, dateLabel, summary: meta.summary, subtitle: unescape(subtitle), cover: images[0] ?? null, html };

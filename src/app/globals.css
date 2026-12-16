@@ -1,7 +1,3 @@
-/* Ported from the approved design (jdbrain career/website-v7/landing.html and
-   post-drafts/*.html). Text colors are tokens so `bun run design:contrast` can
-   measure them; the design's #86868b, #a1a1a6 and #8e8e93 were darkened to
-   --muted, and the Live and Client chip colors slightly, to reach 4.5:1. */
 :root {
   --page: #fbfbfd;
   --surface: #ffffff;
@@ -260,7 +256,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
 .article .mosaic img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
 .article .mosaic .tall { grid-row: span 2; }
 .article .mosaic .wide { grid-column: span 2; }
-/* The Vaca Muerta draft overrides its 2-column grid to portrait cells. */
 .vaca-muerta-build .g2 img { aspect-ratio: 3 / 4; }
 
 @media (max-width: 680px) {
@@ -277,5 +272,4 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
   .intro .splash { display: none; }
 }
 
-/* Posts share the landing's dots and wash, held still and without the wandering light. */
 .article-page .dots { animation: none; }
