@@ -137,10 +137,12 @@ const posts = readdirSync(writing)
       const { width, height } = exportPhoto(source, out);
       const url = `/writing/${slug}/${basename(source)}`;
       images.push(url);
+      // A big photo that opens the post is its LCP element (Messi and me), so it is not lazy.
+      const lazy = images.length === 1 && kind === "big" ? "" : ' loading="lazy"';
       const alt = ALTS[basename(source)];
       if (!alt) throw new Error(`${stem}: no alt text for ${basename(source)} in scripts/photo-alts.json`);
       const responsive = width > SMALL_WIDTH ? ` srcset="${smallCopy(out)} ${SMALL_WIDTH}w, ${url} ${width}w" sizes="${SIZES[slot(kind, body.slice(0, at))]}"` : "";
-      return `<img${cls} src="${url}"${responsive} alt="${alt.replace(/"/g, "&quot;")}" width="${width}" height="${height}" loading="lazy" decoding="async">`;
+      return `<img${cls} src="${url}"${responsive} alt="${alt.replace(/"/g, "&quot;")}" width="${width}" height="${height}"${lazy} decoding="async">`;
     });
 
     return { slug, title: meta.title, date: meta.date, dateLabel, summary: meta.summary, subtitle: unescape(subtitle), cover: images[0] ?? null, html };
