@@ -3,11 +3,13 @@ import snapshot from "@/data/contributions.json";
 export type Day = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 };
 export type Calendar = { total: number; weeks: Day[][] };
 
+const fallback = snapshot as Calendar;
+
 const LEVELS = { NONE: 0, FIRST_QUARTILE: 1, SECOND_QUARTILE: 2, THIRD_QUARTILE: 3, FOURTH_QUARTILE: 4 } as const;
 
 const QUERY = `query{user(login:"JoanDuarte"){contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount contributionLevel}}}}}}`;
 
-type Response = {
+type GraphQLResponse = {
   data?: {
     user?: {
       contributionsCollection: {
@@ -24,7 +26,7 @@ type Response = {
 // GitHub fails, the page renders the committed snapshot instead of failing the build.
 export async function getCalendar(): Promise<Calendar> {
   const token = process.env.GITHUB_TOKEN;
-  if (!token) return snapshot as Calendar;
+  if (!token) return fallback;
   try {
     const res = await fetch("https://api.github.com/graphql", {
       method: "POST",
@@ -32,9 +34,9 @@ export async function getCalendar(): Promise<Calendar> {
       body: JSON.stringify({ query: QUERY }),
       next: { revalidate: 21600 },
     });
-    const json = (await res.json()) as Response;
+    const json = (await res.json()) as GraphQLResponse;
     const cal = json.data?.user?.contributionsCollection.contributionCalendar;
-    if (!res.ok || !cal) return snapshot as Calendar;
+    if (!res.ok || !cal) return fallback;
     return {
       total: cal.totalContributions,
       weeks: cal.weeks.map((w) =>
@@ -42,7 +44,7 @@ export async function getCalendar(): Promise<Calendar> {
       ),
     };
   } catch {
-    return snapshot as Calendar;
+    return fallback;
   }
 }
 
