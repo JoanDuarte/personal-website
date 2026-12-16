@@ -91,6 +91,7 @@ Stable handles in this repo:
 - Voice orb: `button.orb-row` (`aria-pressed="true"` during a session); labels in `.t1` and `.t2`; state classes `listening` and `speaking` on `.orb`
 - Intro: `html.intro` while it plays; `.splash`
 - Project pills: `.pill` (`a` with an href, or `span` for Inception Crypto and Jdbrain); their cards: `.pill .tip`
+- Dotted prose links: `.home a.ul`; the Rosario link `a.loc` and its map card `a.loc .map`
 - Contribution cells: `.grid i[data-t]`, tooltip in `::after`
 - Writing rows: `.posts a.post`; post pages: `main.article`, `a.back`
 
@@ -102,7 +103,7 @@ Every verification run saves:
 
 - `report.json` with every assertion, measured value, and artifact path
 - `home-layout/{desktop,phone}-{intro,after-intro}.png`
-- `links-and-cards/{hover-card,contribution-tooltip}.png`
+- `links-and-cards/{hover-card,map-card,contribution-tooltip}.png`
 - `voice-orb/{idle,after-click}.png`
 - `posts/{desktop,phone}-<slug>.png`
 - `metadata-and-ssr/{home-ssr.html,opengraph-image.png,twitter-image.png,apple-icon.png}`

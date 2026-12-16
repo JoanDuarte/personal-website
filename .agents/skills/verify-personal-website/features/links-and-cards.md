@@ -8,6 +8,8 @@ Every project is a pill with its logo. Hovering a pill lifts it and shows a card
 - `logos-load` verifies every pill logo decodes.
 - `not-links` verifies Inception Crypto and Jdbrain render as spans (no public page).
 - `hover-card` verifies the Catherby card shows Live and its hint, and the pill lifts 2px.
+- `dotted-links` verifies the three dotted links in the prose and their hrefs.
+- `map-card` verifies hovering "Rosario, Argentina" shows the 240px map card, on top of the next paragraph, with its four tiles, "Rosario, Santa Fe", "Open in Google Maps" and "© OpenStreetMap".
 - `focus-card` verifies Tab to Stevay shows its card.
 - `contribution-tooltip` verifies the `::after` text of a graph cell on hover.
 - `writing-links` verifies the five post links, newest first.
@@ -23,11 +25,12 @@ Preconditions:
 - `verify.mjs doctor --state <state.json>` exits `0` and the intro has finished.
 
 - **Hover card.** `orca hover --page <id> --selector 'a.pill[href="https://catherby.app"]'`. The pill's `.tip` has `display: flex` and contains "Live" and "Click to open the site".
+- **Map card.** `orca hover --page <id> --selector 'a.loc'`. `a.loc .map` has `display: block` and is 240px wide.
 - **Tooltip.** `orca hover --page <id> --selector '.grid > span:last-child i[data-t]'`. `getComputedStyle(el, "::after").content` reads like `"3 contributions on Dec 13"`.
-- **Keyboard.** Blur, then `orca keypress --page <id> --key Tab` four times (orb, Inception, DL3ARN, Stevay). Stevay is focused and its card shows.
-- **Proof.** `verify.mjs drive --state <state.json> --feature links-and-cards` writes `links-and-cards/{hover-card,contribution-tooltip}.png`. Add `--check-external-links` to fetch every external href (advisory: some sites refuse bots).
+- **Keyboard.** Blur, then `orca keypress --page <id> --key Tab` six times (orb, Rosario, the crypto link, Inception, DL3ARN, Stevay). Stevay is focused and its card shows.
+- **Proof.** `verify.mjs drive --state <state.json> --feature links-and-cards` writes `links-and-cards/{hover-card,map-card,contribution-tooltip}.png`. Add `--check-external-links` to fetch every external href (advisory: some sites refuse bots).
 
 ## Gotchas
 
-- Cards only show on hover-capable pointers (`@media (hover: hover)`); phone emulation never shows them, by design.
+- Cards, the map card included, only show on hover-capable pointers (`@media (hover: hover)`); phone emulation never shows them, by design.
 - `:focus-visible` cannot match while the Orca window is in the background, so the focus check is advisory when `document.hasFocus()` is false.

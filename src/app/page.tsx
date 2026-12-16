@@ -15,7 +15,7 @@ export default async function Page() {
   const calendar = await getCalendar();
 
   return (
-    <div className="site landing">
+    <div className="site backdrop">
       <div className="splash" aria-hidden="true">
         <div className="o" />
         <div className="n">Joan Duarte</div>
@@ -26,7 +26,22 @@ export default async function Page() {
         <VoiceOrb />
 
         <p>
-          I&apos;m Joan, from Argentina. At 22 I left university to mine crypto with{" "}
+          I&apos;m Joan, from{" "}
+          <a className="ul loc" href="https://www.google.com/maps/place/Rosario,+Santa+Fe,+Argentina" target="_blank" rel="noreferrer">
+            Rosario, Argentina
+            <span className="map">
+              <span className="m" />
+              <span className="c">
+                Rosario, Santa Fe<em>Open in Google Maps ↗</em>
+                <small>© OpenStreetMap</small>
+              </span>
+            </span>
+          </a>
+          . At 22{" "}
+          <Link className="ul" href="/writing/three-graphics-cards">
+            I left university to mine crypto
+          </Link>{" "}
+          with{" "}
           <Pill logo="inception.png" name="Inception Crypto" card={{ meta: "2020–2026", text: "150 Bitcoin miners. They paid for everything after." }} />
           . We got to 150 Bitcoin miners, and they paid for everything after,{" "}
           <Pill href="https://dl3arn.vercel.app" logo="dl3arn.png" name="DL3ARN" closed card={{ status: "closed", meta: "2022–2024", text: "Turn credentials into digital ones anyone can verify.", cta: site }} />{" "}
@@ -58,7 +73,10 @@ export default async function Page() {
         </p>
 
         <p>
-          Physical commodity trading is what I&apos;m most into right now: the ships, the letters of credit, the people who move the world&apos;s oil and grain. I build open tools for it, like{" "}
+          <Link className="ul" href="/writing/vaca-muerta-build">
+            Physical commodity trading is what I&apos;m most into right now
+          </Link>
+          : the ships, the letters of credit, the people who move the world&apos;s oil and grain. I build open tools for it, like{" "}
           <Pill href="https://github.com/JoanDuarte/lc-checker" logo="github.png" name="lc-checker" card={{ status: "oss", text: "Checks a letter of credit against its shipping documents.", cta: onGitHub }} />{" "}
           and{" "}
           <Pill href="https://github.com/JoanDuarte/grain-lineups" logo="github.png" name="grain-lineups" card={{ status: "oss", text: "Which ships are loading grain at each port.", cta: onGitHub }} />
@@ -124,9 +142,9 @@ export default async function Page() {
         </div>
 
         <p>
-          You can find me on <Pill href="https://github.com/JoanDuarte" logo="github.png" name="GitHub" />,{" "}
+          Find me on <Pill href="https://github.com/JoanDuarte" logo="github.png" name="GitHub" />,{" "}
           <Pill href="https://x.com/jotyduarte" logo="x.png" name="X" />,{" "}
-          <Pill href="https://www.linkedin.com/in/joanduarte/" logo="linkedin.png" name="LinkedIn" />, or write me an{" "}
+          <Pill href="https://www.linkedin.com/in/joanduarte/" logo="linkedin.png" name="LinkedIn" />, or{" "}
           <Pill href="mailto:joanduartepoliti@gmail.com" logo="gmail.png" name="Email" />.
         </p>
       </main>
