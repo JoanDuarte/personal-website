@@ -383,6 +383,7 @@ async function driveHomeLayout(state) {
           graphOverflows: (() => { const g = document.querySelector(".graph"); return g ? g.scrollWidth > g.clientWidth : true; })(),
           splashShown: getComputedStyle(document.querySelector(".splash")).display !== "none",
           lastBlockOpacity: Number(getComputedStyle(wrap.lastElementChild).opacity),
+          contactLines: (() => { const p = wrap.lastElementChild; return Math.round(p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight)); })(),
         };
       })()`
     );
@@ -397,6 +398,7 @@ async function driveHomeLayout(state) {
       { check: "graphFits", ok: !m.graphOverflows, actual: m.visibleColumns },
       { check: "splashGoneAfterIntro", ok: !m.splashShown, actual: m.splashShown },
       { check: "contentVisibleAfterIntro", ok: m.lastBlockOpacity === 1, actual: m.lastBlockOpacity },
+      ...(vp.name === "desktop" ? [{ check: "contactOnOneLine", ok: m.contactLines === 1, actual: m.contactLines }] : []),
       { check: "noConsoleErrors", ok: getConsoleErrors(state.browserPageId).length === 0, actual: getConsoleErrors(state.browserPageId) },
       { check: "noFailedLocalRequests", ok: getFailedLocalRequests(state.browserPageId, state.origin).length === 0, actual: getFailedLocalRequests(state.browserPageId, state.origin) },
     ];
@@ -478,9 +480,23 @@ async function driveLinksAndCards(state, opts) {
     actual: map,
   });
 
-  // A real Tab, so :focus-visible applies: orb button, Rosario, the crypto link, Inception, DL3ARN, Stevay.
+  // Two real Tabs (orb, Rosario) open the map card by keyboard, above the next paragraph.
   runOrca(["eval", "--page", state.browserPageId, "--expression", "document.activeElement?.blur(); window.scrollTo(0, 0)"]);
-  for (let i = 0; i < 6; i++) runOrca(["keypress", "--page", state.browserPageId, "--key", "Tab"]);
+  for (let i = 0; i < 2; i++) runOrca(["keypress", "--page", state.browserPageId, "--key", "Tab"]);
+  await sleep(400);
+  const mapFocus = evalJson(
+    state.browserPageId,
+    `(() => { const m = document.querySelector("a.loc .map"); const r = m.getBoundingClientRect(); const top = r.width ? document.elementFromPoint(r.left + r.width / 2, r.bottom - 10) : null; return { focused: document.activeElement?.classList.contains("loc"), documentFocused: document.hasFocus(), display: getComputedStyle(m).display, onTop: Boolean(top && m.contains(top)) }; })()`
+  );
+  checks.push({
+    check: "mapCardOnKeyboardFocus",
+    ok: mapFocus.focused && mapFocus.display === "block" && mapFocus.onTop,
+    actual: mapFocus,
+    advisory: !mapFocus.documentFocused,
+  });
+
+  // Four more Tabs from Rosario: the crypto link, Inception, DL3ARN, Stevay.
+  for (let i = 0; i < 4; i++) runOrca(["keypress", "--page", state.browserPageId, "--key", "Tab"]);
   const focusCard = evalJson(state.browserPageId, `{ focused: document.activeElement?.getAttribute("href"), documentFocused: document.hasFocus(), card: getComputedStyle(document.querySelector('a.pill[href="https://stevay.com"] .tip')).display }`);
   // When the Orca window is in the background the document has no focus and
   // :focus-visible cannot match; the check is then advisory.

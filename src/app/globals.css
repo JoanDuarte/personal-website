@@ -142,7 +142,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
 
 /* Dotted links in the prose, and the Rosario map card (OpenStreetMap zoom-6 tiles). */
 .ul {
-  color: inherit; text-decoration: underline dotted #b0b0b5 1.5px; text-underline-offset: 4px;
+  color: inherit; text-decoration: underline; text-decoration-style: dotted; text-decoration-color: #b0b0b5;
+  text-decoration-thickness: 1.5px; text-underline-offset: 4px;
   transition: color 0.2s, text-decoration-color 0.2s;
 }
 .ul:hover { color: var(--ink); text-decoration-color: var(--ink); }
