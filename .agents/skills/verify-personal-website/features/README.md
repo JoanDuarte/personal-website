@@ -11,16 +11,16 @@ This directory is the maintained source for verifying the user-facing behavior o
 
 ## Driving conventions
 
-- Start each feature from a clean viewport and page reload so measurements do not inherit prior viewport or orb state.
-- Prefer ARIA labels (`button[aria-label="Talk to Joan"]`, `[aria-live="polite"]`) and semantic landmarks (`main`, `h1`, `ul li`, `nav a`) over pixel coordinates.
-- Wait for `document.fonts.status === 'loaded'` and the lazy-mounted orb button before measuring layout or taking screenshots.
+- Start each feature from a fresh `goto` so the intro and viewport do not carry over.
+- Prefer stable classes from the design (`button.orb-row`, `.pill`, `.tip`, `.grid i[data-t]`, `.posts a.post`, `main.article`) over pixel coordinates.
+- Wait for `html.intro` to be gone before measuring the landing.
 - Check `orca console` and `orca network` on the pinned page for every rendered view.
 - Leave proof artifacts untouched during cleanup.
 
 ## Proof and skip reporting
 
-- Capture both the user action and the resulting state (for example before and after clicking the voice orb).
-- UI proof includes an ARIA snapshot (`*.aria.txt`), a viewport PNG (`*.png`), measured DOM assertions, and console/network error counts.
+- Capture both the user action and the resulting state (for example the landing during and after the intro, or before and after clicking the voice orb).
+- UI proof includes a viewport PNG (`*.png`), measured DOM assertions, and console/network error counts.
 - Metadata proof includes raw SSR HTML (`home-ssr.html`) and downloaded PNGs with verified IHDR dimensions (`1200x630` and `180x180`).
 - Report any path blocked by host capabilities (such as a live microphone session in an automated browser) with the exact attempted action and observed state. Never report a skipped path as verified.
 
@@ -35,7 +35,8 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 
 ## Features
 
-- [Home layout](./home-layout.md) covers single-screen fit without scrolling across desktop, laptop, and phone viewports, responsive date stacking, typography rules, and clean console/network logs.
-- [Links and facts](./links-and-facts.md) covers all five fact rows, project and social link targets, active versus past color tokens, uniform underlines, and keyboard focus navigation.
-- [Voice orb and grid](./voice-orb-and-grid.md) covers lazy mounting of the WebGL orb and wireframe grid, `crossOriginIsolated` safety, self-hosted texture loading, and real hover/click state transitions.
-- [Metadata and SSR](./metadata-and-ssr.md) covers server-rendered HTML without JavaScript, response headers, `/opengraph-image`, `/twitter-image`, `/apple-icon`, `/favicon.ico`, and 404 handling.
+- [Home layout](./home-layout.md) covers the intro, the column, the graph fitting on a phone, and clean console and network logs.
+- [Links and cards](./links-and-cards.md) covers every pill link, hover and focus cards, the contribution tooltip and the Writing links.
+- [Voice orb](./voice-orb.md) covers the orb's idle state, its halo, and the click into a session.
+- [Posts](./posts.md) covers the five post pages, their photos and their layout on desktop and a phone.
+- [Metadata and SSR](./metadata-and-ssr.md) covers server-rendered HTML, per-post metadata, response headers, the image routes and 404s.

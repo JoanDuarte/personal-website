@@ -25,7 +25,7 @@ export function Pill({
   closed?: boolean;
   card?: Card;
 }) {
-  const className = `pill${closed ? " closed" : ""}`;
+  const className = `pill${closed ? " closed" : ""}${live ? " live" : ""}`;
   const inner = (
     <>
       <img src={`/logos/${logo}`} alt="" width={18} height={18} />

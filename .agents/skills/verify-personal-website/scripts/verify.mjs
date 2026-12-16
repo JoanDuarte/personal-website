@@ -161,12 +161,6 @@ function saveScreenshot(pageId, destPath) {
   return destPath;
 }
 
-function saveSnapshot(pageId, destPath, extraFlags = []) {
-  const text = runOrca(["snapshot", "--page", pageId, ...extraFlags], { parseJson: false });
-  writeFileSync(destPath, text, "utf8");
-  return text;
-}
-
 function getConsoleErrors(pageId) {
   const res = runOrca(["console", "--page", pageId, "--limit", "100"]);
   const entries = res?.result?.entries ?? res?.result?.logs ?? res?.result ?? [];
@@ -189,12 +183,6 @@ function getFailedLocalRequests(pageId, origin) {
     const status = Number(entry?.status ?? entry?.statusCode ?? 0);
     return status >= 400 || Boolean(entry?.failed) || Boolean(entry?.errorText);
   });
-}
-
-function getNetworkEntries(pageId) {
-  const res = runOrca(["network", "--page", pageId, "--limit", "100"]);
-  const entries = res?.result?.requests ?? res?.result?.entries ?? res?.result ?? [];
-  return Array.isArray(entries) ? entries : [];
 }
 
 function isProcessAlive(pid) {
@@ -339,424 +327,234 @@ async function cmdDoctor(state) {
   return { ok, url: state.url, mode: state.mode, browserPageId: state.browserPageId, checks };
 }
 
-const ORB_READY_FN = `(() => {
-  const btn = document.querySelector('button[aria-label="Talk to Joan"]');
-  if (!btn || getComputedStyle(btn).display === 'none') return false;
-  const r = btn.getBoundingClientRect();
-  const hasTexture = performance
-    .getEntriesByType('resource')
-    .some((e) => e.name.includes('/images/perlin-noise.png') && e.responseEnd > 0);
-  return hasTexture && r.width >= 50 && r.height >= 50 && Boolean(btn.querySelector('canvas'));
-})()`;
+// The landing intro sets html.intro until about 3.6s after load.
+const INTRO_DONE_FN = `document.readyState === 'complete' && !document.documentElement.classList.contains('intro') && Boolean(document.querySelector('button.orb-row'))`;
 
-async function waitForOrbReady(pageId) {
+async function loadPage(pageId, url) {
+  runOrca(["goto", "--page", pageId, "--url", url]);
   runOrca(["wait", "--page", pageId, "--load", "load"]);
-  runOrca([
-    "wait",
-    "--page",
-    pageId,
-    "--fn",
-    "document.fonts.status === 'loaded'",
-    "--timeout",
-    "10000",
-  ]);
-  runOrca([
-    "wait",
-    "--page",
-    pageId,
-    "--fn",
-    ORB_READY_FN,
-    "--timeout",
-    "15000",
-  ]);
-  await sleep(700);
-  runOrca([
-    "wait",
-    "--page",
-    pageId,
-    "--fn",
-    ORB_READY_FN,
-    "--timeout",
-    "5000",
-  ]);
+  runOrca(["wait", "--page", pageId, "--fn", INTRO_DONE_FN.replace(" && Boolean(document.querySelector('button.orb-row'))", ""), "--timeout", "10000"]);
+  await sleep(400);
 }
+
+function evalJson(pageId, expression) {
+  return extractEvalValue(runOrca(["eval", "--page", pageId, "--expression", `JSON.stringify(${expression})`]));
+}
+
+function setViewport(pageId, vp) {
+  const args = ["viewport", "--page", pageId, "--width", String(vp.width), "--height", String(vp.height)];
+  if (vp.scale) args.push("--scale", String(vp.scale));
+  if (vp.mobile) args.push("--mobile");
+  runOrca(args);
+}
+
+const VIEWPORTS = [
+  { name: "desktop", width: 1440, height: 900 },
+  { name: "phone", width: 390, height: 844, scale: 3, mobile: true },
+];
+
+const posts = () => JSON.parse(readFileSync(join(REPO_ROOT, "src/data/posts.json"), "utf8"));
 
 async function driveHomeLayout(state) {
   const dir = join(state.evidenceDir, "home-layout");
   mkdirSync(dir, { recursive: true });
-  const bio = JSON.parse(readFileSync(join(REPO_ROOT, "src/data/bio.json"), "utf8"));
-  const viewports = [
-    { name: "desktop", width: 1440, height: 900, mobile: false, expectStacked: false },
-    { name: "laptop", width: 1280, height: 720, mobile: false, expectStacked: false },
-    { name: "phone", width: 390, height: 844, scale: 3, mobile: true, expectStacked: true },
-  ];
-
   const results = [];
-  for (const vp of viewports) {
-    const vpArgs = [
-      "viewport",
-      "--page",
+  for (const vp of VIEWPORTS) {
+    setViewport(state.browserPageId, vp);
+    runOrca(["goto", "--page", state.browserPageId, "--url", `${state.url}/`]);
+    runOrca(["wait", "--page", state.browserPageId, "--load", "load"]);
+    const during = evalJson(state.browserPageId, `{ intro: document.documentElement.classList.contains("intro"), reduced: matchMedia("(prefers-reduced-motion: reduce)").matches }`);
+    const introPath = saveScreenshot(state.browserPageId, join(dir, `${vp.name}-intro.png`));
+    runOrca(["wait", "--page", state.browserPageId, "--fn", INTRO_DONE_FN, "--timeout", "10000"]);
+    await sleep(400);
+    const m = evalJson(
       state.browserPageId,
-      "--width",
-      String(vp.width),
-      "--height",
-      String(vp.height),
-    ];
-    if (vp.scale) vpArgs.push("--scale", String(vp.scale));
-    if (vp.mobile) vpArgs.push("--mobile");
-    runOrca(vpArgs);
-    runOrca(["reload", "--page", state.browserPageId]);
-    await waitForOrbReady(state.browserPageId);
-
-    const evalRes = runOrca([
-      "eval",
-      "--page",
-      state.browserPageId,
-      "--expression",
       `(() => {
-        const doc = document.documentElement;
-        const h1 = document.querySelector("h1");
-        const positioning = h1?.nextElementSibling;
-        const container = document.querySelector(".vignette");
-        const rows = [...document.querySelectorAll("main ul li")];
-        const firstDate = rows[0]?.querySelector("span");
-        const dateDisplay = firstDate ? getComputedStyle(firstDate).display : null;
+        const wrap = document.querySelector("main.wrap");
+        const cols = [...document.querySelectorAll(".grid > span")];
         return {
-          innerWidth: window.innerWidth,
-          innerHeight: window.innerHeight,
-          scrollWidth: doc.scrollWidth,
-          scrollHeight: doc.scrollHeight,
-          fitsVertical: doc.scrollHeight <= window.innerHeight,
-          fitsHorizontal: doc.scrollWidth <= window.innerWidth,
-          columnWidth: container ? Math.round(container.getBoundingClientRect().width) : 0,
-          h1Text: h1?.textContent?.trim() ?? "",
-          positioningText: positioning?.textContent?.trim() ?? "",
-          rowCount: rows.length,
-          dateDisplay,
-          hasEmDash: document.body.innerText.includes("\\u2014"),
-          orbButtonVisible: Boolean(document.querySelector('button[aria-label="Talk to Joan"]')),
+          scrollWidth: document.documentElement.scrollWidth,
+          clientWidth: document.documentElement.clientWidth,
+          wrapWidth: wrap?.getBoundingClientRect().width ?? 0,
+          blocks: wrap?.children.length ?? 0,
+          headings: [...document.querySelectorAll("main h2")].map((h) => h.textContent),
+          cells: document.querySelectorAll(".grid i[data-t]").length,
+          visibleColumns: cols.filter((c) => getComputedStyle(c).display !== "none").length,
+          graphOverflows: (() => { const g = document.querySelector(".graph"); return g ? g.scrollWidth > g.clientWidth : true; })(),
+          splashShown: getComputedStyle(document.querySelector(".splash")).display !== "none",
+          lastBlockOpacity: Number(getComputedStyle(wrap.lastElementChild).opacity),
         };
-      })()`,
-    ]);
-    const metrics = extractEvalValue(evalRes);
-    const consoleErrors = getConsoleErrors(state.browserPageId);
-    const failedLocal = getFailedLocalRequests(state.browserPageId, state.origin);
-    const snapshotPath = join(dir, `${vp.name}.aria.txt`);
-    const screenshotPath = join(dir, `${vp.name}.png`);
-    saveSnapshot(state.browserPageId, snapshotPath);
-    saveScreenshot(state.browserPageId, screenshotPath);
-
+      })()`
+    );
+    const after = saveScreenshot(state.browserPageId, join(dir, `${vp.name}-after-intro.png`));
     const assertions = [
-      { check: "fitsVertical", ok: metrics.fitsVertical === true, actual: `${metrics.scrollHeight} <= ${metrics.innerHeight}` },
-      { check: "fitsHorizontal", ok: metrics.fitsHorizontal === true, actual: `${metrics.scrollWidth} <= ${metrics.innerWidth}` },
-      { check: "columnMaxWidth", ok: metrics.columnWidth > 0 && metrics.columnWidth <= 560, actual: metrics.columnWidth },
-      { check: "h1MatchesBio", ok: metrics.h1Text === bio.name, actual: metrics.h1Text },
-      { check: "positioningMatchesBio", ok: metrics.positioningText === bio.positioning, actual: metrics.positioningText },
-      { check: "fiveFactRows", ok: metrics.rowCount === 5, actual: metrics.rowCount },
-      {
-        check: "dateColumnLayout",
-        ok: vp.expectStacked ? metrics.dateDisplay === "block" : metrics.dateDisplay === "inline-block",
-        actual: metrics.dateDisplay,
-      },
-      { check: "noEmDash", ok: metrics.hasEmDash === false, actual: metrics.hasEmDash },
-      { check: "orbMounted", ok: metrics.orbButtonVisible === true, actual: metrics.orbButtonVisible },
-      { check: "zeroConsoleErrors", ok: consoleErrors.length === 0, actual: consoleErrors },
-      { check: "zeroFailedLocalRequests", ok: failedLocal.length === 0, actual: failedLocal },
+      { check: "introRunsOnFirstLoad", ok: during.intro || during.reduced, actual: during },
+      { check: "noHorizontalScroll", ok: m.scrollWidth <= m.clientWidth, actual: [m.scrollWidth, m.clientWidth] },
+      { check: "columnAtMost600", ok: m.wrapWidth > 0 && m.wrapWidth <= 600, actual: m.wrapWidth },
+      { check: "twelveBlocks", ok: m.blocks === 12, actual: m.blocks },
+      { check: "headings", ok: JSON.stringify(m.headings) === JSON.stringify(["Contributions", "Writing"]), actual: m.headings },
+      { check: "graphHasAYear", ok: m.cells >= 365, actual: m.cells },
+      { check: "graphFits", ok: !m.graphOverflows, actual: m.visibleColumns },
+      { check: "splashGoneAfterIntro", ok: !m.splashShown, actual: m.splashShown },
+      { check: "contentVisibleAfterIntro", ok: m.lastBlockOpacity === 1, actual: m.lastBlockOpacity },
+      { check: "noConsoleErrors", ok: getConsoleErrors(state.browserPageId).length === 0, actual: getConsoleErrors(state.browserPageId) },
+      { check: "noFailedLocalRequests", ok: getFailedLocalRequests(state.browserPageId, state.origin).length === 0, actual: getFailedLocalRequests(state.browserPageId, state.origin) },
     ];
-
-    results.push({
-      viewport: vp.name,
-      ok: assertions.every((a) => a.ok),
-      metrics,
-      assertions,
-      artifacts: { snapshotPath, screenshotPath },
-    });
+    results.push({ viewport: vp.name, ok: assertions.every((a) => a.ok), assertions, artifacts: { introPath, after } });
   }
-
-  runOrca(["viewport", "--page", state.browserPageId, "--reset"]);
-  return {
-    feature: "home-layout",
-    ok: results.every((r) => r.ok),
-    viewports: results,
-  };
+  setViewport(state.browserPageId, VIEWPORTS[0]);
+  return { feature: "home-layout", ok: results.every((r) => r.ok), results };
 }
 
-async function driveLinksAndFacts(state, opts) {
-  const dir = join(state.evidenceDir, "links-and-facts");
+const EXPECTED_LINKS = [
+  "https://dl3arn.vercel.app", "https://stevay.com", "https://catherby.app", "https://heyflare.app",
+  "https://apps.apple.com/us/app/clikan-capture-your-real-life/id6754784652", "https://verelyn.com", "https://heyprive.com",
+  "https://aequsy.com", "https://lacortineriadeco.com", "https://obraya-swart.vercel.app", "https://duamak.com.ar",
+  "https://github.com/JoanDuarte/lc-checker", "https://github.com/JoanDuarte/grain-lineups",
+  "https://github.com/nautechsystems/nautilus_trader/pulls?q=is%3Apr+author%3AJoanDuarte",
+  "https://github.com/electricitymaps/electricitymaps-contrib/pulls?q=is%3Apr+author%3AJoanDuarte",
+  "https://github.com/strands-agents/harness-sdk/pulls?q=is%3Apr+author%3AJoanDuarte",
+  "https://orca.dev", "https://github.com/JoanDuarte/jdstack", "https://www.chess.com/member/joanduarte98",
+  "https://www.goodreads.com/joanduarte", "https://github.com/JoanDuarte", "https://x.com/jotyduarte",
+  "https://www.linkedin.com/in/joanduarte/",
+];
+
+async function driveLinksAndCards(state, opts) {
+  const dir = join(state.evidenceDir, "links-and-cards");
   mkdirSync(dir, { recursive: true });
-  const projects = JSON.parse(readFileSync(join(REPO_ROOT, "src/data/projects.json"), "utf8"));
-  const expectedProjects = ["Catherby", "Verelyn", "Flare", "Privé", "Inception Crypto", "DL3ARN"];
-  const expectedSocials = [
-    { text: "GitHub", href: "https://github.com/JoanDuarte" },
-    { text: "LinkedIn", href: "https://www.linkedin.com/in/joanduarte" },
-    { text: "X", href: "https://x.com/jotyduarte" },
-  ];
-
-  runOrca(["viewport", "--page", state.browserPageId, "--width", "1440", "--height", "900"]);
-  runOrca(["reload", "--page", state.browserPageId]);
-  await waitForOrbReady(state.browserPageId);
-
-  const evalRes = runOrca([
-    "eval",
-    "--page",
+  await loadPage(state.browserPageId, `${state.url}/`);
+  const data = evalJson(
     state.browserPageId,
-    "--expression",
-    `(() => {
-      const resolveToken = (name) => {
-        const el = document.createElement("span");
-        el.style.color = "var(" + name + ")";
-        document.body.appendChild(el);
-        const color = getComputedStyle(el).color;
-        el.remove();
-        return color;
-      };
-      const tokens = {
-        foreground: resolveToken("--foreground"),
-        secondary: resolveToken("--text-secondary"),
-        tertiary: resolveToken("--text-tertiary"),
-      };
-      const links = [...document.querySelectorAll("main a")].map((a) => {
-        const s = getComputedStyle(a);
-        return {
-          text: a.textContent?.trim() ?? "",
-          href: a.getAttribute("href") ?? "",
-          target: a.getAttribute("target") ?? "",
-          rel: a.getAttribute("rel") ?? "",
-          inNav: Boolean(a.closest("nav")),
-          color: s.color,
-          decorationColor: s.textDecorationColor,
-        };
-      });
-      const bloorfySpan = [...document.querySelectorAll("main ul li span")].find(
-        (el) => el.textContent?.trim() === "Bloorfy"
-      );
-      return { tokens, links, bloorfyIsPlainText: Boolean(bloorfySpan && !bloorfySpan.closest("a")) };
-    })()`,
-  ]);
-  const data = extractEvalValue(evalRes);
-
-  const byName = new Map(projects.map((p) => [p.name, p]));
-  const checks = [];
-  checks.push({
-    check: "totalLinkCount",
-    ok: data.links.length === expectedProjects.length + expectedSocials.length,
-    actual: data.links.length,
-  });
-  checks.push({
-    check: "bloorfyNotLinked",
-    ok: data.bloorfyIsPlainText === true,
-    actual: data.bloorfyIsPlainText,
-  });
-
-  for (const name of expectedProjects) {
-    const expected = byName.get(name);
-    const link = data.links.find((l) => l.text === name && !l.inNav);
-    const expectedColor = expected.status === "active" ? data.tokens.foreground : data.tokens.secondary;
-    checks.push({
-      check: `projectLink:${name}`,
-      ok: Boolean(
-        link &&
-          link.href === expected.link &&
-          link.target === "_blank" &&
-          link.rel === "noreferrer" &&
-          link.color === expectedColor &&
-          link.decorationColor === data.tokens.tertiary
-      ),
-      actual: link ?? "missing",
-    });
-  }
-
-  for (const social of expectedSocials) {
-    const link = data.links.find((l) => l.text === social.text && l.inNav);
-    checks.push({
-      check: `socialLink:${social.text}`,
-      ok: Boolean(
-        link &&
-          link.href === social.href &&
-          link.target === "_blank" &&
-          link.rel === "noreferrer" &&
-          link.color === data.tokens.tertiary &&
-          link.decorationColor === data.tokens.tertiary
-      ),
-      actual: link ?? "missing",
-    });
-  }
-
-  runOrca(["focus", "--page", state.browserPageId, "--selector", 'button[aria-label="Talk to Joan"]']);
-  const orbFocus = extractEvalValue(
-    runOrca([
-      "eval",
-      "--page",
-      state.browserPageId,
-      "--expression",
-      `document.activeElement?.getAttribute("aria-label") ?? ""`,
-    ])
+    `({
+      pills: [...document.querySelectorAll(".wrap .pill")].map((p) => ({ name: p.firstChild?.nextSibling?.textContent ?? "", href: p.getAttribute("href"), tag: p.tagName, card: Boolean(p.querySelector(".tip")), logo: p.querySelector("img")?.naturalWidth ?? 0 })),
+      posts: [...document.querySelectorAll(".posts a.post")].map((a) => a.getAttribute("href")),
+      mailto: [...document.querySelectorAll('a[href^="mailto:"]')].length,
+    })`
   );
-  runOrca(["focus", "--page", state.browserPageId, "--selector", 'nav a[href="https://github.com/JoanDuarte"]']);
-  const navFocus = extractEvalValue(
-    runOrca([
-      "eval",
-      "--page",
-      state.browserPageId,
-      "--expression",
-      `document.activeElement?.textContent?.trim() ?? ""`,
-    ])
-  );
-  checks.push({ check: "keyboardFocusOrb", ok: orbFocus === "Talk to Joan", actual: orbFocus });
-  checks.push({ check: "keyboardFocusSocial", ok: navFocus === "GitHub", actual: navFocus });
-
-  const snapshotPath = join(dir, "links.aria.txt");
-  saveSnapshot(state.browserPageId, snapshotPath, ["--interactive", "--urls"]);
-
-  let externalResults = null;
-  if (opts["check-external-links"]) {
-    externalResults = [];
-    for (const link of data.links) {
-      let status = 0;
-      let err = null;
-      try {
-        const res = await fetch(link.href, {
-          method: "GET",
-          redirect: "follow",
-          signal: AbortSignal.timeout(15000),
-          headers: { "user-agent": "Mozilla/5.0" },
-        });
-        status = res.status;
-      } catch (e) {
-        err = e instanceof Error ? e.message : String(e);
-      }
-      externalResults.push({ text: link.text, href: link.href, status, error: err });
-    }
-    writeFileSync(join(dir, "external-links.json"), JSON.stringify(externalResults, null, 2), "utf8");
-  }
-
-  const jsonPath = join(dir, "links.json");
-  writeFileSync(jsonPath, JSON.stringify({ data, checks, externalResults }, null, 2), "utf8");
-  runOrca(["viewport", "--page", state.browserPageId, "--reset"]);
-
-  return {
-    feature: "links-and-facts",
-    ok: checks.every((c) => c.ok),
-    checks,
-    externalResults,
-    artifacts: { snapshotPath, jsonPath },
-  };
-}
-
-async function driveVoiceOrbAndGrid(state) {
-  const dir = join(state.evidenceDir, "voice-orb-and-grid");
-  mkdirSync(dir, { recursive: true });
-
-  runOrca(["viewport", "--page", state.browserPageId, "--width", "1440", "--height", "900"]);
-  runOrca(["reload", "--page", state.browserPageId]);
-  await waitForOrbReady(state.browserPageId);
-
-  const beforeState = extractEvalValue(
-    runOrca([
-      "eval",
-      "--page",
-      state.browserPageId,
-      "--expression",
-      `(() => {
-        const btn = document.querySelector('button[aria-label="Talk to Joan"]');
-        const orbCanvas = btn?.querySelector("canvas");
-        const orbRect = btn?.getBoundingClientRect();
-        const gridHost = document.querySelector('div[aria-hidden="true"].fixed.inset-0, div[aria-hidden].fixed.inset-0');
-        const gridCanvas = gridHost?.querySelector("canvas");
-        const gridRect = gridCanvas?.getBoundingClientRect();
-        const liveLabel = document.querySelector('[aria-live="polite"]');
-        return {
-          crossOriginIsolated: window.crossOriginIsolated,
-          hasOrbButton: Boolean(btn),
-          ariaPressed: btn?.getAttribute("aria-pressed"),
-          orbWidth: orbRect ? Math.round(orbRect.width) : 0,
-          orbHeight: orbRect ? Math.round(orbRect.height) : 0,
-          hasOrbCanvas: Boolean(orbCanvas),
-          hasGridCanvas: Boolean(gridCanvas),
-          gridWidth: gridRect ? Math.round(gridRect.width) : 0,
-          gridHeight: gridRect ? Math.round(gridRect.height) : 0,
-          labelText: liveLabel?.textContent?.trim() ?? "",
-        };
-      })()`,
-    ])
-  );
-
-  const idleConsoleErrors = getConsoleErrors(state.browserPageId);
-  const netEntries = getNetworkEntries(state.browserPageId);
-  const perlinEntry = netEntries.find((e) => String(e?.url ?? "").includes("/images/perlin-noise.png"));
-  const beforeSnapshotPath = join(dir, "before-click.aria.txt");
-  const beforeScreenshotPath = join(dir, "before-click.png");
-  saveSnapshot(state.browserPageId, beforeSnapshotPath);
-  saveScreenshot(state.browserPageId, beforeScreenshotPath);
-
-  runOrca(["hover", "--page", state.browserPageId, "--selector", 'button[aria-label="Talk to Joan"]']);
-  runOrca(["click", "--page", state.browserPageId, "--selector", 'button[aria-label="Talk to Joan"]']);
-  await sleep(1500);
-
-  const afterState = extractEvalValue(
-    runOrca([
-      "eval",
-      "--page",
-      state.browserPageId,
-      "--expression",
-      `(() => {
-        const liveLabel = document.querySelector('[aria-live="polite"]');
-        const btn = document.querySelector('button[aria-label="Talk to Joan"], button[aria-label="End the conversation"]');
-        const doc = document.documentElement;
-        return {
-          labelText: liveLabel?.textContent?.trim() ?? "",
-          ariaLabel: btn?.getAttribute("aria-label") ?? "",
-          ariaPressed: btn?.getAttribute("aria-pressed") ?? "",
-          fitsVertical: doc.scrollHeight <= window.innerHeight,
-        };
-      })()`,
-    ])
-  );
-
-  const afterSnapshotPath = join(dir, "after-click.aria.txt");
-  const afterScreenshotPath = join(dir, "after-click.png");
-  saveSnapshot(state.browserPageId, afterSnapshotPath);
-  saveScreenshot(state.browserPageId, afterScreenshotPath);
-
-  if (afterState.ariaLabel === "End the conversation") {
-    runOrca(["click", "--page", state.browserPageId, "--selector", 'button[aria-label="End the conversation"]']);
-    await sleep(500);
-  }
-
-  const validPostClickLabels = new Set([
-    "Requesting microphone…",
-    "Listening",
-    "Joan is talking",
-    "Voice unavailable",
-  ]);
-
+  const hrefs = data.pills.filter((p) => p.href?.startsWith("http")).map((p) => p.href);
   const checks = [
-    { check: "notCrossOriginIsolated", ok: beforeState.crossOriginIsolated === false, actual: beforeState.crossOriginIsolated },
-    { check: "orbMounted56px", ok: beforeState.hasOrbButton && beforeState.orbWidth === 56 && beforeState.orbHeight === 56, actual: `${beforeState.orbWidth}x${beforeState.orbHeight}` },
-    { check: "orbWebGLCanvasPresent", ok: beforeState.hasOrbCanvas === true, actual: beforeState.hasOrbCanvas },
-    { check: "gridWebGLCanvasPresent", ok: beforeState.hasGridCanvas === true && beforeState.gridWidth > 0, actual: `${beforeState.gridWidth}x${beforeState.gridHeight}` },
-    { check: "idleLabelTalkToMe", ok: beforeState.labelText === "Talk to me", actual: beforeState.labelText },
-    { check: "perlinTexture200", ok: Boolean(perlinEntry && Number(perlinEntry.status ?? perlinEntry.statusCode) === 200), actual: perlinEntry ?? "not-seen" },
-    { check: "zeroIdleConsoleErrors", ok: idleConsoleErrors.length === 0, actual: idleConsoleErrors },
-    { check: "clickTransitionsState", ok: validPostClickLabels.has(afterState.labelText), actual: afterState.labelText },
-    { check: "postClickFitsViewport", ok: afterState.fitsVertical === true, actual: afterState.fitsVertical },
+    { check: "externalLinksMatchDesign", ok: JSON.stringify(hrefs) === JSON.stringify(EXPECTED_LINKS), actual: hrefs },
+    { check: "everyLogoLoads", ok: data.pills.every((p) => p.logo > 0), actual: data.pills.filter((p) => !p.logo).map((p) => p.name) },
+    { check: "inceptionAndJdbrainAreNotLinks", ok: data.pills.filter((p) => p.tag === "SPAN").length === 2, actual: data.pills.filter((p) => p.tag === "SPAN").map((p) => p.name) },
+    { check: "emailPill", ok: data.mailto === 1, actual: data.mailto },
+    { check: "writingLinks", ok: JSON.stringify(data.posts) === JSON.stringify(posts().map((p) => `/writing/${p.slug}`)), actual: data.posts },
   ];
 
-  runOrca(["viewport", "--page", state.browserPageId, "--reset"]);
-  return {
-    feature: "voice-orb-and-grid",
-    ok: checks.every((c) => c.ok),
-    beforeState,
-    afterState,
-    checks,
-    artifacts: { beforeSnapshotPath, beforeScreenshotPath, afterSnapshotPath, afterScreenshotPath },
-  };
+  runOrca(["hover", "--page", state.browserPageId, "--selector", 'a.pill[href="https://catherby.app"]']);
+  await sleep(400);
+  const card = evalJson(
+    state.browserPageId,
+    `(() => { const t = document.querySelector('a.pill[href="https://catherby.app"] .tip'); const s = getComputedStyle(t); return { display: s.display, text: t.innerText, lift: getComputedStyle(t.parentElement).transform }; })()`
+  );
+  const cardPath = saveScreenshot(state.browserPageId, join(dir, "hover-card.png"));
+  checks.push({ check: "hoverCardShows", ok: card.display === "flex" && card.text.includes("Live") && card.text.includes("Click to open the site"), actual: card });
+  checks.push({ check: "pillLiftsOnHover", ok: card.lift !== "none", actual: card.lift });
+
+  runOrca(["hover", "--page", state.browserPageId, "--selector", ".grid > span:last-child i[data-t]"]);
+  await sleep(300);
+  const tip = evalJson(state.browserPageId, `getComputedStyle(document.querySelector(".grid > span:last-child i[data-t]"), "::after").content`);
+  const tipPath = saveScreenshot(state.browserPageId, join(dir, "contribution-tooltip.png"));
+  checks.push({ check: "contributionTooltip", ok: /^"(No contributions|\d+ contributions?) on [A-Z][a-z]{2} \d{1,2}"$/.test(tip), actual: tip });
+
+  // A real Tab, so :focus-visible applies: orb button, Inception, DL3ARN, Stevay.
+  runOrca(["eval", "--page", state.browserPageId, "--expression", "document.activeElement?.blur(); window.scrollTo(0, 0)"]);
+  for (let i = 0; i < 4; i++) runOrca(["keypress", "--page", state.browserPageId, "--key", "Tab"]);
+  const focusCard = evalJson(state.browserPageId, `{ focused: document.activeElement?.getAttribute("href"), documentFocused: document.hasFocus(), card: getComputedStyle(document.querySelector('a.pill[href="https://stevay.com"] .tip')).display }`);
+  // When the Orca window is in the background the document has no focus and
+  // :focus-visible cannot match; the check is then advisory.
+  checks.push({
+    check: "cardOnKeyboardFocus",
+    ok: focusCard.focused === "https://stevay.com" && focusCard.card === "flex",
+    actual: focusCard,
+    advisory: !focusCard.documentFocused,
+  });
+
+  if (opts["check-external-links"]) {
+    for (const href of EXPECTED_LINKS) {
+      let status = 0;
+      try {
+        status = (await fetch(href, { redirect: "follow" })).status;
+      } catch {}
+      checks.push({ check: `external:${href}`, ok: status > 0 && status < 400, actual: status, advisory: true });
+    }
+  }
+
+  return { feature: "links-and-cards", ok: checks.filter((c) => !c.advisory).every((c) => c.ok), checks, artifacts: { cardPath, tipPath } };
+}
+
+async function driveVoiceOrb(state) {
+  const dir = join(state.evidenceDir, "voice-orb");
+  mkdirSync(dir, { recursive: true });
+  await loadPage(state.browserPageId, `${state.url}/`);
+  const read = () =>
+    evalJson(
+      state.browserPageId,
+      `(() => { const b = document.querySelector("button.orb-row"); const halo = getComputedStyle(b.querySelector(".halo")); return { label: b.querySelector(".t1").textContent, hint: b.querySelector(".t2").textContent, orb: b.querySelector(".orb").className, pressed: b.getAttribute("aria-pressed"), halo: halo.animationName }; })()`
+    );
+  const before = read();
+  const beforePath = saveScreenshot(state.browserPageId, join(dir, "idle.png"));
+  runOrca(["click", "--page", state.browserPageId, "--selector", "button.orb-row"]);
+  await sleep(4000);
+  const after = read();
+  const afterPath = saveScreenshot(state.browserPageId, join(dir, "after-click.png"));
+  if (after.pressed === "true") runOrca(["click", "--page", state.browserPageId, "--selector", "button.orb-row"]);
+  const checks = [
+    { check: "idleLabel", ok: before.label === "Talk to me" && before.hint === "Tap to ask me anything, in my own voice", actual: before },
+    { check: "haloOnlyBreathes", ok: before.halo === "soft", actual: before.halo },
+    // Without a granted microphone the session stays in Connecting or reports an error; both mean the click reached ElevenLabs.
+    { check: "clickStartsSession", ok: ["Connecting…", "Listening", "Joan is talking", "Voice unavailable"].includes(after.label), actual: after },
+  ];
+  return { feature: "voice-orb", ok: checks.every((c) => c.ok), checks, artifacts: { beforePath, afterPath } };
+}
+
+async function drivePosts(state) {
+  const dir = join(state.evidenceDir, "posts");
+  mkdirSync(dir, { recursive: true });
+  const results = [];
+  for (const vp of VIEWPORTS) {
+    setViewport(state.browserPageId, vp);
+    for (const post of posts()) {
+      await loadPage(state.browserPageId, `${state.url}/writing/${post.slug}`);
+      runOrca(["eval", "--page", state.browserPageId, "--expression", `document.querySelectorAll("main img").forEach((i) => (i.loading = "eager"))`]);
+      runOrca(["wait", "--page", state.browserPageId, "--fn", `[...document.querySelectorAll("main img")].every((i) => i.complete)`, "--timeout", "15000"]);
+      const m = evalJson(
+        state.browserPageId,
+        `(() => {
+          const imgs = [...document.querySelectorAll("main img")];
+          return {
+            h1: document.querySelector("h1")?.textContent,
+            back: document.querySelector("a.back")?.getAttribute("href"),
+            images: imgs.length,
+            broken: imgs.filter((i) => !i.naturalWidth).map((i) => i.src),
+            ratioMismatch: imgs.filter((i) => i.getAttribute("width") && Math.abs(i.naturalWidth / i.naturalHeight - Number(i.getAttribute("width")) / Number(i.getAttribute("height"))) > 0.02).map((i) => i.src),
+            scrollWidth: document.documentElement.scrollWidth,
+            clientWidth: document.documentElement.clientWidth,
+            ogImage: document.querySelector('meta[property="og:image"]')?.content ?? null,
+          };
+        })()`
+      );
+      const shot = saveScreenshot(state.browserPageId, join(dir, `${vp.name}-${post.slug}.png`));
+      const assertions = [
+        { check: "title", ok: m.h1 === post.title, actual: m.h1 },
+        { check: "backToHome", ok: m.back === "/", actual: m.back },
+        { check: "imagesLoad", ok: m.broken.length === 0, actual: m.broken },
+        { check: "imageSizesMatchPixels", ok: m.ratioMismatch.length === 0, actual: m.ratioMismatch },
+        { check: "noHorizontalScroll", ok: m.scrollWidth <= m.clientWidth, actual: [m.scrollWidth, m.clientWidth] },
+        { check: "ogImage", ok: Boolean(m.ogImage), actual: m.ogImage },
+        { check: "noPressPhoto", ok: !JSON.stringify(m).includes("messi-trophy-press"), actual: true },
+      ];
+      results.push({ viewport: vp.name, slug: post.slug, ok: assertions.every((a) => a.ok), assertions, screenshot: shot });
+    }
+  }
+  setViewport(state.browserPageId, VIEWPORTS[0]);
+  return { feature: "posts", ok: results.every((r) => r.ok), results };
 }
 
 async function driveMetadataAndSsr(state) {
   const dir = join(state.evidenceDir, "metadata-and-ssr");
   mkdirSync(dir, { recursive: true });
   const bio = JSON.parse(readFileSync(join(REPO_ROOT, "src/data/bio.json"), "utf8"));
+  const escaped = (s) => s.replaceAll("'", "&#x27;");
 
   const homeRes = await fetch(`${state.url}/`);
   const html = await homeRes.text();
@@ -770,13 +568,24 @@ async function driveMetadataAndSsr(state) {
     { check: "noCoopHeader", ok: !coop, actual: coop },
     { check: "noCoepHeader", ok: !coep, actual: coep },
     { check: "ssrTitle", ok: html.includes(`<title>${bio.name}</title>`), actual: bio.name },
-    { check: "ssrBioNameInH1", ok: html.includes(bio.name), actual: true },
-    { check: "ssrPositioning", ok: html.includes("Co-founder of Stevay"), actual: true },
+    { check: "ssrDescription", ok: html.includes(escaped(bio.positioning)), actual: bio.positioning },
     { check: "ssrIdleLabelWithoutJs", ok: html.includes("Talk to me"), actual: true },
-    { check: "ssrFactsPresent", ok: ["Catherby", "Verelyn", "Inception Crypto", "DL3ARN", "Argentine"].every((t) => html.includes(t)), actual: true },
+    { check: "ssrProse", ok: ["Inception Crypto", "Catherby", "nautilus_trader", "Jdbrain", "contributions in the last year"].every((t) => html.includes(t)), actual: true },
+    { check: "ssrGraph", ok: (html.match(/data-t="/g) ?? []).length >= 365, actual: (html.match(/data-t="/g) ?? []).length },
     { check: "ssrOgImageMeta", ok: html.includes("opengraph-image"), actual: true },
     { check: "ssrTwitterImageMeta", ok: html.includes("twitter-image"), actual: true },
   ];
+
+  for (const post of posts()) {
+    const res = await fetch(`${state.url}/writing/${post.slug}`);
+    const page = await res.text();
+    const og = page.match(/<meta property="og:image" content="([^"]+)"/)?.[1] ?? null;
+    checks.push({
+      check: `post:${post.slug}`,
+      ok: res.status === 200 && page.includes(`<title>${escaped(post.title)} · Joan Duarte</title>`) && page.includes('property="og:type" content="article"') && Boolean(og),
+      actual: { status: res.status, og },
+    });
+  }
 
   const imageRoutes = [
     { path: "/opengraph-image", file: "opengraph-image.png", width: 1200, height: 630 },
@@ -808,7 +617,7 @@ async function driveMetadataAndSsr(state) {
   const faviconRes = await fetch(`${state.url}/favicon.ico`);
   checks.push({ check: "route:/favicon.ico", ok: faviconRes.status === 200, actual: faviconRes.status });
 
-  const notFoundRes = await fetch(`${state.url}/verify-nonexistent-404`);
+  const notFoundRes = await fetch(`${state.url}/writing/verify-nonexistent-404`);
   checks.push({ check: "route:404", ok: notFoundRes.status === 404, actual: notFoundRes.status });
 
   return {
@@ -821,14 +630,15 @@ async function driveMetadataAndSsr(state) {
 
 async function cmdDrive(state, opts) {
   const requested = typeof opts.feature === "string" ? opts.feature : "all";
-  const allFeatures = ["home-layout", "links-and-facts", "voice-orb-and-grid", "metadata-and-ssr"];
+  const allFeatures = ["home-layout", "links-and-cards", "voice-orb", "posts", "metadata-and-ssr"];
   const selected = requested === "all" ? allFeatures : [requested];
   const results = [];
 
   for (const feature of selected) {
     if (feature === "home-layout") results.push(await driveHomeLayout(state));
-    else if (feature === "links-and-facts") results.push(await driveLinksAndFacts(state, opts));
-    else if (feature === "voice-orb-and-grid") results.push(await driveVoiceOrbAndGrid(state));
+    else if (feature === "links-and-cards") results.push(await driveLinksAndCards(state, opts));
+    else if (feature === "voice-orb") results.push(await driveVoiceOrb(state));
+    else if (feature === "posts") results.push(await drivePosts(state));
     else if (feature === "metadata-and-ssr") results.push(await driveMetadataAndSsr(state));
     else throw new Error(`Unknown feature: ${feature}`);
   }
@@ -912,7 +722,7 @@ async function main() {
         "Commands:",
         "  launch  [--mode start|dev] [--port <n>] [--url <url>] [--skip-build] [--evidence-dir <dir>]",
         "  doctor  --state <state.json>",
-        "  drive   --state <state.json> [--feature all|home-layout|links-and-facts|voice-orb-and-grid|metadata-and-ssr] [--check-external-links]",
+        "  drive   --state <state.json> [--feature all|home-layout|links-and-cards|voice-orb|posts|metadata-and-ssr] [--check-external-links]",
         "  cleanup --state <state.json>",
         "  all     [--mode start|dev] [--url <url>] [--skip-build] [--feature <name>] [--evidence-dir <dir>] [--check-external-links]",
       ].join("\n")

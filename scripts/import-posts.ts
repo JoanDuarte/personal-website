@@ -22,35 +22,60 @@ function frontmatter(md: string) {
   return { title: field("title"), date: field("date"), summary: field("summary"), photos };
 }
 
-// EXIF orientation (tag 0x0112) from a JPEG's APP1 segment; 1 when absent.
-// sips reports stored pixels, browsers display rotated ones.
-function orientation(jpeg: Buffer): number {
+// Byte offset of the EXIF orientation value (tag 0x0112) in a JPEG, with its
+// byte order, or null when the file has none.
+function orientationAt(jpeg: Buffer): { offset: number; le: boolean } | null {
   let i = 2;
   while (i + 4 < jpeg.length && jpeg[i] === 0xff) {
-    const marker = jpeg[i + 1];
     const len = jpeg.readUInt16BE(i + 2);
-    if (marker === 0xe1 && jpeg.toString("latin1", i + 4, i + 8) === "Exif") {
+    if (jpeg[i + 1] === 0xe1 && jpeg.toString("latin1", i + 4, i + 8) === "Exif") {
       const tiff = i + 10;
       const le = jpeg.toString("latin1", tiff, tiff + 2) === "II";
       const u16 = (o: number) => (le ? jpeg.readUInt16LE(o) : jpeg.readUInt16BE(o));
-      const u32 = (o: number) => (le ? jpeg.readUInt32LE(o) : jpeg.readUInt32BE(o));
-      const ifd = tiff + u32(tiff + 4);
+      const ifd = tiff + (le ? jpeg.readUInt32LE(tiff + 4) : jpeg.readUInt32BE(tiff + 4));
       for (let k = 0; k < u16(ifd); k++) {
         const entry = ifd + 2 + k * 12;
-        if (u16(entry) === 0x0112) return u16(entry + 8);
+        if (u16(entry) === 0x0112) return { offset: entry + 8, le };
       }
-      return 1;
+      return null;
     }
     i += 2 + len;
   }
-  return 1;
+  return null;
+}
+
+function orientation(jpeg: Buffer): number {
+  const at = orientationAt(jpeg);
+  if (!at) return 1;
+  return at.le ? jpeg.readUInt16LE(at.offset) : jpeg.readUInt16BE(at.offset);
+}
+
+// Phone photos store pixels sideways plus an EXIF tag that browsers honor and
+// some link-preview crawlers do not. Rotate the pixels, then set the tag to 1.
+const ROTATION: Record<number, string> = { 3: "180", 6: "90", 8: "270" };
+
+function exportPhoto(source: string, out: string) {
+  const before = orientation(readFileSync(source));
+  if (before !== 1 && !ROTATION[before]) throw new Error(`${source}: mirrored EXIF orientation ${before}`);
+  const rotate = ROTATION[before] ? ["-r", ROTATION[before]] : [];
+  const { width, height } = dims(source);
+  const resize = Math.max(width, height) > MAX_EDGE ? ["-Z", String(MAX_EDGE)] : [];
+  execFileSync("sips", [...rotate, ...resize, "-s", "formatOptions", "72", source, "--out", out], { stdio: "ignore" });
+  const jpeg = readFileSync(out);
+  const at = orientationAt(jpeg);
+  if (at) {
+    if (at.le) jpeg.writeUInt16LE(1, at.offset);
+    else jpeg.writeUInt16BE(1, at.offset);
+    writeFileSync(out, jpeg);
+  }
+  if (orientation(readFileSync(out)) !== 1) throw new Error(`${out}: orientation is not 1`);
+  return dims(out);
 }
 
 function dims(file: string) {
   const out = execFileSync("sips", ["-g", "pixelWidth", "-g", "pixelHeight", file], { encoding: "utf8" });
   const n = (k: string) => Number(out.match(new RegExp(`${k}: (\\d+)`))?.[1]);
-  const [width, height] = [n("pixelWidth"), n("pixelHeight")];
-  return orientation(readFileSync(file)) >= 5 ? { width: height, height: width } : { width, height };
+  return { width: n("pixelWidth"), height: n("pixelHeight") };
 }
 
 const unescape = (s: string) => s.replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"');
@@ -85,10 +110,7 @@ const posts = readdirSync(writing)
       if (EXCLUDED.includes(basename(source))) throw new Error(`${stem}: ${basename(source)} is excluded`);
       mkdirSync(join("public/writing", slug), { recursive: true });
       const out = join("public/writing", slug, basename(source));
-      const orig = dims(source);
-      const resize = Math.max(orig.width, orig.height) > MAX_EDGE ? ["-Z", String(MAX_EDGE)] : [];
-      execFileSync("sips", [...resize, "-s", "formatOptions", "72", source, "--out", out], { stdio: "ignore" });
-      const { width, height } = dims(out);
+      const { width, height } = exportPhoto(source, out);
       const url = `/writing/${slug}/${basename(source)}`;
       images.push(url);
       return `<img${cls} src="${url}" alt="" width="${width}" height="${height}" loading="lazy" decoding="async">`;

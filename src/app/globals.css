@@ -41,7 +41,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
 .site { position: relative; min-height: 100dvh; padding: 56px 48px 64px; }
 .wrap { position: relative; z-index: 1; max-width: 600px; margin: 0 auto; }
 
-.dots, .glow, .landing::after { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.dots, .glow, .landing::after { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .dots {
   background-image: radial-gradient(#d0d0d8 1.1px, transparent 1.2px);
   background-size: 22px 22px;
