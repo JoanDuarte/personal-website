@@ -1,49 +1,38 @@
 import type { Metadata } from "next";
-import bio from "@/data/bio.json";
-import { Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import bio from "@/data/bio.json";
 import "./globals.css";
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-});
-
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://joanduarte.com"
-  ),
-  title: bio.name,
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://joanduarte.com"),
+  title: { default: bio.name, template: "%s · Joan Duarte" },
   description: bio.positioning,
   openGraph: {
     title: bio.name,
     description: bio.positioning,
     type: "website",
     locale: "en_US",
+    siteName: "Joan Duarte",
   },
   twitter: {
     card: "summary_large_image",
     title: bio.name,
     description: bio.positioning,
   },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  robots: { index: true, follow: true },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+// Plays the landing intro once per full page load: client-side navigation back
+// to "/" does not run this again, and the class is gone by then.
+const intro = `if(location.pathname==="/"&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var d=document.documentElement;d.classList.add("intro");setTimeout(function(){d.classList.remove("intro")},3600)}`;
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistMono.variable} dark antialiased bg-background`}
-    >
-      <body className="min-h-dvh text-foreground">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: intro }} />
+      </head>
+      <body>
         {children}
         <Analytics />
       </body>

@@ -1,0 +1,33 @@
+# Links and cards
+
+Every project is a pill with its logo. Hovering a pill lifts it and shows a card with the status chip, a meta line, one sentence and a "Click to open…" hint; keyboard focus shows the same card. Hovering a day in the contribution graph shows "N contributions on Mon D". The Writing rows link to `/writing/<slug>`.
+
+## Sub-features
+
+- `links-match-design` verifies the 23 external hrefs, in order, against `landing.html`.
+- `logos-load` verifies every pill logo decodes.
+- `not-links` verifies Inception Crypto and Jdbrain render as spans (no public page).
+- `hover-card` verifies the Catherby card shows Live and its hint, and the pill lifts 2px.
+- `focus-card` verifies Tab to Stevay shows its card.
+- `contribution-tooltip` verifies the `::after` text of a graph cell on hover.
+- `writing-links` verifies the five post links, newest first.
+
+## How to get to it (user POV)
+
+- Hover or Tab through the pills on `/`; hover a cell in Contributions; click a Writing row.
+
+## Driving it with orca browser
+
+Preconditions:
+
+- `verify.mjs doctor --state <state.json>` exits `0` and the intro has finished.
+
+- **Hover card.** `orca hover --page <id> --selector 'a.pill[href="https://catherby.app"]'`. The pill's `.tip` has `display: flex` and contains "Live" and "Click to open the site".
+- **Tooltip.** `orca hover --page <id> --selector '.grid > span:last-child i[data-t]'`. `getComputedStyle(el, "::after").content` reads like `"3 contributions on Dec 13"`.
+- **Keyboard.** Blur, then `orca keypress --page <id> --key Tab` four times (orb, Inception, DL3ARN, Stevay). Stevay is focused and its card shows.
+- **Proof.** `verify.mjs drive --state <state.json> --feature links-and-cards` writes `links-and-cards/{hover-card,contribution-tooltip}.png`. Add `--check-external-links` to fetch every external href (advisory: some sites refuse bots).
+
+## Gotchas
+
+- Cards only show on hover-capable pointers (`@media (hover: hover)`); phone emulation never shows them, by design.
+- `:focus-visible` cannot match while the Orca window is in the background, so the focus check is advisory when `document.hasFocus()` is false.

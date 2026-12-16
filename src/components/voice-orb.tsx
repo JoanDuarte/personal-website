@@ -4,49 +4,33 @@ import type { VoiceConversation } from "@elevenlabs/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 // agents.json stays at the root: it is the ElevenLabs agents CLI layout, and this is the fallback agent id.
 import agents from "../../agents.json";
-import { Orb, type AgentState } from "@/components/ui/orb";
-import { OrbSkeleton } from "@/components/orb-skeleton";
 
-export type OrbStatus = "idle" | "connecting" | "listening" | "talking" | "error";
+type Status = "idle" | "connecting" | "listening" | "talking" | "error";
 
 const fallbackAgentId = agents.agents[0]?.id ?? "";
 const agentId = process.env.NEXT_PUBLIC_ELEVENLABS_AGENT_ID ?? fallbackAgentId;
 
 const loadClient = () => import("@elevenlabs/client");
 
-const ACTIVITY_FLOOR = 0.35;
+const copy: Record<Status, [string, string]> = {
+  idle: ["Talk to me", "Tap to ask me anything, in my own voice"],
+  connecting: ["Connecting…", "Allow the microphone to start"],
+  listening: ["Listening", "Tap to end the conversation"],
+  talking: ["Joan is talking", "Tap to end the conversation"],
+  error: ["Voice unavailable", "The voice session could not start."],
+};
 
-function getAgentState(status: OrbStatus): AgentState {
-  switch (status) {
-    case "connecting":
-      return "thinking";
-    case "listening":
-      return "listening";
-    case "talking":
-      return "talking";
-    default:
-      return null;
-  }
-}
-
-export function VoiceOrb({
-  onStatusChange,
-  activityRef,
-}: {
-  onStatusChange: (status: OrbStatus, detail?: string) => void;
-  activityRef: React.RefObject<number>;
-}) {
+export function VoiceOrb() {
   const conversationRef = useRef<VoiceConversation | null>(null);
-  const [status, setStatusState] = useState<OrbStatus>("idle");
+  const [status, setStatus] = useState<Status>("idle");
+  const [detail, setDetail] = useState<string | null>(null);
   const open = status === "listening" || status === "talking";
 
-  const setStatus = useCallback(
-    (next: OrbStatus, detail?: string) => {
-      setStatusState(next);
-      onStatusChange(next, detail);
-    },
-    [onStatusChange]
-  );
+  const fail = useCallback((message: string) => {
+    conversationRef.current = null;
+    setDetail(message);
+    setStatus("error");
+  }, []);
 
   const endConversation = useCallback(async () => {
     const current = conversationRef.current;
@@ -57,27 +41,20 @@ export function VoiceOrb({
     } finally {
       setStatus("idle");
     }
-  }, [setStatus]);
+  }, []);
 
   const handleActivate = useCallback(async () => {
     if (status === "connecting") return;
-
-    if (status === "listening" || status === "talking") {
+    if (open) {
       await endConversation();
       return;
     }
-
-    if (
-      typeof window !== "undefined" &&
-      (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia)
-    ) {
-      setStatus(
-        "error",
-        "This browser does not expose microphone access. Try Safari, Chrome or Firefox over HTTPS."
-      );
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      fail("This browser does not expose microphone access. Try Safari, Chrome or Firefox over HTTPS.");
       return;
     }
 
+    setDetail(null);
     setStatus("connecting");
 
     try {
@@ -90,13 +67,7 @@ export function VoiceOrb({
           conversationRef.current = null;
           setStatus("idle");
         },
-        onError: (message) => {
-          conversationRef.current = null;
-          setStatus(
-            "error",
-            typeof message === "string" ? message : "The voice session could not start."
-          );
-        },
+        onError: (message) => fail(typeof message === "string" ? message : "The voice session could not start."),
         onModeChange: ({ mode }) => {
           if (mode === "speaking") setStatus("talking");
           else if (mode === "listening") setStatus("listening");
@@ -104,68 +75,43 @@ export function VoiceOrb({
       });
       conversationRef.current = conversation as VoiceConversation;
     } catch (error) {
-      conversationRef.current = null;
       const msg = error instanceof Error ? error.message : "";
-      const isRateLimit =
-        msg.includes("limit") ||
-        msg.includes("capacity") ||
-        msg.includes("concurrent") ||
-        msg.includes("429");
-      setStatus(
-        "error",
-        isRateLimit
-          ? "Joan's voice is busy right now. Try again in a moment."
-          : msg || "The voice session could not start."
-      );
+      const isRateLimit = ["limit", "capacity", "concurrent", "429"].some((k) => msg.includes(k));
+      fail(isRateLimit ? "Joan's voice is busy right now. Try again in a moment." : msg || "The voice session could not start.");
     }
-  }, [status, endConversation, setStatus]);
-
-  useEffect(() => {
-    if (!open) {
-      activityRef.current = 0;
-      return;
-    }
-    let frame = 0;
-    const tick = () => {
-      const volume = conversationRef.current?.getOutputVolume() ?? 0;
-      activityRef.current = Math.max(ACTIVITY_FLOOR, volume);
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(frame);
-      activityRef.current = 0;
-    };
-  }, [open, activityRef]);
+  }, [status, open, endConversation, fail]);
 
   useEffect(() => {
     return () => {
       const current = conversationRef.current;
-      if (!current) return;
       conversationRef.current = null;
-      void current.endSession().catch(() => {});
+      void current?.endSession().catch(() => {});
     };
   }, []);
 
-  if (!agentId) return <OrbSkeleton />;
+  const [t1, t2] = copy[status];
+  const state = status === "listening" ? " listening" : status === "talking" ? " speaking" : "";
 
   return (
     <button
       type="button"
+      className="orb-row"
       onClick={() => void handleActivate()}
       onPointerEnter={() => void loadClient().catch(() => {})}
       onFocus={() => void loadClient().catch(() => {})}
-      aria-label={open ? "End the conversation" : "Talk to Joan"}
       aria-pressed={open}
-      className="group h-14 w-14 cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+      disabled={!agentId}
     >
-      <Orb
-        className="h-full w-full"
-        colors={["#a86a37", "#f1d2a4"]}
-        agentState={getAgentState(status)}
-        getInputVolume={() => conversationRef.current?.getInputVolume() ?? 0}
-        getOutputVolume={() => conversationRef.current?.getOutputVolume() ?? 0}
-      />
+      <span className={`orb${state}`} aria-hidden="true">
+        <span className="ring" />
+        <span className="ring r2" />
+        <span className="halo" />
+        <span className="face" />
+      </span>
+      <span className="talk" aria-live="polite">
+        <span className="t1">{t1}</span>
+        <span className="t2">{status === "error" && detail ? detail : t2}</span>
+      </span>
     </button>
   );
 }

@@ -1,6 +1,6 @@
 ---
 name: verify-personal-website
-description: "End-to-end browser verification for joanduarte.com (Next.js 16 web UI, responsive one-screen layout, links, WebGL voice orb and wireframe grid, SSR HTML, and metadata image routes) using Orca browser automation. Use before shipping UI, layout, data, or config changes in personal-website."
+description: "End-to-end browser verification for joanduarte.com (Next.js 16: the landing and its intro, project pills and hover cards, the contribution graph, the voice orb, the five Writing posts, SSR HTML and metadata image routes) using Orca browser automation. Use before shipping UI, layout, data, or config changes in personal-website."
 ---
 
 # Verify personal-website
@@ -19,7 +19,7 @@ node .agents/skills/verify-personal-website/scripts/verify.mjs launch
 
 What `launch` does:
 
-1. Runs `bun run build` (skip with `--skip-build` if `.next` is already fresh, or pass `--mode dev` to verify development mode including WebGL orb rendering).
+1. Runs `bun run build` (skip with `--skip-build` if `.next` is already fresh, or pass `--mode dev` to verify development mode).
 2. Starts `bun run start -- -H 127.0.0.1 -p <free-port>` with logs in `/tmp/verify-personal-website-<runId>/server.log`.
 3. Polls `http://127.0.0.1:<free-port>/` until HTTP `200` returns the server-rendered title and `Joan Mateo Duarte Politi` (usable HTML, not only an open socket).
 4. Opens a background Orca tab with `orca tab create --url <url> --json`, waits for `--load load`, and writes `/tmp/verify-personal-website-<runId>/state.json`.
@@ -53,11 +53,12 @@ Doctor checks four things and exits `0` only when all four hold:
 
 ## Drive
 
-Read [features/README.md](./features/README.md) first. The feature map owns every user path, stable handle, and assertion across four mapped features:
+Read [features/README.md](./features/README.md) first. The feature map owns every user path, stable handle, and assertion across five mapped features:
 
 - [Home layout](./features/home-layout.md)
-- [Links and facts](./features/links-and-facts.md)
-- [Voice orb and grid](./features/voice-orb-and-grid.md)
+- [Links and cards](./features/links-and-cards.md)
+- [Voice orb](./features/voice-orb.md)
+- [Posts](./features/posts.md)
 - [Metadata and SSR](./features/metadata-and-ssr.md)
 
 Run the full mapped suite through the helper:
@@ -66,7 +67,7 @@ Run the full mapped suite through the helper:
 node .agents/skills/verify-personal-website/scripts/verify.mjs drive --state /tmp/verify-personal-website-<runId>/state.json
 ```
 
-Drive a single feature by name (`home-layout`, `links-and-facts`, `voice-orb-and-grid`, or `metadata-and-ssr`):
+Drive a single feature by name (`home-layout`, `links-and-cards`, `voice-orb`, `posts`, or `metadata-and-ssr`):
 
 ```bash
 node .agents/skills/verify-personal-website/scripts/verify.mjs drive --state /tmp/verify-personal-website-<runId>/state.json --feature home-layout
@@ -77,9 +78,9 @@ Manual Orca commands for direct inspection on the pinned tab:
 ```bash
 orca viewport --page <id> --width 1440 --height 900 --json
 orca reload --page <id> --json
-orca wait --page <id> --selector 'button[aria-label="Talk to Joan"]' --timeout 10000 --json
+orca wait --page <id> --fn "!document.documentElement.classList.contains('intro')" --timeout 10000 --json
 orca snapshot --page <id> --interactive --urls
-orca eval --page <id> --expression "document.documentElement.scrollHeight <= window.innerHeight" --json
+orca eval --page <id> --expression "document.documentElement.scrollWidth <= document.documentElement.clientWidth" --json
 orca console --page <id> --limit 50 --json
 orca network --page <id> --limit 50 --json
 orca screenshot --page <id> --json
@@ -87,12 +88,11 @@ orca screenshot --page <id> --json
 
 Stable handles in this repo:
 
-- Voice orb trigger: `button[aria-label="Talk to Joan"]` (changes to `button[aria-label="End the conversation"]` while listening or talking)
-- Orb status label: `[aria-live="polite"]` (`Talk to me`, `Requesting microphone…`, `Listening`, `Joan is talking`, `Voice unavailable`)
-- Main heading and positioning line: `main h1` and `main h1 + p`
-- Five dated fact rows: `main ul li`
-- Social navigation links: `main nav a` (`GitHub`, `LinkedIn`, `X`)
-- Wireframe grid host: `div[aria-hidden].fixed.inset-0`
+- Voice orb: `button.orb-row` (`aria-pressed="true"` during a session); labels in `.t1` and `.t2`; state classes `listening` and `speaking` on `.orb`
+- Intro: `html.intro` while it plays; `.splash`
+- Project pills: `.pill` (`a` with an href, or `span` for Inception Crypto and Jdbrain); their cards: `.pill .tip`
+- Contribution cells: `.grid i[data-t]`, tooltip in `::after`
+- Writing rows: `.posts a.post`; post pages: `main.article`, `a.back`
 
 ## Evidence
 
@@ -101,16 +101,17 @@ Proof artifacts are written outside the scratch run directory so teardown never 
 Every verification run saves:
 
 - `report.json` with every assertion, measured value, and artifact path
-- `home-layout/{desktop,laptop,phone}.{png,aria.txt}` proving zero scroll, responsive date stacking, and 0 console errors at `1440x900`, `1280x720`, and `390x844`
-- `links-and-facts/links.{aria.txt,json}` (plus `external-links.json` when `--check-external-links` is passed)
-- `voice-orb-and-grid/{before-click,after-click}.{png,aria.txt}` proving both pre-action and post-action orb states
+- `home-layout/{desktop,phone}-{intro,after-intro}.png`
+- `links-and-cards/{hover-card,contribution-tooltip}.png`
+- `voice-orb/{idle,after-click}.png`
+- `posts/{desktop,phone}-<slug>.png`
 - `metadata-and-ssr/{home-ssr.html,opengraph-image.png,twitter-image.png,apple-icon.png}`
 
 Proof standards:
 
 - Exercise real user interactions (`orca hover`, `orca focus`, `orca click`) and inspect resulting DOM, console, and network state, not only a final screenshot.
 - Verify SSR HTML and metadata PNG headers over real HTTP alongside rendered browser checks.
-- Do not mock browser APIs to hide broken WebGL, font loading, or asset requests. Live microphone conversations ("Listening" and "Joan is talking") require microphone hardware and permission; in an automated browser without mic permission, clicking the orb proves the degraded transition to `Voice unavailable` with zero layout overflow and is reported honestly as such.
+- Do not mock browser APIs to hide broken asset requests. Live microphone conversations ("Listening" and "Joan is talking") require microphone hardware and permission; in an automated browser the click stops at "Connecting…" or "Voice unavailable", and that is reported as such.
 
 ## Cleanup
 
@@ -141,6 +142,6 @@ Common flags for `all`:
 - `--mode dev` verifies `bun run dev` instead of `bun run build && bun run start`.
 - `--skip-build` reuses an existing `.next` production build.
 - `--url https://joanduarte.com` verifies a deployed site without launching Next.js locally.
-- `--feature <name>` drives one feature (`home-layout`, `links-and-facts`, `voice-orb-and-grid`, or `metadata-and-ssr`).
+- `--feature <name>` drives one feature (`home-layout`, `links-and-cards`, `voice-orb`, `posts`, or `metadata-and-ssr`).
 - `--evidence-dir <dir>` writes proof artifacts to a caller-chosen folder.
-- `--check-external-links` probes all 9 external `href` targets over HTTP and records their status codes.
+- `--check-external-links` fetches all 23 external pill links and records their status codes (advisory).

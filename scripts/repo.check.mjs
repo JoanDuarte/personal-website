@@ -38,9 +38,6 @@ function checkTokensAndUnderlines(root, out) {
     if (!isSatori && /\brgba\s*\(/i.test(cleaned)) {
       out.push(`${rel} uses hardcoded rgba(); use oklch tokens from src/app/globals.css or oklch(from var(--...) l c h / a)`);
     }
-    if (/\bdecoration-border\b/.test(cleaned)) {
-      out.push(`${rel} uses decoration-border (low contrast); use decoration-text-tertiary instead`);
-    }
   }
 }
 
@@ -199,45 +196,14 @@ function checkNoCoopCoep(root, configSrc, out) {
   }
 }
 
-function checkUiCopyAndData(root, out) {
-  for (const rel of [
-    'src/data/bio.json',
-    'src/components/home.tsx',
-    'src/components/facts.tsx',
-    'src/components/voice-stage.tsx',
-  ]) {
+function checkUiCopy(root, out) {
+  for (const rel of ['src/data/bio.json', 'src/data/posts.json', 'src/app/page.tsx', 'src/components/voice-orb.tsx']) {
     const full = join(root, rel);
     if (!existsSync(full)) continue;
     const raw = readFileSync(full, 'utf8');
     const text = rel.endsWith('.json') ? raw : stripComments(raw);
     if (text.includes('\u2014')) {
       out.push(`${rel} contains an em-dash (\u2014); DESIGN.md bans em-dashes in page copy`);
-    }
-  }
-
-  const projectsPath = join(root, 'src/data/projects.json');
-  if (!existsSync(projectsPath)) return;
-  const projects = JSON.parse(readFileSync(projectsPath, 'utf8'));
-  const projectNames = new Set();
-  for (const p of projects) {
-    projectNames.add(p.name);
-    if (!/^\d{4}(?:\u2013(?:\d{4}|present))?$/.test(p.date ?? '')) {
-      out.push(`src/data/projects.json entry "${p.name}" has invalid date "${p.date}"; use YYYY, YYYY\u2013YYYY, or YYYY\u2013present`);
-    }
-    if (p.link !== null && p.link !== undefined && !/^https:\/\//.test(p.link)) {
-      out.push(`src/data/projects.json entry "${p.name}" has non-HTTPS link "${p.link}"`);
-    }
-  }
-
-  const factsPath = join(root, 'src/components/facts.tsx');
-  if (existsSync(factsPath)) {
-    const facts = stripComments(readFileSync(factsPath, 'utf8'));
-    for (const m of facts.matchAll(/projects\s*:\s*\[([^\]]*)\]/g)) {
-      for (const nameMatch of m[1].matchAll(/["']([^"']+)["']/g)) {
-        if (!projectNames.has(nameMatch[1])) {
-          out.push(`src/components/facts.tsx references unknown project "${nameMatch[1]}" missing from src/data/projects.json`);
-        }
-      }
     }
   }
 }
@@ -249,14 +215,11 @@ function problems(root) {
   }
   checkSkillsAndSpecify(root, out);
   const config = readFileSync(join(root, 'next.config.ts'), 'utf8');
-  if (!/reactStrictMode:\s*false/.test(config) || !/@react-three\/fiber/.test(config)) {
-    out.push('next.config.ts must keep reactStrictMode: false with its @react-three/fiber reason');
-  }
   checkMetadataRoutes(root, config, out);
   checkTokensAndUnderlines(root, out);
   checkKnowledgeBase(root, out);
   checkNoCoopCoep(root, config, out);
-  checkUiCopyAndData(root, out);
+  checkUiCopy(root, out);
   return out;
 }
 
@@ -269,7 +232,6 @@ function writeNested(root, rel, content) {
 function fixture({
   claude = '@AGENTS.md\n',
   link = true,
-  strict = 'false',
   claudeOnlySpeckit = false,
   agentsOnlySkill = false,
   danglingLink = false,
@@ -280,14 +242,11 @@ function fixture({
   missingAsset = false,
   cssRgba = false,
   componentRgba = false,
-  decorationBorder = false,
   duplicateKb = false,
   unlistedKb = false,
   coopInConfig = false,
   coopInVercel = false,
-  emDashInFacts = false,
-  unknownFactProject = false,
-  badProjectDate = false,
+  emDashInCopy = false,
 } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'repo-check-'));
   mkdirSync(join(root, '.agents/skills/demo'), { recursive: true });
@@ -307,7 +266,7 @@ function fixture({
     : `outputFileTracingIncludes: {\n    "/opengraph-image": ["./src/app/fonts/**"],\n    "/apple-icon": ["./public/images/joan-avatar.jpg"],\n  },`;
   writeFileSync(
     join(root, 'next.config.ts'),
-    `// @react-three/fiber 9.5 loses the orb's context\nconst c = {\n  reactStrictMode: ${strict},\n  ${tracingBlock}\n  ${coopInConfig ? 'headers: async () => [{ source: "/(.*)", headers: [{ key: "Cross-Origin-Opener-Policy", value: "same-origin" }] }],' : ''}\n};\n`
+    `const c = {\n  ${tracingBlock}\n  ${coopInConfig ? 'headers: async () => [{ source: "/(.*)", headers: [{ key: "Cross-Origin-Opener-Policy", value: "same-origin" }] }],' : ''}\n};\n`
   );
   writeFileSync(
     join(root, 'vercel.json'),
@@ -324,16 +283,7 @@ function fixture({
     `DOCS=(\n  "flare-product-kb.md:Flare Product"\n  "joan-kb.md:Joan"${duplicateKb ? '\n  "joan-context-kb.md:Joan 2"' : ''}\n)\n`
   );
   writeNested(root, 'src/data/bio.json', '{"name":"Joan","positioning":"Building Catherby."}\n');
-  writeNested(
-    root,
-    'src/data/projects.json',
-    JSON.stringify([{ name: 'Catherby', date: badProjectDate ? '2026\u2013' : '2026\u2013present', link: 'https://catherby.app/en' }])
-  );
-  writeNested(
-    root,
-    'src/components/facts.tsx',
-    `const rows = [{ projects: ["${unknownFactProject ? 'GhostProject' : 'Catherby'}"], text: "${emDashInFacts ? '\u2014 agents.' : ', agents.'}" }];\n`
-  );
+  writeNested(root, 'src/app/page.tsx', `export default function Page() { return <p>${emDashInCopy ? 'Catherby \u2014 agents.' : 'Catherby, agents.'}</p>; }\n`);
 
   if (!missingAsset) {
     writeNested(root, 'src/app/fonts/GeistMono-Regular.ttf', 'font');
@@ -359,7 +309,7 @@ function fixture({
   writeNested(
     root,
     'src/components/home.tsx',
-    `export function Home() { return <a className="${decorationBorder ? 'underline decoration-border' : 'underline decoration-text-tertiary'}" style={${componentRgba ? '{ color: "rgba(255,255,255,0.5)" }' : '{}'}}>x</a>; }\n`
+    `export function Home() { return <a style={${componentRgba ? '{ color: "rgba(255,255,255,0.5)" }' : '{}'}}>x</a>; }\n`
   );
   writeNested(
     root,
@@ -383,7 +333,6 @@ test('bad fixtures fail', () => {
   for (const [opts, expected] of [
     [{ claude: '@AGENTS.md\n\nUse gstack.\n' }, /CLAUDE\.md/],
     [{ link: false }, /\.claude\/skills\/demo/],
-    [{ strict: 'true' }, /reactStrictMode/],
     [{ claudeOnlySpeckit: true }, /speckit-plan/],
     [{ agentsOnlySkill: true }, /\.agents\/skills\/unlinked is missing its Claude symlink/],
     [{ danglingLink: true }, /dangling symlink/],
@@ -392,14 +341,11 @@ test('bad fixtures fail', () => {
     [{ omitTracingRoute: true }, /outputFileTracingIncludes\["\/apple-icon"\]/],
     [{ cssRgba: true }, /globals\.css uses hardcoded rgba/],
     [{ componentRgba: true }, /home\.tsx uses hardcoded rgba/],
-    [{ decorationBorder: true }, /decoration-text-tertiary/],
     [{ duplicateKb: true }, /multiple knowledge base docs for subject "joan"/],
     [{ unlistedKb: true }, /extra-kb\.md is not listed in upload-kb\.sh DOCS/],
     [{ coopInConfig: true }, /next\.config\.ts sets COOP\/COEP/],
     [{ coopInVercel: true }, /vercel\.json sets COOP\/COEP/],
-    [{ emDashInFacts: true }, /facts\.tsx contains an em-dash/],
-    [{ unknownFactProject: true }, /unknown project "GhostProject"/],
-    [{ badProjectDate: true }, /invalid date/],
+    [{ emDashInCopy: true }, /page\.tsx contains an em-dash/],
   ]) {
     const root = fixture(opts);
     try {

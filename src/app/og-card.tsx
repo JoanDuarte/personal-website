@@ -5,60 +5,50 @@ import bio from "@/data/bio.json";
 
 export const size = { width: 1200, height: 630 };
 
-// Satori cannot read CSS custom properties or oklch(); these mirror globals.css tokens.
-const BACKGROUND = "#141416";
-const FOREGROUND = "#ececef";
-const SECONDARY = "#a5a5aa";
-
-// Satori throws if no font is passed, so the font is read from disk instead of fetched.
+// Satori cannot read CSS custom properties; these mirror globals.css. With no
+// fonts option it renders in its bundled Noto Sans.
 export async function renderOgCard() {
-  const font = await readFile(
-    join(process.cwd(), "src/app/fonts/GeistMono-Regular.ttf")
-  );
+  const avatar = await readFile(join(process.cwd(), "public/images/joan-avatar.jpg"));
 
   return new ImageResponse(
     (
       <div
         style={{
-          background: BACKGROUND,
+          background: "#fbfbfd",
           width: "100%",
           height: "100%",
           display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
+          alignItems: "center",
           padding: "0 96px",
-          fontFamily: "Geist Mono",
+          gap: 56,
         }}
       >
         <div
           style={{
-            fontSize: 56,
-            color: FOREGROUND,
-            letterSpacing: "-0.01em",
             display: "flex",
+            width: 232,
+            height: 232,
+            borderRadius: 116,
+            padding: 8,
+            background: "linear-gradient(135deg, #c7c7cc, #f5f5f7, #8e8e93, #e5e5ea)",
           }}
         >
-          {bio.name}
+          <img
+            src={`data:image/jpeg;base64,${avatar.toString("base64")}`}
+            alt=""
+            width={216}
+            height={216}
+            style={{ borderRadius: 108, objectFit: "cover" }}
+          />
         </div>
-        <div
-          style={{
-            marginTop: 20,
-            fontSize: 28,
-            lineHeight: 1.5,
-            color: SECONDARY,
-            maxWidth: 900,
-            display: "flex",
-          }}
-        >
-          {bio.positioning}
+        <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+          <div style={{ fontSize: 60, color: "#1d1d1f", letterSpacing: "-0.02em", display: "flex" }}>Joan Duarte</div>
+          <div style={{ marginTop: 20, fontSize: 30, lineHeight: 1.45, color: "#6e6e73", display: "flex" }}>
+            {bio.positioning}
+          </div>
         </div>
       </div>
     ),
-    {
-      ...size,
-      fonts: [
-        { name: "Geist Mono", data: font, style: "normal" as const, weight: 400 },
-      ],
-    }
+    size
   );
 }
