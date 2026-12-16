@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.1.1] - 2026-12-16
+
+### Changed
+- The Contributions heading reads "Contributions (6,359 in the last year)",
+  with the year's total from the graph in lighter grey, and the caption under
+  the graph is gone
+- The Writing heading reads "Writing (5 posts)", counted from the posts list
+- The Stevay pill uses the new Stevay logo from stevay.com
+- The Aequsy pill links to its public archive at aequsy.vercel.app
+
 ## [2.1.0] - 2026-12-16
 
 Three changes Joan made to `landing.html` after 2.0.0, ported as they are, and

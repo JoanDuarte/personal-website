@@ -42,7 +42,7 @@ The design's lightest greys fail WCAG AA on the light surfaces they sit on, so
 they were darkened to the least that passes:
 
 - `#86868b`, `#a1a1a6` and `#8e8e93` (orb hint, Writing subtitles and dates,
-  the contribution caption, closed pills, card meta and hint, post dates and
+  the contribution count, closed pills, card meta and hint, post dates and
   captions, the Closed chip) became `--muted` `#707074`, which passes on
   `#f5f5f7`, the darkest of those surfaces.
 - The Live chip text went from `#1f8a4c` to `#1c8046`, and the Client chip text
@@ -78,10 +78,13 @@ paragraphs, Writing, and the contact paragraph.
   The card's greys use `--muted`, like the pill cards. On touch screens a tap
   opens Maps.
 - **Contributions**: the last year from GitHub, one cell per day, colored by
-  GitHub's own contribution level. Hovering a cell shows "N contributions on
+  GitHub's own contribution level. The heading carries the year's total in
+  parentheses, "Contributions (6,359 in the last year)", the count in regular
+  weight and `--muted`. Hovering a cell shows "N contributions on
   Mon D". Under 680px the oldest 13 weeks are hidden, under 480px the oldest
   27, so the graph never scrolls sideways.
-- **Writing**: one row per post, newest first, with the title, the subtitle
+- **Writing**: the heading carries the post count the same way, "Writing (5
+  posts)". One row per post, newest first, with the title, the subtitle
   from the design, and the month. Hovering indents the row 6px and underlines
   the title.
 
