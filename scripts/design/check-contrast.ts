@@ -26,7 +26,6 @@ const pairs: [fg: string, bg: string, use: string][] = [
   ["ink", "page", "pill names, headings, post titles, closing line of a post"],
   ["body", "page", "landing prose"],
   ["muted", "page", "orb hint, Writing subtitles and dates, post date, captions, back link"],
-  ["muted", "graph", "contribution caption"],
   ["muted", "pill-closed-bg", "closed project pills"],
   ["muted", "surface", "card meta and hint, map card"],
   ["prose", "surface", "card text"],

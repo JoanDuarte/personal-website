@@ -44,7 +44,7 @@ they were darkened to the least that passes:
 - `#86868b`, `#a1a1a6` and `#8e8e93` (orb hint, Writing subtitles and dates,
   the contribution count, closed pills, card meta and hint, post dates and
   captions, the Closed chip) became `--muted` `#707074`, which passes on
-  `#f5f5f7`, the darkest of those surfaces.
+  `#f7f7f8`, the closed pill background and the darkest of those surfaces.
 - The Live chip text went from `#1f8a4c` to `#1c8046`, and the Client chip text
   from `#3d6fd6` to `#3b6bcf`.
 
