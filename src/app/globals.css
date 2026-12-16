@@ -72,6 +72,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
 /* Landing text */
 .home p { font-size: 17px; line-height: 1.85; color: var(--body); margin: 0 0 22px; }
 .home h2 { font-size: 15px; font-weight: 600; color: var(--ink); margin: 56px 0 14px; }
+.home h2 .count { font-weight: 400; color: var(--muted); }
 .wrap > *:hover, .wrap > *:focus-within { position: relative; z-index: 30; }
 
 /* Voice orb */
@@ -189,7 +190,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
   white-space: nowrap; background: var(--ink); color: #fff; font: 500 12px -apple-system, BlinkMacSystemFont, sans-serif;
   padding: 6px 10px; border-radius: 8px; z-index: 40; pointer-events: none;
 }
-.gcap { font-size: 13px; color: var(--muted); margin-top: 12px; }
 
 /* Writing list */
 .posts { display: flex; flex-direction: column; margin-bottom: 56px; }

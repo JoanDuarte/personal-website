@@ -20,7 +20,7 @@ Preconditions:
 - `verify.mjs doctor --state <state.json>` exits `0`.
 
 - **Intro.** `orca goto --page <id> --url <url>/`, then immediately `orca screenshot --page <id>`. The splash with the photo and "Joan Duarte" is on screen and `document.documentElement.classList.contains("intro")` is `true`.
-- **After the intro.** `orca wait --page <id> --fn "!document.documentElement.classList.contains('intro')" --timeout 10000`. The splash has `display: none`, `main.wrap` has 12 children, the headings are Contributions and Writing.
+- **After the intro.** `orca wait --page <id> --fn "!document.documentElement.classList.contains('intro')" --timeout 10000`. The splash has `display: none`, `main.wrap` has 12 children, the headings are "Contributions (N in the last year)" and "Writing (N posts)".
 - **Phone.** `orca viewport --page <id> --width 390 --height 844 --scale 3 --mobile`, reload, wait for the intro. `document.documentElement.scrollWidth <= clientWidth` and `.graph` does not overflow.
 - **Proof.** `verify.mjs drive --state <state.json> --feature home-layout` writes `home-layout/{desktop,phone}-{intro,after-intro}.png`.
 

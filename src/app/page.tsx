@@ -50,7 +50,7 @@ export default async function Page() {
 
         <p>
           Today I run{" "}
-          <Pill href="https://stevay.com" logo="stevay.png" name="Stevay" card={{ meta: "Software studio · since 2025", text: "Custom software, automation and AI agents for Argentine companies. With Franco Quattroqui, since 2025.", cta: site }} />
+          <Pill href="https://stevay.com" logo="stevay.svg" name="Stevay" card={{ meta: "Software studio · since 2025", text: "Custom software, automation and AI agents for Argentine companies. With Franco Quattroqui, since 2025.", cta: site }} />
           , a software studio, with Franco Quattroqui. Our main product is{" "}
           <Pill href="https://catherby.app" logo="catherby.png" name="Catherby" live card={{ status: "live", meta: "Main product", text: "Agents that run a farm's back office: sales, stock, partners, payroll. They ask before they move money.", cta: site }} />
           , agents that run a farm&apos;s back office and ask before they move money. We&apos;ve also built{" "}
@@ -89,7 +89,9 @@ export default async function Page() {
           .
         </p>
 
-        <h2>Contributions</h2>
+        <h2>
+          Contributions <span className="count">({calendar.total.toLocaleString("en-US")} in the last year)</span>
+        </h2>
         <div className="graph">
           <div className="grid" aria-hidden="true">
             {calendar.weeks.map((week, c) => {
@@ -109,7 +111,6 @@ export default async function Page() {
               );
             })}
           </div>
-          <div className="gcap">{calendar.total.toLocaleString("en-US")} contributions in the last year</div>
         </div>
         <div style={{ height: 40 }} />
 
@@ -128,7 +129,9 @@ export default async function Page() {
           <Pill href="https://www.goodreads.com/joanduarte" logo="goodreads.png" name="Reading" />, and I speak Spanish and English.
         </p>
 
-        <h2 style={{ marginTop: 34 }}>Writing</h2>
+        <h2 style={{ marginTop: 34 }}>
+          Writing <span className="count">({posts.length} posts)</span>
+        </h2>
         <div className="posts">
           {posts.map((post) => (
             <Link key={post.slug} className="post" href={`/writing/${post.slug}`}>
