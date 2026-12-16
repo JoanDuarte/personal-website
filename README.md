@@ -1,8 +1,9 @@
 # Personal website
 
-Personal website for Joan Mateo Duarte Politi: one screen, no scroll, Geist Mono over a faint
-wireframe grid, with the ElevenLabs voice orb above the name. Built with Next.js 16,
-Tailwind CSS v4 and three.js.
+Personal website for Joan Mateo Duarte Politi: a light landing in the Apple
+system font with project pills and their hover cards, a live GitHub
+contribution graph, the Writing section with one page per post, and the
+ElevenLabs voice orb at the top. Built with Next.js 16.
 
 Production: <https://joanduarte.com>. `NEXT_PUBLIC_SITE_URL` supplies the public URL for link previews (see [Voice and metadata setup](#voice-and-metadata-setup)).
 
@@ -17,51 +18,48 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Architecture
 
-- `src/app/page.tsx` — Renders `Home`; nothing else
-- `src/components/home.tsx` — The page, a server component: the name, the line, the facts and the social links, each with its place in the CSS entrance
-- `src/components/voice-stage.tsx` — The only client code the page ships up front: owns the orb's session status and an activity ref, and mounts the grid and the orb (both behind an `ErrorBoundary`) once the entrance has finished and the browser is idle
-- `src/components/orb-skeleton.tsx` — The disc that holds the orb's place. Its own file so rendering it does not import three.js
-- `src/components/facts.tsx` — The five rows. Project names are looked up in `projects.json` by name, so links and dates come from the data; an unknown name fails the build with the name
-- `src/components/voice-orb.tsx` — The ElevenLabs orb as a 56px button; fetches the ElevenLabs client on hover, focus or click. Reports its status to the page and writes the session's output volume into the activity ref for the grid
-- `src/components/ui/orb.tsx` — The official ElevenLabs orb renderer (react-three-fiber)
-- `src/components/grid-background.tsx` — The wireframe grid, in plain three.js. Why not fiber is explained at the top of the file; what it does is in `DESIGN.md`
-- `src/components/error-boundary.tsx` — Used around the grid and the orb so neither can take the page down
-- `src/app/globals.css` — oklch tokens, the grain, the vignette behind the text, the entrance keyframe and its reduced-motion rule
-- `scripts/design/check-contrast.ts` — Measures the WCAG ratio of every text/background token pair (`bun run design:contrast`); the gate for any palette change
-- `src/app/og-card.tsx` — Shared Satori card behind `opengraph-image` and `twitter-image`: name and line in Geist Mono, no photo
+- `src/app/page.tsx` is the landing, a server component. It renders the copy and pills, reads the contribution calendar, and lists the posts. It revalidates every 6 hours.
+- `src/components/pill.tsx` is a project pill with its hover card.
+- `src/components/voice-orb.tsx` is the orb row, the only client component. It fetches the ElevenLabs client on hover, focus or click.
+- `src/lib/contributions.ts` reads the calendar from GitHub GraphQL with `GITHUB_TOKEN`. Without the token, or when GitHub fails, it returns `src/data/contributions.json`, a committed snapshot.
+- `src/app/writing/[slug]/page.tsx` renders the posts from `src/data/posts.json`, statically, with per-post metadata.
+- `scripts/import-posts.ts` (`bun run posts:import`) rebuilds `src/data/posts.json` and `public/writing/` from jdbrain. See `DESIGN.md`, Posts.
+- `src/app/globals.css` holds all styles, ported from the approved HTML design.
+- `scripts/design/check-contrast.ts` measures every text/background token pair (`bun run design:contrast`).
+- `src/app/og-card.tsx` is the Satori card behind `opengraph-image` and `twitter-image`.
 
-The metadata image routes read their font off disk, so anything they
-touch has to be declared in `outputFileTracingIncludes` in `next.config.ts` or it
-gets dropped from the deployed bundle. Satori also has no `inset` shorthand:
-absolutely positioned elements need explicit `top`/`left`/`width`/`height` or
-they silently collapse to zero size.
+The metadata image routes read `public/images/joan-avatar.jpg` off disk, so it
+is declared in `outputFileTracingIncludes` in `next.config.ts`. Satori has no
+`inset` shorthand.
 
 ## Design System
 
-See [DESIGN.md](./DESIGN.md): palette, typography, the one-screen layout, the orb's states, the grid, motion. The reasoning behind the November 2026 rewrite is in `specs/002-one-screen-home/spec.md`.
+See [DESIGN.md](./DESIGN.md). The source design files live in jdbrain under `career/website-v7/`.
 
 ## Deploy
 
-Designed for Vercel. Push to `main` to deploy.
-
-React StrictMode is off in `next.config.ts`, with the reason in a comment: under
-its simulated remount, react-three-fiber 9.5 force-loses the orb's WebGL context
-and the orb renders black in `bun dev`. Production is unaffected.
+Designed for Vercel. Merging to `main` deploys.
 
 ## Voice and metadata setup
 
-Both variables are already set in all three Vercel environments. Pull them with
+The first two variables are set in all three Vercel environments. Pull them with
 `vercel env pull .env.local` rather than writing them by hand.
 
 ```bash
 NEXT_PUBLIC_ELEVENLABS_AGENT_ID=your_public_agent_id
 NEXT_PUBLIC_SITE_URL=https://joanduarte.com
+GITHUB_TOKEN=a_github_token   # server only, for the contribution graph
 ```
+
+`GITHUB_TOKEN` only needs to read public data (a fine-grained token with no
+repository access is enough). Until it is set, the graph shows the snapshot in
+`src/data/contributions.json`. Refresh the snapshot with
+`GITHUB_TOKEN=$(gh auth token) bun run contributions:snapshot`.
 
 `NEXT_PUBLIC_SITE_URL` is the `metadataBase` for every generated link preview. If
 it points anywhere that does not serve a 200, crawlers get broken preview URLs.
 
-`/images/joan-avatar.jpg` is only used by the apple icon now; the orb no longer shows a portrait.
+`/images/joan-avatar.jpg` is the orb's photo, the intro splash, the link-preview card and the apple icon.
 
 For local/dev convenience, the voice orb also falls back to the agent ID recorded in `agents.json` if `NEXT_PUBLIC_ELEVENLABS_AGENT_ID` is not set. Use the env var in deployed environments so the frontend always points at the intended public agent.
 

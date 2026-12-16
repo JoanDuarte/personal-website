@@ -3,5 +3,7 @@
   // Claude Code invokes scripts/hooks/guard.mjs from .claude/settings.json, outside JS imports.
   "entry": ["scripts/**/*.ts", "scripts/**/*.mjs"],
   // Knip does not follow .claude/skills symlinks; vendored skills carry standalone scripts.
-  "ignore": [".agents/skills/**"]
+  "ignore": [".agents/skills/**"],
+  // macOS image tool used by scripts/import-posts.ts, run on Joan's machine only.
+  "ignoreBinaries": ["sips"]
 }

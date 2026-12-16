@@ -2,6 +2,40 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.0] - 2026-12-16
+
+Joan replaced the dark, one-screen page with a design he built as a static HTML
+file in jdbrain (`career/website-v7/landing.html`) and approved, plus one HTML
+draft per post. The site is now a port of those files: a light page in the
+Apple system font where each project is a pill with a hover card, a GitHub
+contribution graph, the voice orb as his photo with a silver halo, and a
+Writing section with five posts.
+
+### Added
+- Project pills with hover cards (status, meta, one line, a "Click to open…"
+  hint), also shown on keyboard focus
+- The contribution graph, read from GitHub GraphQL every 6 hours when
+  `GITHUB_TOKEN` is set, and from a committed snapshot until then. Each cell
+  shows "N contributions on Mon D" on hover
+- `/writing/<slug>` for the five posts, with the layouts from the drafts, and
+  `bun run posts:import` to rebuild them from jdbrain
+- An intro on the first load of `/`: a splash with the photo, the text rising
+  in, and the graph filling left to right. Skipped under reduced motion
+- A dot-grid background with a slow pan and a light that wanders
+- Open Graph and Twitter metadata for every post, with its first photo
+
+### Changed
+- The voice orb keeps the same ElevenLabs agent and voice; only its look and
+  labels changed
+- The link-preview card is light, with the photo
+- Text greys from the design that were under 4.5:1 were darkened to
+  `#707074`, and the Live and Client chip colors slightly (see `DESIGN.md`)
+
+### Removed
+- three.js, react-three-fiber, the WebGL orb and the wireframe grid
+- Tailwind CSS and Geist Mono
+- `projects.json` and the facts rows
+
 ## [1.1.2] - 2026-12-11
 
 The page put Stevay in the row of projects that didn't make it, next to Clikan

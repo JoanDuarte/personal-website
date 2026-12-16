@@ -1,0 +1,103 @@
+<svg width="100%" height="100%" viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Degradado sutil para el fondo oscuro -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2D333F"/>
+      <stop offset="100%" stop-color="#11141A"/>
+    </linearGradient>
+    
+    <!-- Degradado para la curva inferior (de Blanco a Amarillo) -->
+    <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="35%" stop-color="#FFFFFF"/>
+      <stop offset="60%" stop-color="#F5AB00"/>
+      <stop offset="100%" stop-color="#F5AB00"/>
+    </linearGradient>
+
+    <!-- Degradado radial para dar volumen 3D al casco -->
+    <radialGradient id="domeGrad" cx="50%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FFCE54"/>
+      <stop offset="60%" stop-color="#F5AB00"/>
+      <stop offset="100%" stop-color="#C28200"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Fondo del logo (Bordes exteriores 100% transparentes) -->
+  <rect x="25" y="25" width="450" height="450" rx="95" fill="url(#bgGrad)"/>
+
+  <!-- ========================================== -->
+  <!-- TEXTO "IA" (Matemáticamente centrado)      -->
+  <!-- ========================================== -->
+  
+  <!-- Letra I (Ancho 40, separada 24px de la A) -->
+  <rect x="138" y="230" width="40" height="120" fill="#FFFFFF"/>
+
+  <!-- Letra A (Base Blanca completa con el hueco triangular tallado) -->
+  <path fill-rule="evenodd" fill="#FFFFFF" d="
+    M 252 230 L 312 230 L 362 350 L 322 350 L 305 310 L 259 310 L 242 350 L 202 350 Z 
+    M 282 254 L 295 285 L 269 285 Z
+  "/>
+
+  <!-- Letra A (Pata derecha superpuesta en Amarillo) -->
+  <!-- Corta milimétricamente en el centro superior (282) -->
+  <path fill="#F5AB00" d="
+    M 282 230 L 312 230 L 362 350 L 322 350 L 282 254 Z
+  "/>
+
+
+  <!-- ========================================== -->
+  <!-- CASCO DE CONSTRUCCIÓN (SOMBRERO 3D)        -->
+  <!-- ========================================== -->
+  <g id="casco">
+    <!-- Ala del casco (Borde frontal curvado) -->
+    <path fill="#D99400" d="
+      M 120 170 C 180 205, 320 205, 380 170 
+      C 390 175, 390 185, 380 190 
+      C 320 220, 180 220, 120 190 
+      C 110 185, 110 175, 120 170 Z
+    "/>
+
+    <!-- Cúpula principal del casco con degradado 3D -->
+    <path fill="url(#domeGrad)" d="
+      M 150 180 C 170 50, 330 50, 350 180 
+      C 300 202, 200 202, 150 180 Z
+    "/>
+
+    <!-- Nervadura / Relieve Central -->
+    <path fill="#FFCE54" d="
+      M 240 189 L 243 75 C 248 72, 252 72, 257 75 
+      L 260 189 C 255 191, 245 191, 240 189 Z
+    "/>
+
+    <!-- Nervadura / Relieve Izquierdo -->
+    <path fill="#FFCE54" d="
+      M 190 181 L 205 85 C 210 80, 218 82, 218 87 
+      L 208 188 C 200 186, 195 184, 190 181 Z
+    "/>
+
+    <!-- Nervadura / Relieve Derecho -->
+    <path fill="#FFCE54" d="
+      M 310 181 L 295 85 C 290 80, 282 82, 282 87 
+      L 292 188 C 300 186, 305 184, 310 181 Z
+    "/>
+
+    <!-- Banda estructural curva en la base de la cúpula -->
+    <path fill="none" stroke="#C28200" stroke-width="6" stroke-linecap="round" d="
+      M 154 176 C 200 198, 300 198, 346 176
+    "/>
+  </g>
+
+
+  <!-- ========================================== -->
+  <!-- LÍNEA CURVA (CONEXIÓN INFERIOR)            -->
+  <!-- ========================================== -->
+  
+  <!-- Arco simétrico (abraza el texto I-A por debajo) -->
+  <path fill="none" stroke="url(#arcGrad)" stroke-width="12" stroke-linecap="round" d="
+    M 110 290 A 140 120 0 0 0 390 290
+  "/>
+
+  <!-- Anillo/Nodo final de la línea curva a la derecha -->
+  <circle cx="390" cy="290" r="14" fill="#11141A" stroke="#F5AB00" stroke-width="8"/>
+
+</svg>

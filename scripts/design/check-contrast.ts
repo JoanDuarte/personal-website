@@ -1,111 +1,49 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-type Rgb = [number, number, number];
-
+// Measures every text/background pair on the page (WCAG 2 contrast, sRGB)
+// from the hex tokens in globals.css :root. Fails under 4.5.
 const css = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
-const rootStart = css.indexOf(":root {");
-const rootEnd = css.indexOf("\n}", rootStart);
-const root = css.slice(rootStart, rootEnd);
+const root = css.slice(css.indexOf(":root {"), css.indexOf("\n}", css.indexOf(":root {")));
+const tokens = new Map([...root.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]));
 
-const literal = /--([\w-]+):\s*oklch\(([^)]+)\)/g;
-const alias = /--([\w-]+):\s*var\(--([\w-]+)\)/g;
-
-const raw = new Map<string, string>();
-for (const m of root.matchAll(literal)) raw.set(m[1], `oklch(${m[2]})`);
-const aliases = new Map<string, string>();
-for (const m of root.matchAll(alias)) aliases.set(m[1], m[2]);
-
-function resolve(name: string, depth = 0): string {
-  if (depth > 5) throw new Error(`token --${name}: alias loop`);
-  const v = raw.get(name);
-  if (v) return v;
-  const a = aliases.get(name);
-  if (a) return resolve(a, depth + 1);
-  throw new Error(`token --${name} not found in :root`);
-}
-
-function parseOklch(v: string): { l: number; c: number; h: number; alpha: number } {
-  const inner = v.slice("oklch(".length, -1);
-  const [color, alphaPart] = inner.split("/").map((s) => s.trim());
-  const [l, c, h] = color.split(/\s+/).map(Number);
-  const alpha = alphaPart === undefined ? 1 : Number(alphaPart);
-  if ([l, c, h, alpha].some((n) => Number.isNaN(n))) throw new Error(`cannot parse ${v}`);
-  return { l, c, h, alpha };
-}
-
-// Björn Ottosson's OKLab to linear sRGB matrices (https://bottosson.github.io/posts/oklab/).
-function oklchToLinearSrgb(l: number, c: number, hDeg: number): Rgb {
-  const h = (hDeg * Math.PI) / 180;
-  const a = c * Math.cos(h);
-  const b = c * Math.sin(h);
-  const l_ = l + 0.3963377774 * a + 0.2158037573 * b;
-  const m_ = l - 0.1055613458 * a - 0.0638541728 * b;
-  const s_ = l - 0.0894841775 * a - 1.291485548 * b;
-  const L = l_ ** 3;
-  const M = m_ ** 3;
-  const S = s_ ** 3;
-  const r = 4.0767416621 * L - 3.3077115913 * M + 0.2309699292 * S;
-  const g = -1.2684380046 * L + 2.6097574011 * M - 0.3413193965 * S;
-  const bb = -0.0041960863 * L - 0.7034186147 * M + 1.707614701 * S;
-  const clamp = (x: number) => Math.min(1, Math.max(0, x));
-  return [clamp(r), clamp(g), clamp(bb)];
-}
-
-function composite(fg: Rgb, alpha: number, bg: Rgb): Rgb {
-  return [0, 1, 2].map((i) => fg[i] * alpha + bg[i] * (1 - alpha)) as Rgb;
-}
-
-function luminance([r, g, b]: Rgb): number {
+function luminance(name: string): number {
+  const hex = tokens.get(name);
+  if (!hex) throw new Error(`token --${name} not found in :root`);
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-const background = (() => {
-  const { l, c, h } = parseOklch(resolve("background"));
-  return oklchToLinearSrgb(l, c, h);
-})();
-
-function linear(name: string): Rgb {
-  const { l, c, h, alpha } = parseOklch(resolve(name));
-  const rgb = oklchToLinearSrgb(l, c, h);
-  return alpha < 1 ? composite(rgb, alpha, background) : rgb;
-}
-
 function contrast(fg: string, bg: string): number {
-  const a = luminance(linear(fg));
-  const b = luminance(linear(bg));
-  const [hi, lo] = a > b ? [a, b] : [b, a];
+  const [lo, hi] = [luminance(fg), luminance(bg)].sort((a, b) => a - b);
   return (hi + 0.05) / (lo + 0.05);
 }
 
-const pairs: { fg: string; bg: string; min: number; use: string }[] = [
-  { fg: "foreground", bg: "background", min: 4.5, use: "name, fact text, active project links" },
-  { fg: "text-secondary", bg: "background", min: 4.5, use: "positioning line, past project links, fact prose" },
-  { fg: "text-tertiary", bg: "background", min: 4.5, use: "date column, idle label, social links" },
-  { fg: "primary", bg: "background", min: 4.5, use: "label while a session is open" },
-  { fg: "primary-foreground", bg: "primary", min: 4.5, use: "kept pair: text on amber" },
-  { fg: "border", bg: "background", min: 0, use: "hairline visibility (reported only)" },
+const pairs: [fg: string, bg: string, use: string][] = [
+  ["ink", "page", "pill names, headings, post titles"],
+  ["body", "page", "landing prose"],
+  ["muted", "page", "orb hint, post subtitles and dates"],
+  ["muted", "graph", "contribution caption"],
+  ["muted", "pill-closed-bg", "closed project pills"],
+  ["muted", "surface", "card meta and hint, post date, captions, back link"],
+  ["prose", "surface", "card text, post prose"],
+  ["ink", "surface", "card title, closing line of a post"],
+  ["chip-ink", "chip", "Closed and Private chips"],
+  ["live", "live-bg", "Live chip"],
+  ["client", "client-bg", "Client chip"],
+  ["oss", "oss-bg", "Open source chip"],
+  ["surface", "ink", "contribution tooltip"],
 ];
 
 let failed = false;
-const rows = pairs.map((p) => {
-  const ratio = contrast(p.fg, p.bg);
-  const ok = p.min === 0 ? true : ratio >= p.min;
+for (const [fg, bg, use] of pairs) {
+  const ratio = contrast(fg, bg);
+  const ok = ratio >= 4.5;
   if (!ok) failed = true;
-  return {
-    pair: `--${p.fg} on --${p.bg}`,
-    ratio: ratio.toFixed(2),
-    min: p.min === 0 ? "-" : p.min.toFixed(1),
-    result: p.min === 0 ? "info" : ok ? "PASS" : "FAIL",
-    use: p.use,
-  };
-});
-
-const width = Math.max(...rows.map((r) => r.pair.length));
-for (const r of rows) {
-  console.log(
-    `${r.pair.padEnd(width)}  ${r.ratio.padStart(6)}  min ${r.min.padStart(3)}  ${r.result.padEnd(4)}  ${r.use}`,
-  );
+  console.log(`${`--${fg} on --${bg}`.padEnd(34)} ${ratio.toFixed(2).padStart(6)}  ${ok ? "PASS" : "FAIL"}  ${use}`);
 }
-console.log(failed ? "\nFAIL: at least one pair is under its minimum" : "\nOK");
+console.log(failed ? "\nFAIL: at least one pair is under 4.5" : "\nOK");
 process.exit(failed ? 1 : 0);
