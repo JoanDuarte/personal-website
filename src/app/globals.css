@@ -41,7 +41,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
 .site { position: relative; min-height: 100dvh; padding: 56px 48px 64px; }
 .wrap { position: relative; z-index: 1; max-width: 600px; margin: 0 auto; }
 
-.dots, .glow, .landing::after { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.dots, .glow, .backdrop::after { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .dots {
   background-image: radial-gradient(#d0d0d8 1.1px, transparent 1.2px);
   background-size: 22px 22px;
@@ -55,7 +55,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
   mask: radial-gradient(300px 260px at var(--x, 30%) var(--y, 20%), #000, transparent 72%);
   animation: pan 90s linear infinite, wander 18s ease-in-out infinite alternate;
 }
-.landing::after {
+.backdrop::after {
   content: "";
   background: radial-gradient(800px 500px at 50% 30%, #fbfbfd00, #fbfbfd99 92%);
 }
@@ -72,7 +72,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
 /* Landing text */
 .home p { font-size: 17px; line-height: 1.85; color: var(--body); margin: 0 0 22px; }
 .home h2 { font-size: 15px; font-weight: 600; color: var(--ink); margin: 56px 0 14px; }
-.wrap > *:hover { position: relative; z-index: 30; }
+.wrap > *:hover, .wrap > *:focus-within { position: relative; z-index: 30; }
 
 /* Voice orb */
 .orb-row {
@@ -139,6 +139,39 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
 .tip .st.oss { background: var(--oss-bg); color: var(--oss); }
 .tip .td { font-size: 13.5px; color: var(--prose); margin-top: 2px; }
 .tip .cta { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+/* Dotted links in the prose, and the Rosario map card (OpenStreetMap zoom-6 tiles). */
+.ul {
+  color: inherit; text-decoration: underline; text-decoration-style: dotted; text-decoration-color: #b0b0b5;
+  text-decoration-thickness: 1.5px; text-underline-offset: 4px;
+  transition: color 0.2s, text-decoration-color 0.2s;
+}
+.ul:hover { color: var(--ink); text-decoration-color: var(--ink); }
+.loc { position: relative; }
+.map {
+  display: none; position: absolute; left: 0; top: calc(100% + 8px); z-index: 30;
+  width: 240px; border-radius: 14px; overflow: hidden; background: var(--surface);
+  border: 1px solid #e5e5ea; box-shadow: 0 12px 32px #0000001f; animation: tipin 0.22s ease-out;
+}
+@media (hover: hover) {
+  .loc:hover .map { display: block; }
+}
+.loc:focus-visible .map { display: block; }
+.map .m {
+  display: block; height: 140px; position: relative;
+  background:
+    url("/images/map-6-20-37.png") -192px -240px / 256px no-repeat,
+    url("/images/map-6-21-37.png") 64px -240px / 256px no-repeat,
+    url("/images/map-6-20-38.png") -192px 16px / 256px no-repeat,
+    url("/images/map-6-21-38.png") 64px 16px / 256px no-repeat;
+}
+.map .m::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px;
+  border-radius: 50%; background: #ea4335; border: 2px solid #fff; box-shadow: 0 0 0 6px #ea43352e;
+}
+.map .c { display: block; padding: 8px 12px; font-size: 13px; font-weight: 500; color: var(--ink); line-height: 1.4; }
+.map .c em { display: block; font-style: normal; font-size: 12px; font-weight: 400; color: var(--muted); }
+.map .c small { font-size: 10px; font-weight: 400; color: var(--muted); }
 
 /* Contributions */
 .graph { position: relative; z-index: 2; background: var(--graph); border-radius: 16px; padding: 18px; }
@@ -244,4 +277,5 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
   .intro .splash { display: none; }
 }
 
-.article-page { background: #fff; }
+/* Posts share the landing's dots and wash, held still and without the wandering light. */
+.article-page .dots { animation: none; }

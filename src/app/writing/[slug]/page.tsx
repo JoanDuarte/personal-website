@@ -38,7 +38,8 @@ export default async function Post({ params }: Props) {
   const post = find((await params).slug);
   if (!post) notFound();
   return (
-    <div className="site article-page">
+    <div className="site backdrop article-page">
+      <div className="dots" />
       <main className={`wrap article ${post.slug}`}>
         <Link className="back" href="/">
           ← Joan Duarte

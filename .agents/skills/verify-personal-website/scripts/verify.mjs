@@ -383,6 +383,7 @@ async function driveHomeLayout(state) {
           graphOverflows: (() => { const g = document.querySelector(".graph"); return g ? g.scrollWidth > g.clientWidth : true; })(),
           splashShown: getComputedStyle(document.querySelector(".splash")).display !== "none",
           lastBlockOpacity: Number(getComputedStyle(wrap.lastElementChild).opacity),
+          contactLines: (() => { const p = wrap.lastElementChild; return Math.round(p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight)); })(),
         };
       })()`
     );
@@ -397,6 +398,7 @@ async function driveHomeLayout(state) {
       { check: "graphFits", ok: !m.graphOverflows, actual: m.visibleColumns },
       { check: "splashGoneAfterIntro", ok: !m.splashShown, actual: m.splashShown },
       { check: "contentVisibleAfterIntro", ok: m.lastBlockOpacity === 1, actual: m.lastBlockOpacity },
+      ...(vp.name === "desktop" ? [{ check: "contactOnOneLine", ok: m.contactLines === 1, actual: m.contactLines }] : []),
       { check: "noConsoleErrors", ok: getConsoleErrors(state.browserPageId).length === 0, actual: getConsoleErrors(state.browserPageId) },
       { check: "noFailedLocalRequests", ok: getFailedLocalRequests(state.browserPageId, state.origin).length === 0, actual: getFailedLocalRequests(state.browserPageId, state.origin) },
     ];
@@ -417,6 +419,12 @@ const EXPECTED_LINKS = [
   "https://orca.dev", "https://github.com/JoanDuarte/jdstack", "https://www.chess.com/member/joanduarte98",
   "https://www.goodreads.com/joanduarte", "https://github.com/JoanDuarte", "https://x.com/jotyduarte",
   "https://www.linkedin.com/in/joanduarte/",
+];
+
+const EXPECTED_DOTTED = [
+  ["Rosario, Argentina", "https://www.google.com/maps/place/Rosario,+Santa+Fe,+Argentina"],
+  ["I left university to mine crypto", "/writing/three-graphics-cards"],
+  ["Physical commodity trading is what I'm most into right now", "/writing/vaca-muerta-build"],
 ];
 
 async function driveLinksAndCards(state, opts) {
@@ -456,8 +464,38 @@ async function driveLinksAndCards(state, opts) {
   const tipPath = saveScreenshot(state.browserPageId, join(dir, "contribution-tooltip.png"));
   checks.push({ check: "contributionTooltip", ok: /^"(No contributions|\d+ contributions?) on [A-Z][a-z]{2} \d{1,2}"$/.test(tip), actual: tip });
 
-  // A real Tab, so :focus-visible applies: orb button, Inception, DL3ARN, Stevay.
+  const dotted = evalJson(state.browserPageId, `[...document.querySelectorAll(".home a.ul")].map((a) => [a.firstChild.textContent.trim(), a.getAttribute("href")])`);
+  checks.push({ check: "dottedLinks", ok: JSON.stringify(dotted) === JSON.stringify(EXPECTED_DOTTED), actual: dotted });
+
+  runOrca(["hover", "--page", state.browserPageId, "--selector", "a.loc"]);
+  await sleep(400);
+  const map = evalJson(
+    state.browserPageId,
+    `(() => { const m = document.querySelector("a.loc .map"); const r = m.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.bottom - 10); return { display: getComputedStyle(m).display, width: r.width, text: m.innerText, onTop: m.contains(top), tiles: getComputedStyle(m.querySelector(".m")).backgroundImage.match(/map-6-\\d+-\\d+\\.png/g) }; })()`
+  );
+  const mapPath = saveScreenshot(state.browserPageId, join(dir, "map-card.png"));
+  checks.push({
+    check: "mapCardShows",
+    ok: map.display === "block" && map.width === 240 && map.onTop && map.tiles?.length === 4 && ["Rosario, Santa Fe", "Open in Google Maps", "© OpenStreetMap"].every((t) => map.text.includes(t)),
+    actual: map,
+  });
+
+  // Two real Tabs (orb, Rosario) open the map card by keyboard, above the next paragraph.
   runOrca(["eval", "--page", state.browserPageId, "--expression", "document.activeElement?.blur(); window.scrollTo(0, 0)"]);
+  for (let i = 0; i < 2; i++) runOrca(["keypress", "--page", state.browserPageId, "--key", "Tab"]);
+  await sleep(400);
+  const mapFocus = evalJson(
+    state.browserPageId,
+    `(() => { const m = document.querySelector("a.loc .map"); const r = m.getBoundingClientRect(); const top = r.width ? document.elementFromPoint(r.left + r.width / 2, r.bottom - 10) : null; return { focused: document.activeElement?.classList.contains("loc"), documentFocused: document.hasFocus(), display: getComputedStyle(m).display, onTop: Boolean(top && m.contains(top)) }; })()`
+  );
+  checks.push({
+    check: "mapCardOnKeyboardFocus",
+    ok: mapFocus.focused && mapFocus.display === "block" && mapFocus.onTop,
+    actual: mapFocus,
+    advisory: !mapFocus.documentFocused,
+  });
+
+  // Four more Tabs from Rosario: the crypto link, Inception, DL3ARN, Stevay.
   for (let i = 0; i < 4; i++) runOrca(["keypress", "--page", state.browserPageId, "--key", "Tab"]);
   const focusCard = evalJson(state.browserPageId, `{ focused: document.activeElement?.getAttribute("href"), documentFocused: document.hasFocus(), card: getComputedStyle(document.querySelector('a.pill[href="https://stevay.com"] .tip')).display }`);
   // When the Orca window is in the background the document has no focus and
@@ -479,7 +517,7 @@ async function driveLinksAndCards(state, opts) {
     }
   }
 
-  return { feature: "links-and-cards", ok: checks.filter((c) => !c.advisory).every((c) => c.ok), checks, artifacts: { cardPath, tipPath } };
+  return { feature: "links-and-cards", ok: checks.filter((c) => !c.advisory).every((c) => c.ok), checks, artifacts: { cardPath, mapPath, tipPath } };
 }
 
 async function driveVoiceOrb(state) {
@@ -530,6 +568,8 @@ async function drivePosts(state) {
             scrollWidth: document.documentElement.scrollWidth,
             clientWidth: document.documentElement.clientWidth,
             ogImage: document.querySelector('meta[property="og:image"]')?.content ?? null,
+            dots: document.querySelector(".dots") ? getComputedStyle(document.querySelector(".dots")).animationName : null,
+            glow: Boolean(document.querySelector(".glow")),
           };
         })()`
       );
@@ -541,6 +581,7 @@ async function drivePosts(state) {
         { check: "imageSizesMatchPixels", ok: m.ratioMismatch.length === 0, actual: m.ratioMismatch },
         { check: "noHorizontalScroll", ok: m.scrollWidth <= m.clientWidth, actual: [m.scrollWidth, m.clientWidth] },
         { check: "ogImage", ok: Boolean(m.ogImage), actual: m.ogImage },
+        { check: "stillDotBackground", ok: m.dots === "none" && !m.glow, actual: { dots: m.dots, glow: m.glow } },
         { check: "noPressPhoto", ok: !JSON.stringify(m).includes("messi-trophy-press"), actual: true },
       ];
       results.push({ viewport: vp.name, slug: post.slug, ok: assertions.every((a) => a.ok), assertions, screenshot: shot });

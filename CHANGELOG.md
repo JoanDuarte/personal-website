@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.1.0] - 2026-12-16
+
+Three changes Joan made to `landing.html` after 2.0.0, ported as they are, and
+the landing's background on the post pages.
+
+### Added
+- "Rosario, Argentina" in the first line, a link to Google Maps with a small
+  map card on hover or focus, from four OpenStreetMap tiles served by the site
+- Dotted-underline links from "I left university to mine crypto" to Three
+  graphics cards and a phone call, and from "Physical commodity trading is
+  what I'm most into right now" to The oldest business in the world
+
+### Changed
+- The last line reads "Find me on GitHub, X, LinkedIn, or Email." and fits on
+  one line
+- Post pages have the landing's dot grid and wash on the page color, held
+  still and without the wandering light, instead of plain white
+
 ## [2.0.0] - 2026-12-16
 
 Joan replaced the dark, one-screen page with a design he built as a static HTML

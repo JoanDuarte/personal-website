@@ -27,8 +27,8 @@ text/background pair the page uses against 4.5:1. Decorative colors
 
 | Token | Value | Job |
 |---|---|---|
-| `--page` | `#fbfbfd` | landing background, pill background |
-| `--surface` | `#ffffff` | hover cards, post pages |
+| `--page` | `#fbfbfd` | landing and post background, pill background |
+| `--surface` | `#ffffff` | hover cards, the map card |
 | `--graph` | `#f5f5f7` | contribution graph card |
 | `--ink` | `#1d1d1f` | pill names, headings, post titles, closing line of a post |
 | `--body` | `#6e6e73` | landing prose |
@@ -67,6 +67,16 @@ paragraphs, Writing, and the contact paragraph.
   sentence, and a "Click to open…" hint. Cards also open on keyboard focus.
   On touch screens there are no cards and a tap opens the link. Inception
   Crypto and Jdbrain have no public page, so they are not links.
+- **Dotted links**: three phrases in the prose are links with a dotted grey
+  underline that turns ink on hover: "Rosario, Argentina" (Google Maps, new
+  tab), "I left university to mine crypto" (`/writing/three-graphics-cards`)
+  and "Physical commodity trading is what I'm most into right now"
+  (`/writing/vaca-muerta-build`). Hovering or focusing "Rosario, Argentina"
+  shows a 240px card: a static map of the area made of four self-hosted
+  OpenStreetMap zoom-6 tiles (`public/images/map-6-*.png`) with a red dot on
+  Rosario, "Rosario, Santa Fe", "Open in Google Maps ↗" and "© OpenStreetMap".
+  The card's greys use `--muted`, like the pill cards. On touch screens a tap
+  opens Maps.
 - **Contributions**: the last year from GitHub, one cell per day, colored by
   GitHub's own contribution level. Hovering a cell shows "N contributions on
   Mon D". Under 680px the oldest 13 weeks are hidden, under 480px the oldest
@@ -96,7 +106,10 @@ hover or focus.
 Two fixed layers behind the text: grey dots every 22px panning diagonally
 over 90 seconds, and the same grid in blue, masked to a 300×260 soft spot that
 wanders between five points over 18 seconds. A radial wash of the page color
-keeps the edges quiet. Post pages have none of this; they are plain white.
+keeps the edges quiet. Post pages share the dots and the wash (the `backdrop`
+class) on the page color, held still and without the wandering light; the
+drafts had them plain white, and Joan asked for the landing's background
+instead.
 
 ## Motion
 
