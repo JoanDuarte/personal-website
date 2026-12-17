@@ -23,12 +23,12 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-// Plays the landing intro once per full page load: client-side navigation back
-// to "/" does not run this again, and the class is gone by then.
 // The reader's theme pick, applied before first paint so the page never shows
 // the other theme first. Without a pick, CSS follows the system.
 const theme = `var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.dataset.theme=t}catch(e){}`;
 
+// Plays the landing intro once per full page load: client-side navigation back
+// to "/" does not run this again, and the class is gone by then.
 const intro = `if(location.pathname==="/"&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var d=document.documentElement;d.classList.add("intro");setTimeout(function(){d.classList.remove("intro")},3600)}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
