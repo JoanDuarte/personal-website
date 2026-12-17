@@ -4,6 +4,7 @@ import type { VoiceConversation } from "@elevenlabs/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 // agents.json stays at the root: it is the ElevenLabs agents CLI layout, and this is the fallback agent id.
 import agents from "../../agents.json";
+import type { Lang } from "@/lib/i18n";
 
 type Status = "idle" | "connecting" | "listening" | "talking" | "error";
 
@@ -12,15 +13,29 @@ const agentId = process.env.NEXT_PUBLIC_ELEVENLABS_AGENT_ID ?? fallbackAgentId;
 
 const loadClient = () => import("@elevenlabs/client");
 
-const copy: Record<Status, [string, string]> = {
-  idle: ["Talk to me", "Tap to ask me anything, in my own voice"],
-  connecting: ["Connecting…", "Allow the microphone to start"],
-  listening: ["Listening", "Tap to end the conversation"],
-  talking: ["Joan is talking", "Tap to end the conversation"],
-  error: ["Voice unavailable", "The voice session could not start."],
+const copy: Record<Lang, Record<Status | "noMic" | "busy", [string, string]>> = {
+  en: {
+    idle: ["Talk to me", "Tap to ask me anything, in my own voice"],
+    connecting: ["Connecting…", "Allow the microphone to start"],
+    listening: ["Listening", "Tap to end the conversation"],
+    talking: ["Joan is talking", "Tap to end the conversation"],
+    error: ["Voice unavailable", "The voice session could not start."],
+    noMic: ["", "This browser does not expose microphone access. Try Safari, Chrome or Firefox over HTTPS."],
+    busy: ["", "Joan's voice is busy right now. Try again in a moment."],
+  },
+  es: {
+    idle: ["Hablá conmigo", "Tocá para preguntarme lo que quieras, con mi propia voz"],
+    connecting: ["Conectando…", "Permití el micrófono para empezar"],
+    listening: ["Escuchando", "Tocá para terminar la charla"],
+    talking: ["Joan está hablando", "Tocá para terminar la charla"],
+    error: ["Voz no disponible", "No se pudo iniciar la sesión de voz."],
+    noMic: ["", "Este navegador no da acceso al micrófono. Probá con Safari, Chrome o Firefox por HTTPS."],
+    busy: ["", "La voz de Joan está ocupada. Probá de nuevo en un rato."],
+  },
 };
 
-export function VoiceOrb() {
+export function VoiceOrb({ lang }: { lang: Lang }) {
+  const text = copy[lang];
   const conversationRef = useRef<VoiceConversation | null>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [detail, setDetail] = useState<string | null>(null);
@@ -50,7 +65,7 @@ export function VoiceOrb() {
       return;
     }
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-      fail("This browser does not expose microphone access. Try Safari, Chrome or Firefox over HTTPS.");
+      fail(text.noMic[1]);
       return;
     }
 
@@ -67,7 +82,7 @@ export function VoiceOrb() {
           conversationRef.current = null;
           setStatus("idle");
         },
-        onError: (message) => fail(typeof message === "string" ? message : "The voice session could not start."),
+        onError: (message) => fail(typeof message === "string" ? message : text.error[1]),
         onModeChange: ({ mode }) => {
           if (mode === "speaking") setStatus("talking");
           else if (mode === "listening") setStatus("listening");
@@ -77,9 +92,9 @@ export function VoiceOrb() {
     } catch (error) {
       const msg = error instanceof Error ? error.message : "";
       const isRateLimit = ["limit", "capacity", "concurrent", "429"].some((k) => msg.includes(k));
-      fail(isRateLimit ? "Joan's voice is busy right now. Try again in a moment." : msg || "The voice session could not start.");
+      fail(isRateLimit ? text.busy[1] : msg || text.error[1]);
     }
-  }, [status, open, endConversation, fail]);
+  }, [status, open, endConversation, fail, text]);
 
   useEffect(() => {
     return () => {
@@ -89,7 +104,7 @@ export function VoiceOrb() {
     };
   }, []);
 
-  const [t1, t2] = copy[status];
+  const [t1, t2] = text[status];
   const state = status === "listening" ? " listening" : status === "talking" ? " speaking" : "";
 
   return (

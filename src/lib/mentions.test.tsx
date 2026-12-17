@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { Place } from "@/components/place";
 import posts from "@/data/posts.json";
 import { annotate, mentions, placeHtml } from "./mentions";
+import { toSpanish } from "./posts";
 import { mapBackground, places } from "./places";
 
 const unlink = (html: string) =>
@@ -11,9 +12,19 @@ const unlink = (html: string) =>
 for (const post of posts) {
   const list = mentions[post.slug];
 
+  test(`${post.slug}: the Spanish post links the same pages and places as the English one`, () => {
+    const hrefs = (html: string) => [...html.matchAll(/<a class="ul[^"]*" href="([^"]+)"/g)].map((m) => m[1]).sort();
+    expect(hrefs(annotate(toSpanish(post).html, list, "es"))).toEqual(hrefs(annotate(post.html, list, "en")));
+  });
+
+  test(`${post.slug}: the Spanish post keeps the layout and photos`, () => {
+    const shape = (html: string) => html.replace(/>[^<]*</g, "><").replace(/ alt="[^"]*"/g, "");
+    expect(shape(toSpanish(post).html)).toBe(shape(post.html));
+  });
+
   test(`${post.slug}: links each mention once and leaves the text as it was`, () => {
     expect(list).toBeDefined();
-    const html = annotate(post.html, list);
+    const html = annotate(post.html, list, "en");
     expect(unlink(html)).toBe(post.html);
     for (const m of list) {
       const href = "place" in m ? null : m.href;
@@ -26,18 +37,20 @@ for (const post of posts) {
 }
 
 test("the longer name wins: Vaca Muerta Build is the hackathon, not the place", () => {
-  const html = annotate("<p>Vaca Muerta Build in Vaca Muerta</p>", mentions["vaca-muerta-build"]);
+  const html = annotate("<p>Vaca Muerta Build in Vaca Muerta</p>", mentions["vaca-muerta-build"], "en");
   expect(html).toContain('href="https://vacamuertabuild.com.ar/" target="_blank" rel="noreferrer">Vaca Muerta Build</a>');
   expect(html).toContain(`<a class="ul loc" href="https://www.google.com/maps/@?api=1&amp;map_action=map&amp;center=-38.35,-68.79`);
 });
 
 test("alt text is never touched", () => {
   const html = '<img alt="Flying into Neuquén"><p>Neuquén</p>';
-  expect(annotate(html, mentions["vaca-muerta-build"])).toStartWith('<img alt="Flying into Neuquén"><p><a ');
+  expect(annotate(html, mentions["vaca-muerta-build"], "en")).toStartWith('<img alt="Flying into Neuquén"><p><a ');
 });
 
 test("the map card in posts is the landing's Place markup", () => {
-  expect(placeHtml("rosario", "Rosario")).toBe(renderToStaticMarkup(<Place id="rosario">Rosario</Place>));
+  for (const lang of ["en", "es"] as const) {
+    expect(placeHtml("rosario", "Rosario", lang)).toBe(renderToStaticMarkup(<Place id="rosario" lang={lang}>Rosario</Place>));
+  }
 });
 
 test("Rosario's tiles sit where the hand-placed landing card had them", () => {
