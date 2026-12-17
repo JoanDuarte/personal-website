@@ -2,8 +2,9 @@ import { mapBackground, places, type PlaceId } from "@/lib/places";
 
 // What the posts name, and where each name points: an outbound link, or a
 // place with its map card. Only the first mention in a post's body text is
-// linked, never one in a photo caption. Everyday names (YouTube, ChatGPT,
-// Mercado Libre and the like) are left as text. Every
+// linked, never one in a photo caption. Everyday and household names
+// (YouTube, ChatGPT, Mercado Libre, Ethereum, Bitcoin, Messi, FC Barcelona,
+// Formula 1) are left as text. Every
 // URL here was opened and answered 200 with the page it names; see the PR
 // that added this file for the list, and for the mentions left unlinked.
 type Mention = { text: string; href: string } | { text: string; place: PlaceId };
@@ -27,7 +28,6 @@ export const mentions: Record<string, Mention[]> = {
     { text: "Glencore", href: "https://www.glencore.com/" },
     { text: "Vitol", href: "https://www.vitol.com/" },
     { text: "Lucas Corsino", href: "https://x.com/LuccasCorsino" },
-    { text: "Formula 1", href: "https://www.formula1.com/" },
   ],
   "the-tool-i-was-missing": [
     { text: "DL3ARN", href: links.dl3arn },
@@ -45,15 +45,11 @@ export const mentions: Record<string, Mention[]> = {
     { text: "9z", href: "https://9z.gg/" },
   ],
   "messi-and-me": [
-    { text: "Messi", href: "https://messi.com/" },
     { text: "Rosario", place: "rosario" },
-    { text: "Barcelona", href: "https://www.fcbarcelona.com/" },
     { text: "Monumento a la Bandera", place: "monumento" },
   ],
   "three-graphics-cards": [
-    { text: "Ethereum", href: "https://ethereum.org/" },
     { text: "the Merge", href: "https://ethereum.org/roadmap/merge/" },
-    { text: "Bitcoin", href: "https://bitcoin.org/" },
     { text: "Buenos Aires", place: "buenos-aires" },
     { text: "Vitalik", href: "https://vitalik.eth.limo/" },
     { text: "LABITCONF", href: "https://www.labitconf.com/" },

@@ -146,7 +146,8 @@ mention in the body text of a product, company, event, book or person with a
 public page opens it in a new tab, and the first mention of a place (Rosario,
 Buenos Aires, Neuquén, Vaca Muerta, the Monumento a la Bandera) is the
 landing's map card, centered on that place. Photo captions are never linked,
-and everyday names (YouTube, ChatGPT, Mercado Libre) stay plain text. The list lives in
+and everyday or household names (YouTube, ChatGPT, Mercado Libre, Ethereum,
+Bitcoin, Messi, FC Barcelona, Formula 1) stay plain text. The list lives in
 `src/lib/mentions.ts` and is applied when the page renders, so `posts:import`
 does not undo it, and the words of the post stay as they are. Each map card
 is four OpenStreetMap zoom-6 tiles served by the site, placed by
