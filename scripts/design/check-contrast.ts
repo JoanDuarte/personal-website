@@ -2,10 +2,16 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 // Measures every text/background pair on the page (WCAG 2 contrast, sRGB)
-// from the hex tokens in globals.css :root. Fails under 4.5.
+// from the tokens in globals.css :root, in the light and the dark theme
+// (`light-dark(#light, #dark)`). Fails under 4.5.
 const css = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
 const root = css.slice(css.indexOf(":root {"), css.indexOf("\n}", css.indexOf(":root {")));
-const tokens = new Map([...root.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]));
+const themes = { light: new Map<string, string>(), dark: new Map<string, string>() };
+for (const m of root.matchAll(/--([\w-]+):\s*(?:light-dark\(\s*(#[0-9a-f]{6}),\s*(#[0-9a-f]{6})\s*\)|(#[0-9a-f]{6}))/gi)) {
+  themes.light.set(m[1], m[2] ?? m[4]);
+  themes.dark.set(m[1], m[3] ?? m[4]);
+}
+let tokens = themes.light;
 
 function luminance(name: string): number {
   const hex = tokens.get(name);
@@ -39,11 +45,15 @@ const pairs: [fg: string, bg: string, use: string][] = [
 ];
 
 let failed = false;
-for (const [fg, bg, use] of pairs) {
-  const ratio = contrast(fg, bg);
-  const ok = ratio >= 4.5;
-  if (!ok) failed = true;
-  console.log(`${`--${fg} on --${bg}`.padEnd(34)} ${ratio.toFixed(2).padStart(6)}  ${ok ? "PASS" : "FAIL"}  ${use}`);
+for (const [theme, map] of Object.entries(themes)) {
+  tokens = map;
+  console.log(`${theme}:`);
+  for (const [fg, bg, use] of pairs) {
+    const ratio = contrast(fg, bg);
+    const ok = ratio >= 4.5;
+    if (!ok) failed = true;
+    console.log(`  ${`--${fg} on --${bg}`.padEnd(34)} ${ratio.toFixed(2).padStart(6)}  ${ok ? "PASS" : "FAIL"}  ${use}`);
+  }
 }
 console.log(failed ? "\nFAIL: at least one pair is under 4.5" : "\nOK");
 process.exit(failed ? 1 : 0);
