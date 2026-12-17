@@ -70,7 +70,9 @@ test("every place's tiles are served by the site", async () => {
 
 test("nothing is linked inside a photo caption", () => {
   for (const post of posts) {
-    const captions = annotate(post.html, mentions[post.slug]).match(/<p class="cap">.*?<\/p>/g) ?? [];
-    expect({ slug: post.slug, linked: captions.filter((c) => c.includes("<a ")) }).toEqual({ slug: post.slug, linked: [] });
+    for (const [lang, html] of [["en", post.html], ["es", toSpanish(post).html]] as const) {
+      const captions = annotate(html, mentions[post.slug], lang).match(/<p class="cap">.*?<\/p>/g) ?? [];
+      expect({ slug: post.slug, lang, linked: captions.filter((c) => c.includes("<a ")) }).toEqual({ slug: post.slug, lang, linked: [] });
+    }
   }
 });
