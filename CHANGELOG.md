@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.4.0] - 2026-12-17
+
+### Added
+- The whole site in Spanish under `/es`: the landing, the cards, and the five
+  posts, in Rioplatense Spanish. An EN/ES switch next to the theme toggle
+  opens the same page in the other language and remembers the pick. Each page
+  names its other-language version with `hreflang`.
+
 ## [2.3.0] - 2026-12-17
 
 ### Added

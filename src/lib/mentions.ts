@@ -1,3 +1,4 @@
+import { type Lang, ui } from "@/lib/i18n";
 import { mapBackground, places, type PlaceId } from "@/lib/places";
 
 // What the posts name, and where each name points: an outbound link, or a
@@ -7,7 +8,8 @@ import { mapBackground, places, type PlaceId } from "@/lib/places";
 // Formula 1) are left as text. Every
 // URL here was opened and answered 200 with the page it names; see the PR
 // that added this file for the list, and for the mentions left unlinked.
-type Mention = { text: string; href: string } | { text: string; place: PlaceId };
+// `es` is the name as the Spanish post writes it, when it differs.
+type Mention = { text: string; es?: string } & ({ href: string } | { place: PlaceId });
 
 const links = {
   amazonWorldForSale: "https://www.amazon.com/World-Sale-Money-Traders-Resources/dp/0190078952",
@@ -49,7 +51,7 @@ export const mentions: Record<string, Mention[]> = {
     { text: "Monumento a la Bandera", place: "monumento" },
   ],
   "three-graphics-cards": [
-    { text: "the Merge", href: "https://ethereum.org/roadmap/merge/" },
+    { text: "the Merge", es: "el Merge", href: "https://ethereum.org/roadmap/merge/" },
     { text: "Buenos Aires", place: "buenos-aires" },
     { text: "Vitalik", href: "https://vitalik.eth.limo/" },
     { text: "LABITCONF", href: "https://www.labitconf.com/" },
@@ -59,12 +61,12 @@ export const mentions: Record<string, Mention[]> = {
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
 
-export function placeHtml(id: PlaceId, text: string) {
+export function placeHtml(id: PlaceId, text: string, lang: Lang) {
   const p = places[id];
   return (
     `<a class="ul loc" href="${esc(p.maps)}" target="_blank" rel="noreferrer">${text}` +
     `<span class="map" aria-hidden="true"><span class="m" style="background:${esc(mapBackground(id))}"></span>` +
-    `<span class="c">${p.label}<em>Open in Google Maps ↗</em><small>© OpenStreetMap</small></span></span></a>`
+    `<span class="c">${p.label}<em>${ui[lang].openMaps}</em><small>© OpenStreetMap</small></span></span></a>`
   );
 }
 
@@ -79,8 +81,8 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // skipped, names are matched as whole
 // words, longest first, so "Vaca Muerta Build" wins over "Vaca Muerta", and
 // one pass over the text means a link is never put inside another.
-export function annotate(html: string, list: Mention[]): string {
-  const byText = new Map(list.map((m) => [m.text, m]));
+export function annotate(html: string, list: Mention[], lang: Lang): string {
+  const byText = new Map(list.map((m) => [(lang === "es" && m.es) || m.text, m]));
   const names = [...byText.keys()].sort((a, b) => b.length - a.length).map(escapeRe);
   const re = new RegExp(`(?<![\\p{L}\\p{N}])(?:${names.join("|")})(?![\\p{L}\\p{N}])`, "gu");
   const done = new Set<string>();
@@ -97,7 +99,7 @@ export function annotate(html: string, list: Mention[]): string {
         if (done.has(text)) return text;
         done.add(text);
         const m = byText.get(text)!;
-        return "place" in m ? placeHtml(m.place, text) : linkHtml(m.href, text);
+        return "place" in m ? placeHtml(m.place, text, lang) : linkHtml(m.href, text);
       });
     })
     .join("");

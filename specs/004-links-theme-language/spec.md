@@ -1,7 +1,7 @@
 # Feature Specification: Post links, theme and language
 
 **Created**: 2026-12-17
-**Status**: In progress (three PRs: links and places, theme, Spanish)
+**Status**: Implemented in three stacked PRs: links and places, theme, Spanish
 **Input**: Three changes Joan asked for on joanduarte.com: map cards on the
 places named in the posts, links on what the posts name, and two controls at
 the top right of every page, light/dark and EN/ES.

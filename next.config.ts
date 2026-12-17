@@ -9,6 +9,27 @@ const nextConfig: NextConfig = {
     "/twitter-image": ["./public/images/joan-avatar.jpg"],
     "/apple-icon": ["./public/images/joan-avatar.jpg"],
   },
+  // The root layout sits under app/[lang], so unmatched URLs need their own 404.
+  experimental: { globalNotFound: true },
+  // English keeps the plain URLs and is served from app/[lang] with lang "en";
+  // Spanish is under /es. The lang cookie is set only by the EN/ES switch;
+  // with lang=es the plain URLs open in Spanish. A /es link always opens in
+  // Spanish, and clicking EN sets lang=en, which ends the redirect.
+  async rewrites() {
+    return [
+      { source: "/", destination: "/en" },
+      { source: "/writing/:slug", destination: "/en/writing/:slug" },
+    ];
+  },
+  async redirects() {
+    const es = [{ type: "cookie" as const, key: "lang", value: "es" }];
+    return [
+      { source: "/en", destination: "/", permanent: true },
+      { source: "/en/:path*", destination: "/:path*", permanent: true },
+      { source: "/", has: es, destination: "/es", permanent: false },
+      { source: "/writing/:slug", has: es, destination: "/es/writing/:slug", permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;

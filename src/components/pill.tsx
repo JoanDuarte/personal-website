@@ -1,16 +1,11 @@
-type Status = "live" | "closed" | "client" | "oss" | "priv";
+import { type Lang, ui } from "@/lib/i18n";
 
-const statusLabel: Record<Status, string> = {
-  live: "Live",
-  closed: "Closed",
-  client: "Client",
-  oss: "Open source",
-  priv: "Private",
-};
+type Status = keyof (typeof ui)["en"]["status"];
 
 type Card = { title?: string; status?: Status; meta?: string; text: string; cta?: string };
 
 export function Pill({
+  lang,
   href,
   logo,
   name,
@@ -18,6 +13,7 @@ export function Pill({
   closed,
   card,
 }: {
+  lang: Lang;
   href?: string;
   logo: string;
   name: string;
@@ -35,7 +31,7 @@ export function Pill({
         <span className="tip">
           <span className="th">
             <b>{card.title ?? name}</b>
-            {card.status ? <span className={`st ${card.status}`}>{statusLabel[card.status]}</span> : null}
+            {card.status ? <span className={`st ${card.status}`}>{ui[lang].status[card.status]}</span> : null}
           </span>
           {card.meta ? <em>{card.meta}</em> : null}
           <span className="td">{card.text}</span>

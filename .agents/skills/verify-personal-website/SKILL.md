@@ -95,6 +95,7 @@ Stable handles in this repo:
 - Contribution cells: `.grid i[data-t]`, tooltip in `::after`
 - Writing rows: `.posts a.post`; post pages: `main.article`, `a.back`
 - Theme toggle: `.controls button.ctl.theme` (hidden without JS); the pick is `localStorage.theme` and `html[data-theme]`
+- EN/ES switch: `.controls a.ctl.lang` (a plain link to the same page in the other language; clicking sets the `lang` cookie). Spanish pages live at `/es` and `/es/writing/<slug>` with `<html lang="es">`
 
 ## Evidence
 

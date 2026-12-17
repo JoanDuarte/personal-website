@@ -177,6 +177,27 @@ does not undo it, and the words of the post stay as they are. Each map card
 is four OpenStreetMap zoom-6 tiles served by the site, placed by
 `src/lib/places.ts`.
 
+## Spanish
+
+English is the default and keeps its URLs. Every page also exists in
+Spanish under `/es` (`/es`, `/es/writing/<slug>`), with `<html lang="es">`,
+a canonical of its own and `hreflang` alternates for `en`, `es` and
+`x-default` (English). Next to the theme toggle, a plain link reads "ES" on
+English pages and "EN" on Spanish ones and opens the same page in the other
+language. Clicking it sets a `lang` cookie for a year; with `lang=es` the plain URLs
+redirect to Spanish, so the pick
+sticks. A `/es` link always opens in Spanish. Without the cookie nothing
+redirects, and the browser's language is never read.
+
+The Spanish is Joan's voice: Rioplatense, with vos, short and plain, written
+as he would say it rather than translated word for word. The landing text
+and pill cards are in `src/app/[lang]/page.tsx`, the UI strings in
+`src/lib/i18n.ts`, and the posts in `src/data/posts-es.ts`, which swaps the
+text of each paragraph and the alt text of each photo of the English HTML,
+so the layout and photos are the same. The links and places use the same
+table as English. The voice agent keeps speaking as it does in English, and
+the Open Graph card stays in English.
+
 ## Metadata
 
 Title "Joan Mateo Duarte Politi" on the landing, "<post> · Joan Duarte" on

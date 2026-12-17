@@ -1,4 +1,5 @@
 import snapshot from "@/data/contributions.json";
+import { type Lang, ui } from "@/lib/i18n";
 
 export type Day = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 };
 export type Calendar = { total: number; weeks: Day[][] };
@@ -54,10 +55,8 @@ export async function getCalendar(): Promise<Calendar> {
   }
 }
 
-const fmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-
-export function dayLabel({ date, count }: Day): string {
-  const when = fmt.format(new Date(`${date}T00:00:00Z`));
-  if (count === 0) return `No contributions on ${when}`;
-  return `${count} contribution${count === 1 ? "" : "s"} on ${when}`;
+export function dayLabel({ date, count }: Day, lang: Lang): string {
+  const when = new Intl.DateTimeFormat(ui[lang].locale, { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
+  return ui[lang].day(count, when);
 }
+
