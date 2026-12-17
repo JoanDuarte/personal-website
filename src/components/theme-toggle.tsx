@@ -1,13 +1,12 @@
 "use client";
 
-// Flips between light and dark and remembers the pick. Until the reader picks,
-// the page follows the system (see the theme script in the layout). The icon
+// Flips between light and dark and remembers the pick. Until the reader picks
+// dark, the page is light (see the theme script in the layout). The icon
 // shown comes from CSS, so the server HTML is the same for every reader.
 export function ThemeToggle() {
   function toggle() {
     const root = document.documentElement;
-    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-    const next = dark ? "light" : "dark";
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
     root.dataset.theme = next;
     try {
       localStorage.setItem("theme", next);

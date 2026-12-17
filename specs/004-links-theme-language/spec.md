@@ -15,8 +15,9 @@ the top right of every page, light/dark and EN/ES.
    hackathon, the book, a company, a product, an event or a person with a
    public page is a dotted link that opens it in a new tab.
 3. **A reader switches to dark.** The toggle at the top right flips the theme
-   on every page and the choice is remembered. Until they choose, the site
-   follows the system. The page never paints in the wrong theme first.
+   on every page and the choice is remembered. Until they choose dark, the
+   site is light, even when the system is dark. The page never paints in the
+   wrong theme first.
 4. **A reader switches to Spanish.** EN/ES at the top right opens the same
    page in Spanish under `/es`, in Joan's Rioplatense voice, and the choice is
    remembered.
@@ -30,8 +31,8 @@ the top right of every page, light/dark and EN/ES.
   A mention without such a page stays unlinked and the PR says why.
 - FR-3: The map cards use self-hosted OpenStreetMap zoom-6 tiles, as on the
   landing.
-- FR-4: Theme follows `prefers-color-scheme` until the reader picks one; the
-  pick is stored in `localStorage` and applied before first paint. Text pairs
+- FR-4: The site starts light, ignoring `prefers-color-scheme`; dark only when
+  the reader picks it. The pick is stored in `localStorage` and applied before first paint. Text pairs
   in dark reach 4.5:1 as in light.
 - FR-5: English stays at the current URLs and is the default. Spanish lives
   at `/es` and `/es/writing/<slug>`, with `hreflang` alternates on both.

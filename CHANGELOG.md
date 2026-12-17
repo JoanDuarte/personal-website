@@ -5,9 +5,9 @@ All notable changes to this project will be documented in this file.
 ## [2.3.0] - 2026-12-17
 
 ### Added
-- A light/dark toggle at the top right of every page. The site follows the
-  system until you pick, then remembers the pick, and loads in it without
-  flashing the other theme first.
+- A light/dark toggle at the top right of every page. The site starts light,
+  whatever the system's setting, until you pick dark; it remembers the pick
+  and loads in it without flashing the other theme first.
 
 ## [2.2.0] - 2026-12-17
 

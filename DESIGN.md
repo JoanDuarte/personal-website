@@ -39,11 +39,11 @@ text/background pair the page uses against 4.5:1. Decorative colors
 ### Dark
 
 The page has a dark theme, from a toggle at the top right of every page
-(a moon in light, a sun in dark). Until the reader picks, the page follows
-the system; the pick is stored in `localStorage` under `theme` and an inline
+(a moon in light, a sun in dark). The page always starts light, whatever the
+system's setting; it is dark only when the reader picks dark. The pick is stored in `localStorage` under `theme` and an inline
 script in the layout sets `data-theme` on `<html>` before first paint, so the
 page never shows the other theme first. Without JavaScript the toggle is
-hidden and the page still follows the system. Every token is
+hidden and the page is light. Every token is
 `light-dark(<light>, <dark>)`; light keeps the design's values. Dark is
 Apple's dark greys, with the same blues for the contribution levels in
 reverse order (busiest day brightest). The map tiles and the photos are

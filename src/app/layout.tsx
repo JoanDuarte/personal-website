@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 // The reader's theme pick, applied before first paint so the page never shows
-// the other theme first. Without a pick, CSS follows the system.
+// the other theme first. Without a pick, the page is light.
 const theme = `var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.dataset.theme=t}catch(e){}`;
 
 // Plays the landing intro once per full page load: client-side navigation back
