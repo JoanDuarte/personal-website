@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.2.0] - 2026-12-17
+
+### Added
+- The posts link what they name, with the landing's dotted underline: the
+  Vaca Muerta Build page, The World for Sale on Amazon, and the companies,
+  products, events and people with a public page, each the first time a post
+  names it.
+- Places in the posts (Rosario, Buenos Aires, Neuquén, Vaca Muerta, the Polo
+  Científico Tecnológico, the Monumento a la Bandera) show the same map card as
+  "Rosario, Argentina" on the landing, centered on each place.
+
 ## [2.1.2] - 2026-12-16
 
 ### Changed

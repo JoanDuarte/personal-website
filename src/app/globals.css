@@ -137,7 +137,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
 .tip .td { font-size: 13.5px; color: var(--prose); margin-top: 2px; }
 .tip .cta { font-size: 12px; color: var(--muted); margin-top: 6px; }
 
-/* Dotted links in the prose, and the Rosario map card (OpenStreetMap zoom-6 tiles). */
+/* Dotted links in the prose, and the map card on places (OpenStreetMap zoom-6 tiles, placed by src/lib/places.ts). */
 .ul {
   color: inherit; text-decoration: underline; text-decoration-style: dotted; text-decoration-color: #b0b0b5;
   text-decoration-thickness: 1.5px; text-underline-offset: 4px;
@@ -147,21 +147,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
 .loc { position: relative; }
 .map {
   display: none; position: absolute; left: 0; top: calc(100% + 8px); z-index: 30;
-  width: 240px; border-radius: 14px; overflow: hidden; background: var(--surface);
+  width: 240px; border-radius: 14px; overflow: hidden; background: var(--surface); text-align: left;
   border: 1px solid #e5e5ea; box-shadow: 0 12px 32px #0000001f; animation: tipin 0.22s ease-out;
 }
 @media (hover: hover) {
   .loc:hover .map { display: block; }
 }
 .loc:focus-visible .map { display: block; }
-.map .m {
-  display: block; height: 140px; position: relative;
-  background:
-    url("/images/map-6-20-37.png") -192px -240px / 256px no-repeat,
-    url("/images/map-6-21-37.png") 64px -240px / 256px no-repeat,
-    url("/images/map-6-20-38.png") -192px 16px / 256px no-repeat,
-    url("/images/map-6-21-38.png") 64px 16px / 256px no-repeat;
-}
+.map .m { display: block; height: 140px; position: relative; }
 .map .m::after {
   content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px;
   border-radius: 50%; background: #ea4335; border: 2px solid #fff; box-shadow: 0 0 0 6px #ea43352e;

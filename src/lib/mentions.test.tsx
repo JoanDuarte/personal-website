@@ -1,0 +1,56 @@
+import { expect, test } from "bun:test";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Place } from "@/components/place";
+import posts from "@/data/posts.json";
+import { annotate, mentions, placeHtml } from "./mentions";
+import { mapBackground, places } from "./places";
+
+const unlink = (html: string) =>
+  html.replace(/<span class="map" aria-hidden="true">.*?<\/small><\/span><\/span>/g, "").replace(/<a class="ul[^"]*"[^>]*>(.*?)<\/a>/g, "$1");
+
+for (const post of posts) {
+  const list = mentions[post.slug];
+
+  test(`${post.slug}: links each mention once and leaves the text as it was`, () => {
+    expect(list).toBeDefined();
+    const html = annotate(post.html, list);
+    expect(unlink(html)).toBe(post.html);
+    for (const m of list) {
+      const href = "place" in m ? null : m.href;
+      const linked = html.split(`>${m.text}<`).length - 1;
+      expect({ text: m.text, linked: linked >= 1 }).toEqual({ text: m.text, linked: true });
+      if (href) expect(html.split(`href="${href.replace(/&/g, "&amp;")}"`).length - 1).toBeGreaterThanOrEqual(1);
+    }
+    expect(html).not.toMatch(/<a [^>]*>[^<]*<a /);
+  });
+}
+
+test("the longer name wins: Vaca Muerta Build is the hackathon, not the place", () => {
+  const html = annotate("<p>Vaca Muerta Build in Vaca Muerta</p>", mentions["vaca-muerta-build"]);
+  expect(html).toContain('href="https://vacamuertabuild.com.ar/" target="_blank" rel="noreferrer">Vaca Muerta Build</a>');
+  expect(html).toContain('<a class="ul loc" href="https://www.google.com/maps/place/Vaca+Muerta');
+});
+
+test("alt text is never touched", () => {
+  const html = '<img alt="Flying into Neuquén"><p>Neuquén</p>';
+  expect(annotate(html, mentions["vaca-muerta-build"])).toStartWith('<img alt="Flying into Neuquén"><p><a ');
+});
+
+test("the map card in posts is the landing's Place markup", () => {
+  expect(placeHtml("rosario", "Rosario")).toBe(renderToStaticMarkup(<Place id="rosario">Rosario</Place>));
+});
+
+test("Rosario's tiles sit where the hand-placed landing card had them", () => {
+  expect(mapBackground("rosario")).toBe(
+    'url("/images/map-6-20-37.png") -192px -240px / 256px no-repeat, url("/images/map-6-21-37.png") 64px -240px / 256px no-repeat, ' +
+      'url("/images/map-6-20-38.png") -192px 16px / 256px no-repeat, url("/images/map-6-21-38.png") 64px 16px / 256px no-repeat',
+  );
+});
+
+test("every place's tiles are served by the site", async () => {
+  for (const id of Object.keys(places) as (keyof typeof places)[]) {
+    for (const [, file] of mapBackground(id).matchAll(/url\("\/images\/(.*?)"\)/g)) {
+      expect({ id, file, exists: await Bun.file(`public/images/${file}`).exists() }).toEqual({ id, file, exists: true });
+    }
+  }
+});

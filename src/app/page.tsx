@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Pill } from "@/components/pill";
+import { Place } from "@/components/place";
 import { VoiceOrb } from "@/components/voice-orb";
 import { dayLabel, getCalendar } from "@/lib/contributions";
 import posts from "@/data/posts.json";
@@ -27,16 +28,7 @@ export default async function Page() {
 
         <p>
           I&apos;m Joan, from{" "}
-          <a className="ul loc" href="https://www.google.com/maps/place/Rosario,+Santa+Fe,+Argentina" target="_blank" rel="noreferrer">
-            Rosario, Argentina
-            <span className="map" aria-hidden="true">
-              <span className="m" />
-              <span className="c">
-                Rosario, Santa Fe<em>Open in Google Maps ↗</em>
-                <small>© OpenStreetMap</small>
-              </span>
-            </span>
-          </a>
+          <Place id="rosario">Rosario, Argentina</Place>
           . At 22{" "}
           <Link className="ul" href="/writing/three-graphics-cards">
             I left university to mine crypto
