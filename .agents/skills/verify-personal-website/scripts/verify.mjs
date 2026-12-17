@@ -480,9 +480,9 @@ async function driveLinksAndCards(state, opts) {
     actual: map,
   });
 
-  // Two real Tabs (orb, Rosario) open the map card by keyboard, above the next paragraph.
+  // Three real Tabs (the theme toggle, the orb, Rosario) open the map card by keyboard, above the next paragraph.
   runOrca(["eval", "--page", state.browserPageId, "--expression", "document.activeElement?.blur(); window.scrollTo(0, 0)"]);
-  for (let i = 0; i < 2; i++) runOrca(["keypress", "--page", state.browserPageId, "--key", "Tab"]);
+  for (let i = 0; i < 3; i++) runOrca(["keypress", "--page", state.browserPageId, "--key", "Tab"]);
   await sleep(400);
   const mapFocus = evalJson(
     state.browserPageId,

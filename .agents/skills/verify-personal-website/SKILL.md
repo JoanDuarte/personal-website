@@ -94,6 +94,7 @@ Stable handles in this repo:
 - Dotted prose links: `.home a.ul`; the Rosario link `a.loc` and its map card `a.loc .map`
 - Contribution cells: `.grid i[data-t]`, tooltip in `::after`
 - Writing rows: `.posts a.post`; post pages: `main.article`, `a.back`
+- Theme toggle: `.controls button.ctl.theme` (hidden without JS); the pick is `localStorage.theme` and `html[data-theme]`
 
 ## Evidence
 

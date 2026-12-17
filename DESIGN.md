@@ -36,6 +36,30 @@ text/background pair the page uses against 4.5:1. Decorative colors
 | `--muted` | `#707074` | orb hint, post subtitles and dates, captions, card meta and hint, closed pills |
 | chips | see `:root` | Live (green), Closed and Private (grey), Client (blue), Open source (purple) |
 
+### Dark
+
+The page has a dark theme, from a toggle at the top right of every page
+(a moon in light, a sun in dark). Until the reader picks, the page follows
+the system; the pick is stored in `localStorage` under `theme` and an inline
+script in the layout sets `data-theme` on `<html>` before first paint, so the
+page never shows the other theme first. Without JavaScript the toggle is
+hidden and the page still follows the system. Every token is
+`light-dark(<light>, <dark>)`; light keeps the design's values. Dark is
+Apple's dark greys, with the same blues for the contribution levels in
+reverse order (busiest day brightest). The map tiles and the photos are
+shown as they are. `bun run design:contrast` measures every pair in both
+themes.
+
+| Token | Dark |
+|---|---|
+| `--page` | `#111113` |
+| `--surface` | `#1c1c1e` |
+| `--graph` | `#1a1a1c` |
+| `--ink` | `#f5f5f7` |
+| `--body` | `#a1a1a6` |
+| `--prose` | `#d2d2d7` |
+| `--muted` | `#8e8e93` |
+
 ### Deviations
 
 The design's lightest greys fail WCAG AA on the light surfaces they sit on, so
@@ -163,7 +187,7 @@ none.
 
 ## What this site is not
 
-- Not dark, not monospace.
+- Not monospace. Dark is the reader's choice, not the default look.
 - Not a place for em-dashes. En dashes stay in year ranges.
 - Not hiding anything behind JavaScript: the text, links and graph are in
   the server HTML.

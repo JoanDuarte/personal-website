@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
+import { ThemeToggle } from "@/components/theme-toggle";
 import bio from "@/data/bio.json";
 import "./globals.css";
 
@@ -24,15 +25,23 @@ export const metadata: Metadata = {
 
 // Plays the landing intro once per full page load: client-side navigation back
 // to "/" does not run this again, and the class is gone by then.
+// The reader's theme pick, applied before first paint so the page never shows
+// the other theme first. Without a pick, CSS follows the system.
+const theme = `var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.dataset.theme=t}catch(e){}`;
+
 const intro = `if(location.pathname==="/"&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var d=document.documentElement;d.classList.add("intro");setTimeout(function(){d.classList.remove("intro")},3600)}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: theme }} />
         <script dangerouslySetInnerHTML={{ __html: intro }} />
       </head>
       <body>
+        <div className="controls">
+          <ThemeToggle />
+        </div>
         {children}
         <Analytics />
       </body>
