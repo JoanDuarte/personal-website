@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import posts from "@/data/posts.json";
+import { annotate, mentions } from "@/lib/mentions";
 
 export const dynamicParams = false;
 
@@ -46,8 +47,8 @@ export default async function Post({ params }: Props) {
         </Link>
         <h1>{post.title}</h1>
         <div className="date">{post.dateLabel}</div>
-        {/* Trusted HTML from scripts/import-posts.ts (the approved drafts). */}
-        <div dangerouslySetInnerHTML={{ __html: post.html }} />
+        {/* Trusted HTML from scripts/import-posts.ts (the approved drafts), with links from src/lib/mentions.ts. */}
+        <div dangerouslySetInnerHTML={{ __html: annotate(post.html, mentions[post.slug] ?? []) }} />
       </main>
     </div>
   );

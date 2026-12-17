@@ -8,6 +8,7 @@ Each post in `src/data/posts.json` has a page at `/writing/<slug>`: "← Joan Du
 - `post-photos` verifies every photo loads, and its `width`/`height` attributes match the decoded pixels (no EXIF rotation left).
 - `post-responsive` verifies no horizontal scroll at `1440x900` and `390x844`.
 - `post-background` verifies the landing's `.dots` layer is there with no animation, and there is no `.glow`.
+- Post links and places (manual): `main.article a.ul` are the links from `src/lib/mentions.ts`, `main.article a.loc` the places; hovering one shows `a.loc .map` with its map, as on the landing. `bun test src` checks every mention is linked once and the text is unchanged.
 - `post-og` verifies an `og:image` on every post, and that `messi-trophy-press.jpg` never appears.
 
 ## How to get to it (user POV)

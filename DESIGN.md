@@ -73,8 +73,8 @@ paragraphs, Writing, and the contact paragraph.
   and "Physical commodity trading is what I'm most into right now"
   (`/writing/vaca-muerta-build`). Hovering or focusing "Rosario, Argentina"
   shows a 240px card: a static map of the area made of four self-hosted
-  OpenStreetMap zoom-6 tiles (`public/images/map-6-*.png`) with a red dot on
-  Rosario, "Rosario, Santa Fe", "Open in Google Maps ↗" and "© OpenStreetMap".
+  OpenStreetMap zoom-6 tiles (`public/images/map-6-*.png`, placed by
+  `src/lib/places.ts`) with a red dot on Rosario, "Rosario, Santa Fe", "Open in Google Maps ↗" and "© OpenStreetMap".
   The card's greys use `--muted`, like the pill cards. On touch screens a tap
   opens Maps.
 - **Contributions**: the last year from GitHub, one cell per day, colored by
@@ -140,6 +140,18 @@ the subtitle from the Writing list in `landing.html`, resizes each photo with
 (three columns with tall and wide cells). Captions are centered. The last
 paragraph of a post can be a `.quote`. `messi-trophy-press.jpg` is a press
 photo and is never imported.
+
+The posts link what they name, in the landing's dotted style. The first
+mention in the body text of a product, company, event, book or person with a
+public page opens it in a new tab, and the first mention of a place (Rosario,
+Buenos Aires, Neuquén, Vaca Muerta, the Monumento a la Bandera) is the
+landing's map card, centered on that place. Photo captions are never linked,
+and everyday or household names (YouTube, ChatGPT, Mercado Libre, Ethereum,
+Bitcoin, Messi, FC Barcelona, Formula 1) stay plain text. The list lives in
+`src/lib/mentions.ts` and is applied when the page renders, so `posts:import`
+does not undo it, and the words of the post stay as they are. Each map card
+is four OpenStreetMap zoom-6 tiles served by the site, placed by
+`src/lib/places.ts`.
 
 ## Metadata
 
