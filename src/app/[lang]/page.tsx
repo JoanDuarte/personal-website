@@ -11,7 +11,9 @@ import { getPosts } from "@/lib/posts";
 
 export const revalidate = 21600;
 
-export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
+type Props = { params: Promise<{ lang: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
   return isLang(lang) ? { alternates: alternates(lang, "/") } : {};
 }
@@ -144,7 +146,7 @@ function Contact({ lang }: { lang: Lang }) {
   );
 }
 
-export default async function Page({ params }: PageProps<"/[lang]">) {
+export default async function Page({ params }: Props) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = ui[lang];

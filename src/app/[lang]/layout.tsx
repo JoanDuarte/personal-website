@@ -11,7 +11,9 @@ export function generateStaticParams() {
   return langs.map((lang) => ({ lang }));
 }
 
-export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
+type Params = { params: Promise<{ lang: string }> };
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
   const { description, ogLocale } = ui[lang];
@@ -36,7 +38,7 @@ const theme = `var d=document.documentElement;d.classList.add("js");try{var t=lo
 // to the landing does not run this again, and the class is gone by then.
 const intro = `if((location.pathname==="/"||location.pathname==="/es")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var d=document.documentElement;d.classList.add("intro");setTimeout(function(){d.classList.remove("intro")},3600)}`;
 
-export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
+export default async function RootLayout({ children, params }: Params & { children: React.ReactNode }) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   return (

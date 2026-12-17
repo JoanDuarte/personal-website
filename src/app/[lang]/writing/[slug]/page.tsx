@@ -12,7 +12,7 @@ export function generateStaticParams() {
   return langs.flatMap((lang) => posts.map((p) => ({ lang, slug: p.slug })));
 }
 
-type Props = PageProps<"/[lang]/writing/[slug]">;
+type Props = { params: Promise<{ lang: string; slug: string }> };
 
 async function load({ params }: Props) {
   const { lang, slug } = await params;
