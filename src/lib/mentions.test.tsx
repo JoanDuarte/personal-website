@@ -28,7 +28,7 @@ for (const post of posts) {
 test("the longer name wins: Vaca Muerta Build is the hackathon, not the place", () => {
   const html = annotate("<p>Vaca Muerta Build in Vaca Muerta</p>", mentions["vaca-muerta-build"]);
   expect(html).toContain('href="https://vacamuertabuild.com.ar/" target="_blank" rel="noreferrer">Vaca Muerta Build</a>');
-  expect(html).toContain('<a class="ul loc" href="https://www.google.com/maps/place/Vaca+Muerta');
+  expect(html).toContain(`<a class="ul loc" href="https://www.google.com/maps/@?api=1&amp;map_action=map&amp;center=-38.35,-68.79`);
 });
 
 test("alt text is never touched", () => {
