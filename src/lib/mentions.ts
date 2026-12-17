@@ -1,7 +1,9 @@
 import { mapBackground, places, type PlaceId } from "@/lib/places";
 
 // What the posts name, and where each name points: an outbound link, or a
-// place with its map card. Only the first mention in a post is linked. Every
+// place with its map card. Only the first mention in a post's body text is
+// linked, never one in a photo caption. Everyday names (YouTube, ChatGPT,
+// Mercado Libre and the like) are left as text. Every
 // URL here was opened and answered 200 with the page it names; see the PR
 // that added this file for the list, and for the mentions left unlinked.
 type Mention = { text: string; href: string } | { text: string; place: PlaceId };
@@ -24,14 +26,11 @@ export const mentions: Record<string, Mention[]> = {
     { text: "Catherby", href: "https://catherby.app" },
     { text: "Glencore", href: "https://www.glencore.com/" },
     { text: "Vitol", href: "https://www.vitol.com/" },
-    { text: "Polo Científico Tecnológico de Neuquén", place: "polo-neuquen" },
     { text: "Lucas Corsino", href: "https://x.com/LuccasCorsino" },
     { text: "Formula 1", href: "https://www.formula1.com/" },
   ],
   "the-tool-i-was-missing": [
-    { text: "YouTube", href: "https://www.youtube.com/" },
     { text: "DL3ARN", href: links.dl3arn },
-    { text: "ChatGPT", href: "https://chatgpt.com/" },
     { text: "GPT-4", href: "https://openai.com/index/gpt-4/" },
     { text: "VS Code", href: "https://code.visualstudio.com/" },
     { text: "Supabase", href: "https://supabase.com/" },
@@ -44,7 +43,6 @@ export const mentions: Record<string, Mention[]> = {
     { text: "DL3ARN", href: links.dl3arn },
     { text: "Globant", href: "https://www.globant.com/" },
     { text: "9z", href: "https://9z.gg/" },
-    { text: "Mercado Libre", href: "https://www.mercadolibre.com.ar/" },
   ],
   "messi-and-me": [
     { text: "Messi", href: "https://messi.com/" },
@@ -80,8 +78,9 @@ function linkHtml(href: string, text: string) {
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// Links the first mention of each entry in the post's text. Only text between
-// tags is touched (alt text stays as it is), names are matched as whole
+// Links the first mention of each entry in the post's body text. Only text
+// between tags is touched (alt text stays as it is), captions (p.cap) are
+// skipped, names are matched as whole
 // words, longest first, so "Vaca Muerta Build" wins over "Vaca Muerta", and
 // one pass over the text means a link is never put inside another.
 export function annotate(html: string, list: Mention[]): string {
@@ -89,10 +88,15 @@ export function annotate(html: string, list: Mention[]): string {
   const names = [...byText.keys()].sort((a, b) => b.length - a.length).map(escapeRe);
   const re = new RegExp(`(?<![\\p{L}\\p{N}])(?:${names.join("|")})(?![\\p{L}\\p{N}])`, "gu");
   const done = new Set<string>();
+  let caption = false;
   return html
     .split(/(<[^>]*>)/)
     .map((part, i) => {
-      if (i % 2 === 1) return part;
+      if (i % 2 === 1) {
+        if (part.startsWith("<p")) caption = part.includes('class="cap"');
+        return part;
+      }
+      if (caption) return part;
       return part.replace(re, (text) => {
         if (done.has(text)) return text;
         done.add(text);

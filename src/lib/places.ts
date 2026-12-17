@@ -7,7 +7,6 @@ export const places = {
   "buenos-aires": { label: "Buenos Aires, Argentina", lat: -34.6037, lon: -58.3816, maps: "https://www.google.com/maps/place/Buenos+Aires,+Argentina" },
   neuquen: { label: "Neuquén, Argentina", lat: -38.9516, lon: -68.0591, maps: "https://www.google.com/maps/place/Neuqu%C3%A9n,+Argentina" },
   "vaca-muerta": { label: "Vaca Muerta, Neuquén", lat: -38.35, lon: -68.79, maps: "https://www.google.com/maps/@?api=1&map_action=map&center=-38.35,-68.79&zoom=9" },
-  "polo-neuquen": { label: "Polo Científico Tecnológico, Neuquén", lat: -38.9306, lon: -68.0968, maps: "https://www.google.com/maps/search/?api=1&query=Polo+Cient%C3%ADfico+Tecnol%C3%B3gico+Neuqu%C3%A9n" },
   monumento: { label: "Monumento a la Bandera, Rosario", lat: -32.9479, lon: -60.6304, maps: "https://www.google.com/maps/search/?api=1&query=Monumento+Nacional+a+la+Bandera%2C+Rosario" },
 } as const;
 
