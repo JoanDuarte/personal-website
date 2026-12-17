@@ -184,10 +184,10 @@ Spanish under `/es` (`/es`, `/es/writing/<slug>`), with `<html lang="es">`,
 a canonical of its own and `hreflang` alternates for `en`, `es` and
 `x-default` (English). Next to the theme toggle, a plain link reads "ES" on
 English pages and "EN" on Spanish ones and opens the same page in the other
-language. Clicking it sets a `lang` cookie for a year; with that cookie the
-plain URLs redirect to Spanish (and `/es` back to English), so the pick
-sticks. Without the cookie nothing redirects, and the browser's language is
-never read.
+language. Clicking it sets a `lang` cookie for a year; with `lang=es` the plain URLs
+redirect to Spanish, so the pick
+sticks. A `/es` link always opens in Spanish. Without the cookie nothing
+redirects, and the browser's language is never read.
 
 The Spanish is Joan's voice: Rioplatense, with vos, short and plain, written
 as he would say it rather than translated word for word. The landing text
