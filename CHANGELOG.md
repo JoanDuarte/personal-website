@@ -7,9 +7,9 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 - On joanduarte.com, every link back to the English landing loaded the whole
   page again and replayed the intro. Vercel answered the router's request for
-  `/` with HTML, because of how the `/` to `/en` rewrite in `next.config.ts`
-  was routed there. The rewrite now lives in `src/proxy.ts`, and those links
-  change pages in place like the others.
+  `/` with HTML, because of where the `/` to `/en` rewrite in `next.config.ts`
+  sat in its routing. The rewrite now runs before the filesystem check, and
+  those links change pages in place like the others.
 
 ### Changed
 - The intro plays once per visit: only when the visit starts on the landing,

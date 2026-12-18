@@ -9,6 +9,7 @@ Each post in `src/data/posts.json` has a page at `/writing/<slug>`: "← Joan Du
 - `post-responsive` verifies no horizontal scroll at `1440x900` and `390x844`.
 - `post-background` verifies the landing's `.dots` layer is there with no animation, and there is no `.glow`.
 - Post links and places (manual): `main.article a.ul` are the links from `src/lib/mentions.ts`, `main.article a.loc` the places; hovering one shows `a.loc .map` with its map, as on the landing. `bun test src` checks every mention is linked once and the text is unchanged.
+- Back and page changes (manual): from `/`, scroll, click a Writing row, then `a.back`. The landing returns at the same `scrollY` without `html.intro` (the link goes back in history when the previous entry is the landing). Links inside the site cross-fade over 0.2s: right after a click, `document.getAnimations()` has `::view-transition-old(root)` and `::view-transition-new(root)`, and none under reduced motion.
 - `post-og` verifies an `og:image` on every post, and that `messi-trophy-press.jpg` never appears.
 
 ## How to get to it (user POV)

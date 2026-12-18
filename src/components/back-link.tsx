@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 // The Navigation API, where the browser has it; TypeScript's DOM types lack it.
-type Nav = { currentEntry: { index: number } | null; entries(): { url: string | null }[] };
+type Nav = { currentEntry: { index: number } | null; entries(): { url: string | null; sameDocument: boolean }[] };
 
 // "← Joan Duarte" on a post. When the entry before this one in the tab's
 // history is the landing, a click goes back to it, so the landing returns at
@@ -15,10 +15,12 @@ export function BackLink({ href, children }: { href: string; children: React.Rea
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const nav = (window as Window & { navigation?: Nav }).navigation;
     const index = nav?.currentEntry?.index ?? 0;
-    const prev = index > 0 ? nav?.entries()[index - 1]?.url : null;
-    if (prev && new URL(prev).pathname === href) {
+    const prev = index > 0 ? nav?.entries()[index - 1] : null;
+    if (prev?.url && new URL(prev.url).pathname === href) {
       e.preventDefault();
-      if (!document.startViewTransition) return history.back();
+      // After a reload of the post, going back loads the landing as a new
+      // document and no popstate comes; @view-transition covers that one.
+      if (!document.startViewTransition || !prev.sameDocument) return history.back();
       document.startViewTransition(
         () =>
           new Promise<void>((resolve) => {
