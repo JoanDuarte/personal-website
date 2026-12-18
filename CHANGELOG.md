@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.4.1] - 2026-12-18
+
+### Changed
+- Clikan is closed. Its pill and card show it as Closed, from 2025, like
+  Verelyn, Privé and Aequsy, in English and Spanish.
+
 ## [2.4.0] - 2026-12-17
 
 ### Added
