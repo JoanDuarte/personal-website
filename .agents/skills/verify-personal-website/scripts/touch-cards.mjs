@@ -50,7 +50,8 @@ async function phone(engine, label, device) {
   };
   const shot = (name) => page.screenshot({ path: `${out}/${label}-${name}.png` });
   const noScroll = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
-  const outside = page.locator(".home h2").first();
+  // The page's left margin: cards keep 12px from the edge, so nothing sits at x=4.
+  const outside = { tap: () => page.touchscreen.tap(4, 200) };
   const pill = (href) => page.locator(`a.pill[href="${href}"]`);
   const catherby = pill("https://catherby.app");
   const stevay = pill("https://stevay.com");

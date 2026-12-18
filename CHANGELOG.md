@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.6.2] - 2026-12-18
+
+### Fixed
+- On phones, tapping a pill opened its link straight away and its card never
+  showed. Now the first tap shows the card and a second tap, on the pill or
+  the card, opens the link; a tap elsewhere or Escape closes it. The Rosario
+  map card on the landing and the posts works the same way. Cards near the
+  right edge slide left to stay on screen.
+
 ## [2.6.1] - 2026-12-18
 
 ### Changed

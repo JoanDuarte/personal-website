@@ -89,8 +89,11 @@ paragraphs, Writing, and the contact paragraph.
   project is live. Closed projects are grey with a desaturated logo. Hovering
   lifts the pill 2px and shows its card: name, a status chip, a meta line, one
   sentence, and a "Click to open…" hint. Cards also open on keyboard focus.
-  On touch screens there are no cards and a tap opens the link. Inception
-  Crypto and Jdbrain have no public page, so they are not links.
+  On touch screens the first tap shows the card and a second tap, on the pill
+  or the card, opens the link; a tap elsewhere or Escape closes it. The card
+  slides sideways to stay 12px inside the screen
+  (`src/components/card-taps.tsx`). Inception Crypto and Jdbrain have no
+  public page, so they are not links.
 - **Dotted links**: three phrases in the prose are links with a dotted grey
   underline that turns ink on hover: "Rosario, Argentina" (Google Maps, new
   tab), "I left university to mine crypto" (`/writing/three-graphics-cards`)
@@ -99,8 +102,8 @@ paragraphs, Writing, and the contact paragraph.
   shows a 240px card: a static map of the area made of four self-hosted
   OpenStreetMap zoom-6 tiles (`public/images/map-6-*.png`, placed by
   `src/lib/places.ts`) with a red dot on Rosario, "Rosario, Santa Fe", "Open in Google Maps ↗" and "© OpenStreetMap".
-  The card's greys use `--muted`, like the pill cards. On touch screens a tap
-  opens Maps.
+  The card's greys use `--muted`, like the pill cards. On touch screens it
+  opens like a pill card: the first tap shows the map, a second opens Maps.
 - **Contributions**: the last year from GitHub, one cell per day, colored by
   GitHub's own contribution level. The heading carries the year's total in
   parentheses, "Contributions (6,359 in the last year)", the count in regular
