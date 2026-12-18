@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.6.1] - 2026-12-18
+
+### Changed
+- The voice agent's Spanish dropped two calques from English: it said
+  "corriendo Stevay" for running the company and "incrustados" for working
+  embedded with clients. The prompt now names the Rioplatense phrasing.
+
 ## [2.6.0] - 2026-12-18
 
 ### Added
