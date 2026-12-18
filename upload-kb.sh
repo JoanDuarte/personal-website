@@ -24,9 +24,10 @@ for entry in "${DOCS[@]}"; do
   fi
 done
 
-XI_API_KEY=$(cat ~/.elevenlabs/api_key 2>/dev/null || true)
+# The agent lives in the Flare ElevenLabs workspace.
+XI_API_KEY=${XI_API_KEY:-$(security find-generic-password -s 'ElevenLabs API key (Flare)' -w 2>/dev/null || true)}
 if [ -z "$XI_API_KEY" ]; then
-  echo "ERROR: No API key found at ~/.elevenlabs/api_key"
+  echo "ERROR: set XI_API_KEY or add the Flare key to the keychain as service 'ElevenLabs API key (Flare)'"
   exit 1
 fi
 export XI_API_KEY
@@ -102,12 +103,14 @@ fi
 
 echo ""
 echo "=== Orphans ==="
+# The Flare workspace holds other agents' documents: only list ours (same name) that this agent no longer links.
+NAMES=$(printf '%s\n' "${DOCS[@]#*:}")
 LINKED_IDS=$(api GET "/convai/agents/$AGENT_ID" \
   | jq -r '.conversation_config.agent.prompt.knowledge_base[]?.id')
 ORPHANS=$(api GET "/convai/knowledge-base?page_size=100" \
-  | jq -r --arg ids "$LINKED_IDS" '
-      ($ids | split("\n")) as $linked
-      | .documents[] | select(.id as $i | $linked | index($i) | not)
+  | jq -r --arg names "$NAMES" --arg ids "$LINKED_IDS" '
+      ($names | split("\n")) as $ours | ($ids | split("\n")) as $linked
+      | .documents[] | select((.name as $n | $ours | index($n)) and (.id as $i | $linked | index($i) | not))
       | "\(.id)  \(.name)"')
 
 if [ -z "$ORPHANS" ]; then

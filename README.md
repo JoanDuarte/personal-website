@@ -72,7 +72,7 @@ story twice and drifted apart.
 Editing them changes nothing on its own. They have to be uploaded and linked:
 
 ```bash
-echo "YOUR_KEY" > ~/.elevenlabs/api_key && chmod 600 ~/.elevenlabs/api_key
+security add-generic-password -s 'ElevenLabs API key (Flare)' -a joan -w   # once; prompts for the key
 ./upload-kb.sh
 ```
 

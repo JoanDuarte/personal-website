@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.5.0] - 2026-12-18
+
+### Changed
+- The voice orb talks to a new agent in the Flare ElevenLabs workspace, in
+  Joan's cloned voice (v3) instead of a stock voice. It runs on Eleven
+  Realtime v1 Mini, which handles listening, turn-taking, the reply and the
+  voice as one model, with the `turn_v3` turn detector. The prompt, first
+  message, knowledge base, guardrails and call limits are the same as the
+  old agent's. The old agent in Joan's personal workspace is still there.
+- The knowledge-base upload script reads the Flare key from the keychain, and
+  its list of orphaned documents only names this site's documents, since the
+  Flare workspace also holds the Flare app's agents.
+
 ## [2.4.1] - 2026-12-18
 
 ### Changed
