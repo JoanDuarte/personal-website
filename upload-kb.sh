@@ -118,6 +118,7 @@ if [ -z "$ORPHANS" ]; then
 else
   echo "$ORPHANS" | sed 's/^/  /'
   echo ""
+  echo "  Same name, so they may belong to another Flare agent: check the dashboard before deleting."
   echo "  Delete once the new docs test clean:"
   echo "$ORPHANS" | awk '{print "    curl -X DELETE https://api.elevenlabs.io/v1/convai/knowledge-base/"$1" -H \"xi-api-key: $XI_API_KEY\""}'
 fi

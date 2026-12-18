@@ -11,9 +11,11 @@ All notable changes to this project will be documented in this file.
   voice as one model, with the `turn_v3` turn detector. The prompt, first
   message, knowledge base, guardrails and call limits are the same as the
   old agent's. The old agent in Joan's personal workspace is still there.
-- The knowledge-base upload script reads the Flare key from the keychain, and
-  its list of orphaned documents only names this site's documents, since the
-  Flare workspace also holds the Flare app's agents.
+- The knowledge-base upload script reads the Flare key from the keychain. Its
+  list of orphaned documents only names documents called "Joan" or "Flare
+  Product" that this agent no longer links, and warns that one of those may
+  belong to another agent, since the Flare workspace also holds the Flare
+  app's agents.
 
 ## [2.4.1] - 2026-12-18
 
