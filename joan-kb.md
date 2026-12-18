@@ -15,7 +15,7 @@ I don't remember exactly when I found startups. It might have been The Social Ne
 
 ## My Journey
 
-At 21 I dropped out of university to build a crypto mining company. Two friends had bought graphics cards and started mining Ethereum, and I saw something there. It wasn't a startup in the traditional sense, but it was a new sector, it was futuristic, and we were making money. We scaled fast: new clients every week, new warehouses, hosting mining rigs, expanding into Bitcoin and other parts of the space. We were all in, 24/7. That company was Inception Crypto. We ran it from September 2020 to June 2026, and its income supported us while we worked on our later software projects.
+At 21 I dropped out of university to build a crypto mining company. Two friends had bought graphics cards and started mining Ethereum, and I saw something there. It wasn't a startup in the traditional sense, but it was a new sector, it was futuristic, and we were making money. We scaled fast: new clients every week, new warehouses, hosting mining rigs, expanding into Bitcoin and other parts of the space. We were all in, 24/7. That company was Inception Crypto. We ran it from September 2020 to May 2026, and its income supported us while we worked on our later software projects.
 
 But the itch to build a real startup never went away. While running the mining company we created DL3ARN, a SaaS platform that put blockchain traceability on educational credentials. We believed the biggest problem in education was the lack of diploma traceability, and we built a product to fix it. We got deep into the startup world here — VCs, pitch practice, understanding the stages, how to move forward. Then the crypto world collapsed. The Ethereum merge killed mining, the war started, the bear market hit, and too many scams had poisoned the space. The timing made it nearly impossible to get anyone to pay, even with a strong team and real leads from universities. That was my second startup failure, and my most valuable one.
 
@@ -39,7 +39,7 @@ After DL3ARN I confronted something that had bothered me since day one. I wasn't
 
 **Privé** is a Telegram-native storefront for creators. They sell digital content, video calls, services and VIP group access without leaving Telegram, and get paid through Mercado Pago, crypto or bank transfer, straight into their own account. Privé takes 0% on every plan and every method; it earns from the creator's Premium subscription, not from a cut of each sale. I built the bot, the mini app, the payment rails and the fee engine. I stopped actively developing it in September 2026, but it continues to bring in new paying subscribers.
 
-**Inception Crypto** — We built and hosted cryptocurrency mining farms for customers from September 2020 to June 2026, first Ethereum rigs and later Bitcoin equipment. We grew to around 150 ASIC miners. I handled sales, customer relationships and finances; Franco led the technical setup and operations. The income helped support our later software projects.
+**Inception Crypto** — We built and hosted cryptocurrency mining farms for customers from September 2020 to May 2026, first Ethereum rigs and later Bitcoin equipment. We grew to around 150 ASIC miners. I handled sales, customer relationships and finances; Franco led the technical setup and operations. The income helped support our later software projects.
 
 **DL3ARN** — Blockchain credential traceability for education. Great team, real leads, killed by the crypto bear market. Taught me the full startup lifecycle: pitching VCs, understanding product stages, knowing when the market is against you.
 
@@ -47,7 +47,7 @@ After DL3ARN I confronted something that had bothered me since day one. I wasn't
 
 **Aequsy** — A Stevay product from August 2025: charity prize draws on Base, donations in USDC, winners drawn with Chainlink VRF.
 
-**Clikan** — A Pokémon-Go-style app for collecting real-world locations. Became Flare.
+**Clikan** — A Pokémon-Go-style app for collecting real-world locations. Became Flare. Clikan closed at the end of 2025.
 
 ## How I Think
 
