@@ -148,17 +148,27 @@ instead.
 
 ## Motion
 
-- **The intro**, once per full load of `/`: a white splash with the photo in a
-  silver ring and "Joan Duarte" under it, which shrinks and fades by 1.8s. Then
-  each block of the landing rises 14px out of a 6px blur, 90ms apart from
-  1.45s, and the contribution cells pop in column by column from left to
-  right, 18ms apart from 2.1s. An inline script in the layout adds the
-  `intro` class to `<html>` before first paint and removes it at 3.6s, so
-  coming back to `/` from a post does not replay it, and without JavaScript
-  the page is simply there.
+- **The intro**, once per visit, when the visit starts on `/` or `/es`: a
+  white splash with the photo in a silver ring and "Joan Duarte" under it,
+  which shrinks and fades by 1.8s. Then each block of the landing rises 14px
+  out of a 6px blur, 90ms apart from 1.45s, and the contribution cells pop in
+  column by column from left to right, 18ms apart from 2.1s. An inline script
+  in the layout adds the `intro` class to `<html>` before first paint and
+  removes it at 3.6s. The first page load of a tab's session marks the visit
+  in `sessionStorage`, so coming back from a post, a reload, or the EN/ES
+  switch does not replay it; a new tab or a new browser session does. Without
+  JavaScript the page is simply there.
+- **Between pages**, a 0.2s cross-fade through the View Transitions API:
+  React's `<ViewTransition>` in the layout for links inside the site,
+  `@view-transition` for full loads such as the EN/ES switch. "← Joan Duarte"
+  on a post goes back in history when the tab came from the landing, so the
+  landing returns where the reader left it, with the same cross-fade. The
+  browser's back and forward swap pages at once and restore the scroll.
+  Browsers without the API change pages without one.
 - Pills lift on hover, cards fade in over 0.22s, Writing rows slide 6px.
 - The background pans and the light wanders; the orb halo breathes.
-- Under `prefers-reduced-motion` nothing animates and there is no splash.
+- Under `prefers-reduced-motion` nothing animates, there is no splash, and
+  pages change without a cross-fade.
 
 ## Posts
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ViewTransition } from "react";
 import { Analytics } from "@vercel/analytics/next";
 import { CardTaps } from "@/components/card-taps";
 import bio from "@/data/bio.json";
@@ -35,9 +36,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 // the other theme first. Without a pick, the page is light.
 const theme = `var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.dataset.theme=t}catch(e){}`;
 
-// Plays the landing intro once per full page load: client-side navigation back
-// to the landing does not run this again, and the class is gone by then.
-const intro = `if((location.pathname==="/"||location.pathname==="/es")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var d=document.documentElement;d.classList.add("intro");setTimeout(function(){d.classList.remove("intro")},3600)}`;
+// Plays the landing intro once per visit: only when the first page of the tab's
+// session is the landing. Any first load marks the session, so a reload, the
+// EN/ES switch, or coming back from a post does not replay it. With storage
+// blocked, it plays on every full load of the landing.
+const intro = `var v=1;try{v=!sessionStorage.getItem("seen");sessionStorage.setItem("seen","1")}catch(e){}if(v&&(location.pathname==="/"||location.pathname==="/es")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var d=document.documentElement;d.classList.add("intro");setTimeout(function(){d.classList.remove("intro")},3600)}`;
 
 export default async function RootLayout({ children, params }: Params & { children: React.ReactNode }) {
   const { lang } = await params;
@@ -49,7 +52,8 @@ export default async function RootLayout({ children, params }: Params & { childr
         <script dangerouslySetInnerHTML={{ __html: intro }} />
       </head>
       <body>
-        {children}
+        {/* Cross-fades the page on links inside the site (globals.css). */}
+        <ViewTransition>{children}</ViewTransition>
         <CardTaps />
         <Analytics />
       </body>

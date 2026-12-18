@@ -295,8 +295,15 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
   .grid span:nth-child(-n + 27) { display: none; }
 }
 
+/* Moving between pages: a 0.2s cross-fade, from React's <ViewTransition> in the
+   layout for links inside the site and from the browser for full loads such
+   as the EN/ES switch. Back and forward swap at once, as browsers expect. */
+@view-transition { navigation: auto; }
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.2s; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   .intro .splash { display: none; }
 }
 

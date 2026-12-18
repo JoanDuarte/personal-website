@@ -15,9 +15,9 @@ const nextConfig: NextConfig = {
   // Spanish is under /es. The lang cookie is set only by the EN/ES switch;
   // with lang=es the plain URLs open in Spanish. A /es link always opens in
   // Spanish, and clicking EN sets lang=en, which ends the redirect.
+  // The "/" to "/en" rewrite is in src/proxy.ts (see there for why).
   async rewrites() {
     return [
-      { source: "/", destination: "/en" },
       { source: "/writing/:slug", destination: "/en/writing/:slug" },
     ];
   },
