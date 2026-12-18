@@ -77,6 +77,7 @@ export function VoiceOrb({ lang }: { lang: Lang }) {
       const conversation = await Conversation.startSession({
         agentId,
         connectionType: "webrtc",
+        overrides: { agent: { language: lang } },
         onConnect: () => setStatus("listening"),
         onDisconnect: () => {
           conversationRef.current = null;
@@ -94,7 +95,7 @@ export function VoiceOrb({ lang }: { lang: Lang }) {
       const isRateLimit = ["limit", "capacity", "concurrent", "429"].some((k) => msg.includes(k));
       fail(isRateLimit ? text.busy[1] : msg || text.error[1]);
     }
-  }, [status, open, endConversation, fail, text]);
+  }, [status, open, endConversation, fail, text, lang]);
 
   useEffect(() => {
     return () => {

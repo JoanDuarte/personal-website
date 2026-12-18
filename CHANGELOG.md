@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.6.0] - 2026-12-18
+
+### Added
+- The voice orb speaks Spanish. Started from `/es`, it greets in Rioplatense
+  Spanish and answers in it; anywhere, it switches to Spanish when the visitor
+  speaks Spanish, through ElevenLabs' language detection. Same voice and
+  knowledge base in both languages.
+
 ## [2.5.0] - 2026-12-18
 
 ### Changed
