@@ -39,12 +39,16 @@ async function phone(engine, label, device) {
   const popups = [];
   ctx.on("page", (p) => popups.push(p));
   const opened = async (fn) => {
+    // A new tab can take a few seconds to show up on a busy machine, so wait
+    // for one before counting, then a little longer to catch a second.
     const before = popups.length;
+    const popup = ctx.waitForEvent("page", { timeout: 3000 }).catch(() => null);
     try {
       await fn();
     } catch {
       return -1;
     }
+    await popup;
     await page.waitForTimeout(500);
     return popups.length - before;
   };
@@ -60,6 +64,8 @@ async function phone(engine, label, device) {
   let n = await opened(() => catherby.tap());
   check(`${label}: first tap opens the card`, (await catherby.locator(".tip").isVisible()) && n === 0, `navigations=${n}`);
   await shot("1-tap-open");
+  const hint = (await catherby.locator(".tip .cta").innerText()).trim();
+  check(`${label}: the hint says to tap again`, hint === "Tap again to open", hint);
 
   n = await opened(() => stevay.tap());
   check(
@@ -125,6 +131,19 @@ async function phone(engine, label, device) {
   await shot("6-map");
   await ctx.close();
 
+  {
+    const c = await engine.newContext(device);
+    const p = await open(c, "/es");
+    const pill = p.locator('a.pill[href="https://catherby.app"]');
+    await pill.scrollIntoViewIfNeeded();
+    await pill.tap();
+    await p.waitForTimeout(300);
+    const hint = (await pill.locator(".tip .cta").innerText()).trim();
+    check(`${label}: the Spanish hint says to tap again`, hint === "Tocá de nuevo para abrir", hint);
+    await p.screenshot({ path: `${out}/${label}-es-hint.png` });
+    await c.close();
+  }
+
   for (const path of ["/writing/vaca-muerta-build", "/es/writing/vaca-muerta-build"]) {
     const c = await engine.newContext(device);
     const p = await open(c, path);
@@ -146,6 +165,8 @@ async function desktop(engine, label) {
   await p.hover();
   await page.waitForTimeout(400);
   check(`${label}: hover shows the card`, await p.locator(".tip").isVisible());
+  const hint = (await p.locator(".tip .cta").innerText()).trim();
+  check(`${label}: the hint says click`, hint === "Click to open the site ↗", hint);
   await page.screenshot({ path: `${out}/${label}-hover.png` });
   await page.mouse.move(5, 5);
   await page.waitForTimeout(300);

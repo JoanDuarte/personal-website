@@ -164,6 +164,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
 .tip .st.oss { background: var(--oss-bg); color: var(--oss); }
 .tip .td { font-size: 13.5px; color: var(--prose); margin-top: 2px; }
 .tip .cta { font-size: 12px; color: var(--muted); margin-top: 6px; }
+/* Phones open the link on a second tap (card-taps.tsx), so the hint says so. */
+.tip .cta .touch { display: none; }
+@media (hover: none) {
+  .tip .cta .mouse { display: none; }
+  .tip .cta .touch { display: inline; }
+}
 
 /* Dotted links in the prose, and the map card on places (OpenStreetMap zoom-6 tiles, placed by src/lib/places.ts). */
 .ul {

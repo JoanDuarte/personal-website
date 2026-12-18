@@ -9,7 +9,9 @@ All notable changes to this project will be documented in this file.
   showed. Now the first tap shows the card and a second tap, on the pill or
   the card, opens the link; a tap elsewhere or Escape closes it. The Rosario
   map card on the landing and the posts works the same way. Cards near the
-  right edge slide left to stay on screen.
+  right edge slide left to stay on screen. On phones the card's hint reads
+  "Tap again to open" ("Tocá de nuevo para abrir" in Spanish) instead of
+  "Click to open…".
 
 ## [2.6.1] - 2026-12-18
 
