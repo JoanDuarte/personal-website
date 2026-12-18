@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Analytics } from "@vercel/analytics/next";
+import { CardTaps } from "@/components/card-taps";
 import bio from "@/data/bio.json";
 import { isLang, langs, ui } from "@/lib/i18n";
 import "../globals.css";
@@ -49,6 +50,7 @@ export default async function RootLayout({ children, params }: Params & { childr
       </head>
       <body>
         {children}
+        <CardTaps />
         <Analytics />
       </body>
     </html>

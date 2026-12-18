@@ -75,7 +75,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
 .home p { font-size: 17px; line-height: 1.85; color: var(--body); margin: 0 0 22px; }
 .home h2 { font-size: 15px; font-weight: 600; color: var(--ink); margin: 56px 0 14px; }
 .home h2 .count { font-weight: 400; color: var(--muted); }
-.wrap > *:hover, .wrap > *:focus-within { position: relative; z-index: 30; }
+.wrap > *:hover, .wrap > *:focus-within, .wrap > *:has(.open) { position: relative; z-index: 30; }
 
 /* Top-right controls: the theme toggle. It needs JavaScript, so it only
    shows once the layout's script has added the js class. */
@@ -146,7 +146,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
 @media (hover: hover) {
   .pill:hover .tip { display: flex; }
 }
-.pill:focus-visible .tip { display: flex; }
+.pill:focus-visible .tip, .pill.open .tip { display: flex; }
+.pill.open { z-index: 20; }
+.tip, .map { scroll-margin: 12px; }
+/* Touch screens open a card on the first tap (src/components/card-taps.tsx);
+   iOS only sends taps on a span to the page when it looks clickable. */
+@media (hover: none) {
+  span.pill { cursor: pointer; }
+}
 @keyframes tipin { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
 .tip b { font-size: 14px; font-weight: 600; color: var(--ink); }
 .tip em { font-style: normal; font-size: 12px; color: var(--muted); }
@@ -157,6 +164,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
 .tip .st.oss { background: var(--oss-bg); color: var(--oss); }
 .tip .td { font-size: 13.5px; color: var(--prose); margin-top: 2px; }
 .tip .cta { font-size: 12px; color: var(--muted); margin-top: 6px; }
+/* Phones open the link on a second tap (card-taps.tsx), so the hint says so. */
+.tip .cta .touch { display: none; }
+@media (hover: none) {
+  .tip .cta .mouse { display: none; }
+  .tip .cta .touch { display: inline; }
+}
 
 /* Dotted links in the prose, and the map card on places (OpenStreetMap zoom-6 tiles, placed by src/lib/places.ts). */
 .ul {
@@ -174,7 +187,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
 @media (hover: hover) {
   .loc:hover .map { display: block; }
 }
-.loc:focus-visible .map { display: block; }
+.loc:focus-visible .map, .loc.open .map { display: block; }
 .map .m { display: block; height: 140px; position: relative; }
 .map .m::after {
   content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px;

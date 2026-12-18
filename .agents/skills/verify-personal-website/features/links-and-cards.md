@@ -29,9 +29,10 @@ Preconditions:
 - **Map card.** `orca hover --page <id> --selector 'a.loc'`. `a.loc .map` has `display: block` and is 240px wide.
 - **Tooltip.** `orca hover --page <id> --selector '.grid > span:last-child i[data-t]'`. `getComputedStyle(el, "::after").content` reads like `"3 contributions on Dec 13"`.
 - **Keyboard.** Blur, then `orca keypress --page <id> --key Tab` four times (theme toggle, EN/ES switch, orb, Rosario): the map card shows. Four more (the crypto link, Inception, DL3ARN, Stevay): Stevay is focused and its card shows.
+- **Taps on phones.** `scripts/touch-cards.mjs <baseUrl> <outDir>` (Playwright, Chromium and WebKit, iPhone SE and iPhone 15 Pro Max) taps a pill (card opens, no navigation), another pill (cards switch), the page margin (card closes), Escape, the pill again and the open card (one navigation each), a pill without a card, the Inception span, every card on the landing (inside the viewport, no sideways scroll), and the map card on a post in English and Spanish. It also hovers and clicks a pill on desktop. Setup is in the script's header.
 - **Proof.** `verify.mjs drive --state <state.json> --feature links-and-cards` writes `links-and-cards/{hover-card,map-card,contribution-tooltip}.png`. Add `--check-external-links` to fetch every external href (advisory: some sites refuse bots).
 
 ## Gotchas
 
-- Cards, the map card included, only show on hover-capable pointers (`@media (hover: hover)`); phone emulation never shows them, by design.
+- Hover shows cards only on hover-capable pointers (`@media (hover: hover)`). On touch screens `src/components/card-taps.tsx` adds `.open` on the first tap; `orca click` sends a mouse click, so it navigates and never shows a card. Use `touch-cards.mjs` (above) for taps.
 - `:focus-visible` cannot match while the Orca window is in the background, so the focus check is advisory when `document.hasFocus()` is false.

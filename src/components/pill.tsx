@@ -35,7 +35,12 @@ export function Pill({
           </span>
           {card.meta ? <em>{card.meta}</em> : null}
           <span className="td">{card.text}</span>
-          {card.cta ? <span className="cta">{card.cta}</span> : null}
+          {card.cta ? (
+            <span className="cta">
+              <span className="mouse">{card.cta}</span>
+              <span className="touch">{ui[lang].tapAgain}</span>
+            </span>
+          ) : null}
         </span>
       ) : null}
     </>
