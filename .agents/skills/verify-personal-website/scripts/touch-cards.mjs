@@ -150,9 +150,25 @@ async function desktop(engine, label) {
   await page.mouse.move(5, 5);
   await page.waitForTimeout(300);
   check(`${label}: moving away hides the card`, !(await p.locator(".tip").isVisible()));
-  const popup = ctx.waitForEvent("page", { timeout: 3000 }).catch(() => null);
+  let popup = ctx.waitForEvent("page", { timeout: 3000 }).catch(() => null);
   await p.click();
   check(`${label}: first click opens the link`, !!(await popup));
+
+  // Keyboard: focus shows the card, Enter opens the link on the first press.
+  await page.bringToFront();
+  // WebKit skips links on Tab by default, so focus the pill and press a key
+  // to make it :focus-visible.
+  await p.focus();
+  await page.keyboard.press("Shift");
+  await page.waitForTimeout(400);
+  check(`${label}: keyboard focus shows the card`, await p.locator(".tip").isVisible());
+  await page.screenshot({ path: `${out}/${label}-focus.png` });
+  const pages = ctx.pages().length;
+  popup = ctx.waitForEvent("page", { timeout: 3000 }).catch(() => null);
+  await page.keyboard.press("Enter");
+  await popup;
+  await page.waitForTimeout(300);
+  check(`${label}: Enter opens the link on the first press`, ctx.pages().length === pages + 1);
   await ctx.close();
 }
 

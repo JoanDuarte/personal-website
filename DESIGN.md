@@ -72,6 +72,10 @@ they were darkened to the least that passes:
 - The Live chip text went from `#1f8a4c` to `#1c8046`, and the Client chip text
   from `#3d6fd6` to `#3b6bcf`.
 
+One deviation is not about color: `landing.html` shows the pill and map cards
+only on hover, and the site also shows them on the first tap on touch screens
+(see **Landing**).
+
 ## Typography
 
 `-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",

@@ -14,6 +14,7 @@ export function CardTaps() {
 
     const close = () => {
       open?.classList.remove("open");
+      open?.querySelector<HTMLElement>(".tip, .map")?.style.removeProperty("translate");
       open = null;
     };
 
@@ -69,7 +70,6 @@ export function CardTaps() {
 // So the card's place comes from the CSS, not from measuring it.
 function shift(owner: Element, card: HTMLElement) {
   const margin = 12;
-  card.style.translate = "";
   const css = getComputedStyle(card);
   const room = document.documentElement.clientWidth;
   const width = Math.min(parseFloat(css.width), parseFloat(css.maxWidth) || Infinity);
