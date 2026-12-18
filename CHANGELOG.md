@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.7.0] - 2026-12-18
+
+### Fixed
+- On joanduarte.com, every link back to the English landing loaded the whole
+  page again and replayed the intro. Vercel answered the router's request for
+  `/` with HTML, because of where the `/` to `/en` rewrite in `next.config.ts`
+  sat in its routing. The rewrite now runs before the filesystem check, and
+  those links change pages in place like the others.
+
+### Changed
+- The intro plays once per visit: only when the visit starts on the landing,
+  and not again after a post, a reload, or the EN/ES switch in the same tab.
+- Pages cross-fade over 0.2s when you move between them, with the View
+  Transitions API. "← Joan Duarte" on a post goes back to the landing where
+  you left it when you came from there. Under reduced motion, pages change
+  without the fade.
+
 ## [2.6.2] - 2026-12-18
 
 ### Fixed

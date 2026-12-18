@@ -15,11 +15,15 @@ const nextConfig: NextConfig = {
   // Spanish is under /es. The lang cookie is set only by the EN/ES switch;
   // with lang=es the plain URLs open in Spanish. A /es link always opens in
   // Spanish, and clicking EN sets lang=en, which ends the redirect.
+  // "/" is rewritten before the filesystem check: as a regular rewrite, Vercel
+  // turned the router's RSC request for "/" into "/index.rsc", then back into
+  // "/", and answered it with HTML, so every link back to the English landing
+  // became a full page load.
   async rewrites() {
-    return [
-      { source: "/", destination: "/en" },
-      { source: "/writing/:slug", destination: "/en/writing/:slug" },
-    ];
+    return {
+      beforeFiles: [{ source: "/", destination: "/en" }],
+      afterFiles: [{ source: "/writing/:slug", destination: "/en/writing/:slug" }],
+    };
   },
   async redirects() {
     const es = [{ type: "cookie" as const, key: "lang", value: "es" }];

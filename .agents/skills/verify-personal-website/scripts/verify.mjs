@@ -361,6 +361,8 @@ async function driveHomeLayout(state) {
   const results = [];
   for (const vp of VIEWPORTS) {
     setViewport(state.browserPageId, vp);
+    // The intro plays once per tab session; forget the visit so this load plays it.
+    evalJson(state.browserPageId, `sessionStorage.removeItem("seen")`);
     runOrca(["goto", "--page", state.browserPageId, "--url", `${state.url}/`]);
     runOrca(["wait", "--page", state.browserPageId, "--load", "load"]);
     const during = evalJson(state.browserPageId, `{ intro: document.documentElement.classList.contains("intro"), reduced: matchMedia("(prefers-reduced-motion: reduce)").matches }`);

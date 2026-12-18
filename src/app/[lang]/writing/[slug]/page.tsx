@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BackLink } from "@/components/back-link";
 import { Controls } from "@/components/controls";
 import posts from "@/data/posts.json";
 import { alternates, isLang, langs, localePath, ui } from "@/lib/i18n";
@@ -54,9 +54,7 @@ export default async function Post(props: Props) {
       <Controls lang={lang} path={`/writing/${post.slug}`} />
       <div className="dots" />
       <main className={`wrap article ${post.slug}`}>
-        <Link className="back" href={localePath(lang, "/")}>
-          {ui[lang].back}
-        </Link>
+        <BackLink href={localePath(lang, "/")}>{ui[lang].back}</BackLink>
         <h1>{post.title}</h1>
         <div className="date">{post.dateLabel}</div>
         {/* Trusted HTML from scripts/import-posts.ts (the approved drafts), in Spanish
