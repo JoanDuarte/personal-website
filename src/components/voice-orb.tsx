@@ -151,8 +151,8 @@ export function VoiceOrb({ lang }: { lang: Lang }) {
       const c = conversationRef.current;
       if (c) {
         const data = status === "talking" ? c.getOutputByteFrequencyData() : c.getInputByteFrequencyData();
-        // Speech sits in the lower part of the spectrum: spread its first half over the bars.
-        const span = Math.max(1, Math.floor(data.length / 2 / BARS));
+        // Speech sits in the lower part of the spectrum: spread its first third over the bars.
+        const span = Math.max(1, Math.floor(data.length / 3 / BARS));
         bars.forEach((bar, i) => {
           let sum = 0;
           for (let k = 0; k < span; k++) sum += data[i * span + k] ?? 0;
