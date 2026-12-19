@@ -2,7 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { type Lang, localePath, ui } from "@/lib/i18n";
-import { play, setSound, soundOn } from "@/lib/sound";
+import { play, setSound, soundOn, updateMusic } from "@/lib/sound";
 
 // The top-right controls of every page: the sound toggle, the theme toggle and
 // the EN/ES switch.
@@ -70,21 +70,32 @@ const watchSound = (onChange: () => void) => {
   return () => observer.disconnect();
 };
 
-// Turns the UI sounds on and off (src/lib/sound.ts). Off until the reader turns
-// them on; turning them on plays one tap, so the reader hears what they chose.
-// While on, any click on a link or button taps; the cards and the call have
-// their own sounds and play them where they open and close.
+// Turns the UI sounds and the ambient pad on and off (src/lib/sound.ts). Off
+// until the reader turns them on; turning them on plays one tap and fades the
+// pad in. While on, any click on a link or button taps; the cards and the call
+// have their own sounds and play them where they open and close. When the pick
+// is remembered from an earlier visit, the pad starts on the first click or key
+// press, since browsers only let audio start from one.
 function SoundToggle({ label }: { label: string }) {
   const on = useSyncExternalStore(watchSound, soundOn, () => false);
 
   useEffect(() => {
+    const wake = () => updateMusic(true);
+    const pause = () => updateMusic();
     function onClick(e: MouseEvent) {
+      wake();
       if (e.defaultPrevented || !(e.target instanceof Element)) return;
       const target = e.target.closest("a, button, [tabindex]");
       if (target && !target.closest(".ctl.sound, .orb-row, .callbar")) play("tap");
     }
     addEventListener("click", onClick);
-    return () => removeEventListener("click", onClick);
+    addEventListener("keydown", wake);
+    document.addEventListener("visibilitychange", pause);
+    return () => {
+      removeEventListener("click", onClick);
+      removeEventListener("keydown", wake);
+      document.removeEventListener("visibilitychange", pause);
+    };
   }, []);
 
   return (
@@ -96,6 +107,7 @@ function SoundToggle({ label }: { label: string }) {
       onClick={() => {
         setSound(!on);
         play("tap");
+        updateMusic(true);
       }}
     >
       <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">

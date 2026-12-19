@@ -573,8 +573,8 @@ async function drivePosts(state) {
             scrollWidth: document.documentElement.scrollWidth,
             clientWidth: document.documentElement.clientWidth,
             ogImage: document.querySelector('meta[property="og:image"]')?.content ?? null,
-            dots: document.querySelector(".dots") ? getComputedStyle(document.querySelector(".dots")).animationName : null,
-            glow: Boolean(document.querySelector(".glow")),
+            halftone: Boolean(document.querySelector(".halftone canvas")),
+            dots: Boolean(document.querySelector(".dots")),
           };
         })()`
       );
@@ -586,7 +586,7 @@ async function drivePosts(state) {
         { check: "imageSizesMatchPixels", ok: m.ratioMismatch.length === 0, actual: m.ratioMismatch },
         { check: "noHorizontalScroll", ok: m.scrollWidth <= m.clientWidth, actual: [m.scrollWidth, m.clientWidth] },
         { check: "ogImage", ok: Boolean(m.ogImage), actual: m.ogImage },
-        { check: "stillDotBackground", ok: m.dots === "none" && !m.glow, actual: { dots: m.dots, glow: m.glow } },
+        { check: "halftoneBackground", ok: m.halftone && !m.dots, actual: { halftone: m.halftone, dots: m.dots } },
         { check: "noPressPhoto", ok: !JSON.stringify(m).includes("messi-trophy-press"), actual: true },
       ];
       results.push({ viewport: vp.name, slug: post.slug, ok: assertions.every((a) => a.ok), assertions, screenshot: shot });

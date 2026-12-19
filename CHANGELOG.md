@@ -8,8 +8,13 @@ All notable changes to this project will be documented in this file.
 - Headphones at the top right of every page, next to the theme and EN/ES
   buttons, turn on soft UI sounds: a tick on links and buttons, a rising and
   falling pair when a card opens and closes on a phone, and a chime when a
-  call starts and ends. They are off until the reader turns them on, the
-  choice is remembered, and the page stays quiet during a call.
+  call starts and ends, over a very quiet ambient pad. They are off until the
+  reader turns them on, the choice is remembered, and the pad fades out
+  during a call and while the tab is hidden.
+
+### Changed
+- Posts and the 404 have the landing's moving halftone, in grey, in place of
+  the still dot grid.
 
 ## [2.9.0] - 2026-12-19
 

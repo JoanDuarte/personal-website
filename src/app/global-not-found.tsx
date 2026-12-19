@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Backdrop } from "@/components/backdrop";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -11,8 +12,8 @@ export default function GlobalNotFound() {
   return (
     <html lang="en">
       <body>
-        <div className="site backdrop article-page">
-          <div className="dots" />
+        <div className="site article-page">
+          <Backdrop />
           <main className="wrap article">
             <Link className="back" href="/">
               ← Joan Duarte

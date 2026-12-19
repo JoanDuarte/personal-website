@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/back-link";
+import { Backdrop } from "@/components/backdrop";
 import { Controls } from "@/components/controls";
 import posts from "@/data/posts.json";
 import { alternates, isLang, langs, localePath, ui } from "@/lib/i18n";
@@ -50,9 +51,9 @@ export default async function Post(props: Props) {
   if (!found) notFound();
   const { lang, post } = found;
   return (
-    <div className="site backdrop article-page">
+    <div className="site article-page">
       <Controls lang={lang} path={`/writing/${post.slug}`} />
-      <div className="dots" />
+      <Backdrop />
       <main className={`wrap article ${post.slug}`}>
         <BackLink href={localePath(lang, "/")}>{ui[lang].back}</BackLink>
         <h1>{post.title}</h1>

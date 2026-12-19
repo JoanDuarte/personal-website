@@ -30,6 +30,15 @@ site he saw.
   and is labeled in English and Spanish.
 - FR-6: Without JavaScript the toggle is hidden and the page works as before.
 
+## Additions (same PR)
+
+- FR-7: A very quiet ambient pad plays with the sounds, controlled by the same
+  toggle. It is generated (no file, no seam), fades in and out over about
+  1.5s, fades out while a call is connecting or open and while the tab is
+  hidden, and never starts without a click or key press.
+- FR-8: Posts and the 404 use the landing's moving halftone with the same fade
+  under the text column, without the project tint.
+
 ## Out of scope
 
 - The orb, its silver halo, the halftone and the bottom blur.
@@ -40,4 +49,6 @@ site he saw.
 - `bun run check` passes; the verify skill passes.
 - Screenshots of the toggle off and on, light and dark, phone and desktop.
 - A recording with audio of a few taps with sound on
-  (`ui-sounds-phone.mp4`).
+  (`ui-sounds-phone.mp4`), and one of the pad fading in on the toggle and out
+  at call start (`music-phone.mp4`).
+- Screenshots of a post, phone and desktop, light and dark.

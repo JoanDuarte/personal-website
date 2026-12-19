@@ -162,7 +162,7 @@ export default async function Page({ params }: Props) {
         <div className="o" />
         <div className="n">Joan Duarte</div>
       </div>
-      <Backdrop />
+      <Backdrop tint />
       <main className="wrap home">
         <VoiceOrb lang={lang} />
 

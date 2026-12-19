@@ -43,21 +43,11 @@ body { margin: 0; overflow-x: clip; }
 
 a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offset: 3px; border-radius: 999px; }
 
-/* Page shell. The landing's background is the halftone canvas
-   (src/components/backdrop.tsx); posts and the 404 keep a still dot grid
-   under a wash of the page color (the backdrop class). */
+/* Page shell. Every page's background is the halftone canvas
+   (src/components/backdrop.tsx). */
 .site { position: relative; min-height: 100dvh; padding: 56px 48px 64px; }
 .wrap { position: relative; z-index: 1; max-width: 600px; margin: 0 auto; }
 
-.dots, .backdrop::after { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.dots {
-  background-image: radial-gradient(light-dark(#d0d0d8, #2e2e33) 1.1px, transparent 1.2px);
-  background-size: 22px 22px;
-}
-.backdrop::after {
-  content: "";
-  background: radial-gradient(800px 500px at 50% 30%, light-dark(#fbfbfd00, #11111300), light-dark(#fbfbfd99, #11111399) 92%);
-}
 
 /* The halftone fades to about 45% under the text column so body and muted
    text keep their contrast; on phones, where the text is the whole width,

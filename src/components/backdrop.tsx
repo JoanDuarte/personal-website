@@ -4,7 +4,7 @@ import type { PaperShaderElement } from "@paper-design/shaders";
 import { ShaderMount } from "@paper-design/shaders-react";
 import { useEffect, useRef, useState } from "react";
 
-// The landing's background: a rotated grid of 5px dots whose size follows a
+// The background of every page: a rotated grid of 5px dots whose size follows a
 // slow, domain-warped noise field, so soft blobs drift across the page. Ported
 // from the mockup Joan approved; Paper Shaders' own halftone needs an image,
 // so this runs its own fragment shader on Paper's ShaderMount, which pauses it
@@ -67,7 +67,9 @@ const inkLight = [0.7, 0.72, 0.76];
 const inkDark = [0.36, 0.37, 0.4];
 const rgb = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255);
 
-export function Backdrop() {
+// On the landing (tint), pointing at a project tints the dots; posts and the
+// 404 keep the grey ink.
+export function Backdrop({ tint: tinted = false }: { tint?: boolean }) {
   const [dark, setDark] = useState(false);
   const [still, setStill] = useState(true);
   const ref = useRef<PaperShaderElement>(null);
@@ -89,6 +91,7 @@ export function Backdrop() {
     };
   }, []);
   useEffect(() => {
+    if (!tinted) return;
     let tint = dark ? inkDark : inkLight, target = tint, amt = 0, goal = 0, frame = 0, last = 0;
     const step = (now: number) => {
       const k = still ? 1 : last ? 1 - Math.exp(-((now - last) / 1000) * 3) : 0;
@@ -112,7 +115,7 @@ export function Backdrop() {
       cancelAnimationFrame(frame);
       events.forEach((e) => document.removeEventListener(e, pick, true));
     };
-  }, [dark, still]);
+  }, [dark, still, tinted]);
   return (
     <div className="halftone" aria-hidden="true">
       <ShaderMount

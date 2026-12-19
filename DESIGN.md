@@ -157,7 +157,7 @@ In the error state End becomes Close.
 
 ## Background
 
-The landing's background is a halftone, from a standalone WebGL mockup Joan
+Every page's background is a halftone, from a standalone WebGL mockup Joan
 approved after seeing a personal site built with Paper Shaders: a grid of
 dots every 5px, turned 15°, whose size follows a slow, domain-warped noise
 field, so soft blobs drift and change shape and the light areas have almost
@@ -183,11 +183,12 @@ hidden tab.
   `#f0b400`, La Cortinería `#b07ad6`, ObraYa `#f5ab00`, jdbrain `#7e55d3`,
   Electricity Maps `#3fae6a`, Strands Agents `#01cb60`. Pills without a brand
   color keep the grey.
-- Without WebGL the landing is on its plain page color.
+  The tint is the landing's only: post pages and the 404 have the same
+  halftone, with the same fade under the text column, in grey.
+- Without WebGL the page is on its plain page color.
 
-Post pages and the 404 keep the earlier grey dots every 22px, held still,
-under a radial wash of the page color (the `backdrop` class); the drafts had
-them plain white, and Joan asked for the landing's background instead.
+Until December 2026, post pages and the 404 had the earlier grey dots every
+22px, held still; Joan asked for the landing's halftone there too.
 
 ## Bottom blur
 
@@ -202,7 +203,7 @@ of the page color.
 
 ## Sound
 
-Soft UI sounds, off until the reader turns them on with the headphones at the
+Soft UI sounds and a quiet ambient pad, off until the reader turns them on with the headphones at the
 top right of every page, left of the theme toggle (`src/lib/sound.ts`). The
 icon is headphones with a slash while off and plain headphones while on;
 `aria-label` is "Sounds" or "Sonidos" with `aria-pressed`. The pick is stored
@@ -220,6 +221,16 @@ ending it plays the same falling once the session is closed. While a call is
 connecting or open, the page plays nothing else, so no sound reaches the
 microphone or plays over Joan's voice. Hover, focus and scroll never make a
 sound.
+
+The pad is made in the browser too, so it has no file and no seam: five
+voices, each a sine and a triangle detuned 5 cents apart, gliding every 14s
+between Dmaj9 and Bm9 under a lowpass whose cutoff drifts around 900 Hz on a
+20s cycle, at about -40 dBFS. It fades in over about 1.5s when sounds are
+turned on and fades out the same way when they are turned off, while a call is
+connecting or open, and while the tab is hidden; once faded out the
+AudioContext is suspended. When sounds were left on from an earlier visit,
+the pad starts on the first click or key press, since browsers only let audio
+start from one.
 
 ## Motion
 
