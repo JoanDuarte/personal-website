@@ -11,7 +11,7 @@ All notable changes to this project will be documented in this file.
   fixed to the bottom of the screen, with a small photo, Listening or Joan is
   speaking, a timer, a waveform of his voice, and End, so the page
   can be read during the call. A blocked microphone, a missing one, a busy
-  agent, or a failed start shows as one line in the bar.
+  agent, a failed start or a dropped call shows as one line in the bar.
 
 ## [2.8.0] - 2026-12-19
 
