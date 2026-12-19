@@ -72,20 +72,26 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
 }
 
 /* Paper Shaders options on the preview (src/components/backdrop.tsx), picked
-   with ?bg=mesh, ?bg=orbit or ?bg=metal. */
-.shader { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
-[data-bg="mesh"] .dots, [data-bg="mesh"] .glow, [data-bg="orbit"] .dots, [data-bg="orbit"] .glow { display: none; }
-.shader.mesh { background: radial-gradient(70vmax 60vmax at 15% 10%, light-dark(#dfe8f9, #16213a), transparent), radial-gradient(60vmax 60vmax at 90% 85%, light-dark(#e8e5f6, #1c1a2e), transparent); }
-.shader.orbit { background: radial-gradient(light-dark(#d0d0d8, #2e2e33) 1.1px, transparent 1.2px) 0 0 / 22px 22px; }
-/* Over the mesh, the column keeps 75% of the page color, so text stays AA. */
-[data-bg="mesh"] .backdrop::after {
-  background: linear-gradient(90deg, light-dark(#fbfbfd00, #11111300) calc(50% - 560px), light-dark(#fbfbfdbf, #111113bf) calc(50% - 320px) calc(50% + 320px), light-dark(#fbfbfd00, #11111300) calc(50% + 560px));
+   with ?bg=rays, neuro, dither or glass. The dot grid and the orb stay. */
+.shader { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+/* rays: light from the top of the page, gone before the text. */
+.shader.rays { position: absolute; bottom: auto; height: 420px; -webkit-mask: linear-gradient(#000, #0000); mask: linear-gradient(#000, #0000); }
+/* neuro: only in the margins, never behind the column; none on phones. */
+.shader.neuro {
+  -webkit-mask: linear-gradient(90deg, #000 calc(50% - 440px), #0000 calc(50% - 330px) calc(50% + 330px), #000 calc(50% + 440px));
+  mask: linear-gradient(90deg, #000 calc(50% - 440px), #0000 calc(50% - 330px) calc(50% + 330px), #000 calc(50% + 440px));
 }
-.shader.metal { position: absolute; inset: auto; top: 46px; left: calc(max(48px, 50% - 300px) - 10px); width: 96px; height: 96px; z-index: 0; }
-[data-bg="metal"] .orb .halo { display: none; }
+/* dither: a wash from the top right corner. */
+.shader.dither {
+  -webkit-mask: radial-gradient(48vmax 40vmax at 100% 0, #000, #0000); mask: radial-gradient(48vmax 40vmax at 100% 0, #000, #0000);
+}
 @media (max-width: 680px) {
-  .shader.metal { top: 30px; left: 10px; }
+  .shader.neuro { display: none; }
+  .shader.dither { -webkit-mask: radial-gradient(150px 110px at 100% 0, #000, #0000); mask: radial-gradient(150px 110px at 100% 0, #000, #0000); }
 }
+/* glass: a banner on the project card with its logo behind fluted glass. */
+.tip .art { display: none; }
+[data-bg="glass"] .tip .art { display: block; height: 72px; margin: -4px -6px 6px; border-radius: 9px; overflow: hidden; background: var(--graph); }
 
 /* Bottom blur (src/components/bottom-blur.tsx), built like catherby.app's:
    four backdrop blurs, each stronger and masked lower, fading in while the
