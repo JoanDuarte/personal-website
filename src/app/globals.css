@@ -83,7 +83,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
 }
 /* dither: a wash from the top right corner. */
 .shader.dither {
-  -webkit-mask: radial-gradient(48vmax 40vmax at 100% 0, #000, #0000); mask: radial-gradient(48vmax 40vmax at 100% 0, #000, #0000);
+  -webkit-mask: radial-gradient(60vmax 50vmax at 100% 0, #000 20%, #0000); mask: radial-gradient(60vmax 50vmax at 100% 0, #000 20%, #0000);
 }
 @media (max-width: 680px) {
   .shader.neuro { display: none; }
@@ -91,7 +91,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
 }
 /* glass: a banner on the project card with its logo behind fluted glass. */
 .tip .art { display: none; }
-[data-bg="glass"] .tip .art { display: block; height: 72px; margin: -4px -6px 6px; border-radius: 9px; overflow: hidden; background: var(--graph); }
+[data-bg="glass"] .tip .art { display: block; pointer-events: none; height: 72px; margin: -4px -6px 6px; border-radius: 9px; overflow: hidden; background: var(--graph); }
 
 /* Bottom blur (src/components/bottom-blur.tsx), built like catherby.app's:
    four backdrop blurs, each stronger and masked lower, fading in while the

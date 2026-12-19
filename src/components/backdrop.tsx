@@ -78,7 +78,7 @@ export function Backdrop() {
         <Dithering
           {...cheap}
           colorBack="#00000000"
-          colorFront={dark ? "#4d6fae80" : "#8aa6d880"}
+          colorFront={dark ? "#4d6faea6" : "#8aa6d8d9"}
           shape="warp"
           type="4x4"
           size={2}
