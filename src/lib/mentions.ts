@@ -8,8 +8,9 @@ import { mapBackground, places, type PlaceId } from "@/lib/places";
 // Formula 1) are left as text. Every
 // URL here was opened and answered 200 with the page it names; see the PR
 // that added this file for the list, and for the mentions left unlinked.
-// `es` is the name as the Spanish post writes it, when it differs.
-type Mention = { text: string; es?: string } & ({ href: string } | { place: PlaceId });
+// `es` is the name as the Spanish post writes it, when it differs, and
+// `esHref` the page in Spanish, when the site has one and `href` is not it.
+type Mention = { text: string; es?: string } & ({ href: string; esHref?: string } | { place: PlaceId });
 
 const links = {
   amazonWorldForSale: "https://www.amazon.com/World-Sale-Money-Traders-Resources/dp/0190078952",
@@ -18,7 +19,7 @@ const links = {
 
 export const mentions: Record<string, Mention[]> = {
   "vaca-muerta-build": [
-    { text: "YPF", href: "https://ypf.com/" },
+    { text: "YPF", href: "https://english.ypf.com/", esHref: "https://ypf.com/" },
     { text: "Vaca Muerta Build", href: "https://vacamuertabuild.com.ar/" },
     { text: "Vaca Muerta", place: "vaca-muerta" },
     { text: "Rosario", place: "rosario" },
@@ -26,14 +27,14 @@ export const mentions: Record<string, Mention[]> = {
     { text: "The World for Sale", href: links.amazonWorldForSale },
     { text: "Javier Blas", href: "https://www.penguin.co.uk/authors/243797/javier-blas" },
     { text: "Jack Farchy", href: "https://www.penguin.co.uk/authors/243798/jack-farchy" },
-    { text: "Catherby", href: "https://catherby.app" },
+    { text: "Catherby", href: "https://catherby.app/en", esHref: "https://catherby.app" },
     { text: "Glencore", href: "https://www.glencore.com/" },
     { text: "Vitol", href: "https://www.vitol.com/" },
     { text: "Lucas Corsino", href: "https://x.com/LuccasCorsino" },
   ],
   "the-tool-i-was-missing": [
     { text: "DL3ARN", href: links.dl3arn },
-    { text: "GPT-4", href: "https://openai.com/index/gpt-4/" },
+    { text: "GPT-4", href: "https://openai.com/index/gpt-4/", esHref: "https://openai.com/es-419/index/gpt-4/" },
     { text: "VS Code", href: "https://code.visualstudio.com/" },
     { text: "Supabase", href: "https://supabase.com/" },
     { text: "OpenAI API", href: "https://platform.openai.com/" },
@@ -43,7 +44,7 @@ export const mentions: Record<string, Mention[]> = {
     { text: "Buenos Aires", place: "buenos-aires" },
     { text: "Experiencia Endeavor", href: "https://www.endeavor.org.ar/" },
     { text: "DL3ARN", href: links.dl3arn },
-    { text: "Globant", href: "https://www.globant.com/" },
+    { text: "Globant", href: "https://www.globant.com/", esHref: "https://www.globant.com/es" },
     { text: "9z", href: "https://9z.gg/" },
   ],
   "messi-and-me": [
@@ -51,7 +52,7 @@ export const mentions: Record<string, Mention[]> = {
     { text: "Monumento a la Bandera", place: "monumento" },
   ],
   "three-graphics-cards": [
-    { text: "the Merge", es: "el Merge", href: "https://ethereum.org/roadmap/merge/" },
+    { text: "the Merge", es: "el Merge", href: "https://ethereum.org/roadmap/merge/", esHref: "https://ethereum.org/es/roadmap/merge/" },
     { text: "Buenos Aires", place: "buenos-aires" },
     { text: "Vitalik", href: "https://vitalik.eth.limo/" },
     { text: "LABITCONF", href: "https://www.labitconf.com/" },
@@ -99,7 +100,7 @@ export function annotate(html: string, list: Mention[], lang: Lang): string {
         if (done.has(text)) return text;
         done.add(text);
         const m = byText.get(text)!;
-        return "place" in m ? placeHtml(m.place, text, lang) : linkHtml(m.href, text);
+        return "place" in m ? placeHtml(m.place, text, lang) : linkHtml((lang === "es" && m.esHref) || m.href, text);
       });
     })
     .join("");

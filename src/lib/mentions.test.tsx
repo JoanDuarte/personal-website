@@ -12,9 +12,10 @@ const unlink = (html: string) =>
 for (const post of posts) {
   const list = mentions[post.slug];
 
-  test(`${post.slug}: the Spanish post links the same pages and places as the English one`, () => {
+  test(`${post.slug}: the Spanish post links the same pages and places as the English one, in Spanish when it can`, () => {
     const hrefs = (html: string) => [...html.matchAll(/<a class="ul[^"]*" href="([^"]+)"/g)].map((m) => m[1]).sort();
-    expect(hrefs(annotate(toSpanish(post).html, list, "es"))).toEqual(hrefs(annotate(post.html, list, "en")));
+    const toEs = (href: string) => list.flatMap((m) => ("href" in m && m.href === href && m.esHref ? [m.esHref] : []))[0] ?? href;
+    expect(hrefs(annotate(toSpanish(post).html, list, "es"))).toEqual(hrefs(annotate(post.html, list, "en")).map(toEs).sort());
   });
 
   test(`${post.slug}: the Spanish post keeps the layout and photos`, () => {

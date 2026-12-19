@@ -19,7 +19,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return isLang(lang) ? { alternates: alternates(lang, "/") } : {};
 }
 
-// Every pill on the landing, with its card in the page's language.
+// Every pill on the landing, with its card in the page's language. Links go to
+// the site's version in the page's language when it has one: Catherby (/en),
+// Flare (/es), Clikan's App Store page (the Argentine store for Spanish).
 function pills(lang: Lang) {
   const t = ui[lang];
   const en = lang === "en";
@@ -28,9 +30,9 @@ function pills(lang: Lang) {
     inception: p({ logo: "inception.png", name: "Inception Crypto", card: { meta: "2020–2026", text: en ? "150 Bitcoin miners. They paid for everything after." : "150 mineros de Bitcoin. Pagaron todo lo que vino después." } }),
     dl3arn: p({ href: "https://dl3arn.vercel.app", logo: "dl3arn.png", name: "DL3ARN", closed: true, card: { status: "closed", meta: "2022–2024", text: en ? "Turn credentials into digital ones anyone can verify." : "Pasá credenciales a digitales que cualquiera puede verificar.", cta: t.site } }),
     stevay: p({ href: "https://stevay.com", logo: "stevay.svg", name: "Stevay", card: { meta: en ? "Software studio · since 2025" : "Estudio de software · desde 2025", text: en ? "Custom software, automation and AI agents for Argentine companies. With Franco Quattroqui, since 2025." : "Software a medida, automatización y agentes de IA para empresas argentinas. Con Franco Quattroqui, desde 2025.", cta: t.site } }),
-    catherby: p({ href: "https://catherby.app", logo: "catherby.png", name: "Catherby", live: true, card: { status: "live", meta: en ? "Main product" : "Producto principal", text: en ? "Agents that run a farm's back office: sales, stock, partners, payroll. They ask before they move money." : "Agentes que llevan la administración de un campo: ventas, stock, socios, sueldos. Preguntan antes de mover plata.", cta: t.site } }),
-    flare: p({ href: "https://heyflare.app", logo: "heyflare.png", name: "Flare", live: true, card: { status: "live", meta: en ? "iOS and Android · #3 on Product Hunt" : "iOS y Android · #3 en Product Hunt", text: en ? "Say what's going on with you, and your closest friends hear it. #3 on Product Hunt." : "Contá qué te está pasando y lo escuchan tus amigos más cercanos. #3 en Product Hunt.", cta: t.site } }),
-    clikan: p({ href: "https://apps.apple.com/us/app/clikan-capture-your-real-life/id6754784652", logo: "clikan.png", name: "Clikan", closed: true, card: { status: "closed", meta: "2025", text: en ? "An app to save real moments." : "Una app para guardar momentos reales.", cta: t.appStore } }),
+    catherby: p({ href: en ? "https://catherby.app/en" : "https://catherby.app", logo: "catherby.png", name: "Catherby", live: true, card: { status: "live", meta: en ? "Main product" : "Producto principal", text: en ? "Agents that run a farm's back office: sales, stock, partners, payroll. They ask before they move money." : "Agentes que llevan la administración de un campo: ventas, stock, socios, sueldos. Preguntan antes de mover plata.", cta: t.site } }),
+    flare: p({ href: en ? "https://heyflare.app" : "https://heyflare.app/es", logo: "heyflare.png", name: "Flare", live: true, card: { status: "live", meta: en ? "iOS and Android · #3 on Product Hunt" : "iOS y Android · #3 en Product Hunt", text: en ? "Say what's going on with you, and your closest friends hear it. #3 on Product Hunt." : "Contá qué te está pasando y lo escuchan tus amigos más cercanos. #3 en Product Hunt.", cta: t.site } }),
+    clikan: p({ href: `https://apps.apple.com/${en ? "us" : "ar"}/app/clikan-capture-your-real-life/id6754784652`, logo: "clikan.png", name: "Clikan", closed: true, card: { status: "closed", meta: "2025", text: en ? "An app to save real moments." : "Una app para guardar momentos reales.", cta: t.appStore } }),
     verelyn: p({ href: "https://verelyn.com", logo: "verelyn.png", name: "Verelyn", closed: true, card: { status: "closed", meta: "2026", text: en ? "News briefings with sources, for your AI assistant or your inbox." : "Resúmenes de noticias con fuentes, para tu asistente de IA o tu mail.", cta: t.site } }),
     prive: p({ href: "https://heyprive.com", logo: "heyprive.png", name: "Privé", closed: true, card: { status: "closed", meta: "2026", text: en ? "Sell and get paid through Telegram, with Mercado Pago." : "Vendé y cobrá por Telegram, con Mercado Pago.", cta: t.site } }),
     aequsy: p({ href: "https://aequsy.vercel.app", logo: "aequsy.png", name: "Aequsy", closed: true, card: { status: "closed", meta: "2025", text: en ? "Prize draws for life goals, verified on-chain." : "Sorteos para metas de vida, verificados on-chain.", cta: t.site } }),
