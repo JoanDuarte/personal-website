@@ -3,7 +3,8 @@
 A light page in the Apple system font: a few paragraphs in Joan's voice where
 every project is a small pill with its logo, a GitHub contribution graph, a
 list of posts, and the voice orb at the top as Joan's photo with a silver halo.
-Behind it, a dot grid that pans slowly and a soft light that wanders across it.
+Behind it, faint contour lines with a pale light drifting under them, and a
+blur along the bottom of the screen while you scroll.
 
 ## Where it comes from
 
@@ -13,9 +14,10 @@ design he built and approved as a static HTML file:
 `jdbrain/career/website-v7/post-drafts/*.html` (one per post). Those files are
 the spec. The site ports them as they are; the only intended differences are
 listed under **Deviations**. The "Play" bar at the top of `landing.html` is a
-demo control and is not ported: the intro plays once on load instead. Of the
-three backgrounds in that file, the one Joan picked is `bb` (dots with the
-wandering light), at the strength it has there.
+demo control and is not ported: the intro plays once on load instead. The
+background in that file (`bb`, dots with a wandering light) was replaced in
+December 2026 by the contour lines under **Background**, one of three
+options tried on a preview.
 
 ## Color
 
@@ -138,13 +140,27 @@ hover or focus.
 
 ## Background
 
-Two fixed layers behind the text: grey dots every 22px panning diagonally
-over 90 seconds, and the same grid in blue, masked to a 300×260 soft spot that
-wanders between five points over 18 seconds. A radial wash of the page color
-keeps the edges quiet. Post pages share the dots and the wash (the `backdrop`
-class) on the page color, held still and without the wandering light; the
-drafts had them plain white, and Joan asked for the landing's background
-instead.
+Two fixed layers behind the text. Contour lines in `#dcdce3` (`#29292e` in
+dark), held still: `public/images/topo.svg`, a 960px tile that repeats
+without a seam, written by `bun run scripts/design/topo.ts` from a few
+periodic waves traced with marching squares. Under them, a pale blue light
+(`#e3ebf9`, `#1d2944` in dark) about 70% of the screen wide drifts across the
+page over 40 seconds, moved with `transform` only. Over both, the 600px
+column keeps 75% of the page color, so the text stays AA on the brightest
+point of the light; on a phone the column is the whole screen and the
+background is quieter. Post pages and the 404 have the lines and the column
+without the light.
+
+## Bottom blur
+
+`src/components/bottom-blur.tsx`, built like the one on catherby.app: four
+stacked `backdrop-filter` blurs of 1, 2, 4 and 6px, each masked to start
+lower, along the bottom 72px of the screen (110px under 760px), with a 25%
+tint of the page color on the last. It fades in over 0.3s once the page is
+scrolled and fades out at the top, in the last 120px of the page, and while
+a pill or map card is open, so a card near the bottom is never under it. It
+never takes clicks. Where `backdrop-filter` is missing, the last layer is a
+fade to 80% of the page color instead.
 
 ## Motion
 
@@ -166,7 +182,8 @@ instead.
   browser's back and forward swap pages at once and restore the scroll.
   Browsers without the API change pages without one.
 - Pills lift on hover, cards fade in over 0.22s, Writing rows slide 6px.
-- The background pans and the light wanders; the orb halo breathes.
+- The light under the contour lines drifts; the orb halo breathes; the
+  bottom blur fades in and out.
 - Under `prefers-reduced-motion` nothing animates, there is no splash, and
   pages change without a cross-fade.
 

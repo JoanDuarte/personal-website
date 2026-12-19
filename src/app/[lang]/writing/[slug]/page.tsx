@@ -52,7 +52,7 @@ export default async function Post(props: Props) {
   return (
     <div className="site backdrop article-page">
       <Controls lang={lang} path={`/writing/${post.slug}`} />
-      <div className="dots" />
+      <div className="topo" />
       <main className={`wrap article ${post.slug}`}>
         <BackLink href={localePath(lang, "/")}>{ui[lang].back}</BackLink>
         <h1>{post.title}</h1>

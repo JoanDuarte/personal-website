@@ -161,7 +161,7 @@ export default async function Page({ params }: Props) {
         <div className="o" />
         <div className="n">Joan Duarte</div>
       </div>
-      <div className="dots" />
+      <div className="topo" />
       <div className="glow" />
       <main className="wrap home">
         <VoiceOrb lang={lang} />
