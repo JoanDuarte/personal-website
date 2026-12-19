@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 // Every pill on the landing, with its card in the page's language. Links go to
 // the site's version in the page's language when it has one: Catherby (/en),
-// Flare (/es), Clikan's App Store page (the Argentine store for Spanish).
+// Flare (/es), Clikan's App Store page (the Argentine store for Spanish), Chess.com (/es).
 function pills(lang: Lang) {
   const t = ui[lang];
   const en = lang === "en";
@@ -47,7 +47,7 @@ function pills(lang: Lang) {
     orca: p({ href: "https://orca.dev", logo: "orca.png", name: "Orca", card: { meta: en ? "Desktop app" : "App de escritorio", text: en ? "Where I run my agents: each one has its job, its memory and its own workspace." : "Donde corro mis agentes: cada uno tiene su tarea, su memoria y su propio espacio de trabajo.", cta: t.site } }),
     jdstack: p({ href: "https://github.com/JoanDuarte/jdstack", logo: "github.png", name: "Jdstack", card: { title: "jdstack", status: "oss", text: en ? "The skills and playbooks my agents follow: how to plan, fix a bug, review and ship." : "Las skills y playbooks que siguen mis agentes: cómo planear, arreglar un bug, revisar y publicar.", cta: t.onGitHub } }),
     jdbrain: p({ logo: "obsidian.png", name: "Jdbrain", card: { title: "jdbrain", status: "priv", text: en ? "My notes, books, courses and decisions, in one place my agents can read." : "Mis notas, libros, cursos y decisiones, en un lugar que mis agentes pueden leer." } }),
-    chess: p({ href: "https://www.chess.com/member/joanduarte98", logo: "chess.png", name: en ? "Chess" : "Ajedrez" }),
+    chess: p({ href: `https://www.chess.com/${en ? "" : "es/"}member/joanduarte98`, logo: "chess.png", name: en ? "Chess" : "Ajedrez" }),
     reading: p({ href: "https://www.goodreads.com/joanduarte", logo: "goodreads.png", name: en ? "Reading" : "Lectura" }),
     github: p({ href: "https://github.com/JoanDuarte", logo: "github.png", name: "GitHub" }),
     x: p({ href: "https://x.com/jotyduarte", logo: "x.png", name: "X" }),

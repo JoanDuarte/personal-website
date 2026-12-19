@@ -24,7 +24,7 @@ export const mentions: Record<string, Mention[]> = {
     { text: "Vaca Muerta", place: "vaca-muerta" },
     { text: "Rosario", place: "rosario" },
     { text: "Neuquén", place: "neuquen" },
-    { text: "The World for Sale", href: links.amazonWorldForSale },
+    { text: "The World for Sale", href: links.amazonWorldForSale, esHref: "https://www.amazon.com/-/es/dp/0190078952" },
     { text: "Javier Blas", href: "https://www.penguin.co.uk/authors/243797/javier-blas" },
     { text: "Jack Farchy", href: "https://www.penguin.co.uk/authors/243798/jack-farchy" },
     { text: "Catherby", href: "https://catherby.app/en", esHref: "https://catherby.app" },
