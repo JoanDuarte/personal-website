@@ -6,6 +6,7 @@
       "name": "personal-website-scaffold",
       "dependencies": {
         "@elevenlabs/client": "^1.1.2",
+        "@paper-design/shaders": "0.0.84",
         "@paper-design/shaders-react": "0.0.84",
         "@vercel/analytics": "^2.0.1",
         "next": "16.2.2",
