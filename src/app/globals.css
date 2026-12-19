@@ -184,6 +184,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
 }
 .callbar .end { background: var(--end); }
 .callbar .close { background: #ffffff26; }
+@media (max-width: 440px) {
+  .callbar { gap: 10px; }
+  .callbar .wave { gap: 2px; }
+  .callbar .wave i { width: 2px; }
+  .callbar button { padding: 0 14px; }
+}
 /* Room under the last line, so the bar never covers it. */
 :root:has(.callbar) .site { padding-bottom: 120px; }
 

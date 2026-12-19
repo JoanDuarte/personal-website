@@ -108,8 +108,9 @@ export function VoiceOrb({ lang }: { lang: Lang }) {
           setStartedAt(Date.now());
           setStatus("listening");
         },
-        onDisconnect: () => {
+        onDisconnect: (details) => {
           if (!mine()) return;
+          if (details.reason === "error") return fail(text.error);
           conversationRef.current = null;
           setStatus((s) => (s === "error" ? s : "idle"));
         },
@@ -139,18 +140,19 @@ export function VoiceOrb({ lang }: { lang: Lang }) {
     return () => clearInterval(id);
   }, [live, startedAt]);
 
-  // The waveform: the microphone's frequencies while Joan listens, his voice's
-  // while he speaks, written straight to the bars every frame. Still under
-  // reduced motion.
+  // The waveform: the frequencies of Joan's voice while he speaks, written
+  // straight to the bars every frame. Over WebRTC the SDK has no analyser for
+  // the microphone, so while he listens the bars rest. Still under reduced
+  // motion.
   useEffect(() => {
     const wave = waveRef.current;
-    if (!live || !wave || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (status !== "talking" || !wave || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const bars = Array.from(wave.children) as HTMLElement[];
     let frame = 0;
     const draw = () => {
       const c = conversationRef.current;
       if (c) {
-        const data = status === "talking" ? c.getOutputByteFrequencyData() : c.getInputByteFrequencyData();
+        const data = c.getOutputByteFrequencyData();
         // Speech sits in the lower part of the spectrum: spread its first third over the bars.
         const span = Math.max(1, Math.floor(data.length / 3 / BARS));
         bars.forEach((bar, i) => {
@@ -166,7 +168,7 @@ export function VoiceOrb({ lang }: { lang: Lang }) {
       cancelAnimationFrame(frame);
       bars.forEach((bar) => (bar.style.transform = ""));
     };
-  }, [live, status]);
+  }, [status]);
 
   useEffect(() => () => void end(), [end]);
 
@@ -213,8 +215,10 @@ export function VoiceOrb({ lang }: { lang: Lang }) {
         createPortal(
           <div className={`callbar${status === "error" ? " failed" : ""}`} role="region" aria-label={text.bar}>
             <span className="face" aria-hidden="true" />
-            <span className="state" aria-live="polite">
-              <span className="s1">{label}</span>
+            <span className="state">
+              <span className="s1" aria-live="polite">
+                {label}
+              </span>
               {sub && <span className="s2">{sub}</span>}
             </span>
             {status !== "error" && (

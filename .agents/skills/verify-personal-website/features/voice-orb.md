@@ -1,6 +1,6 @@
 # Voice orb
 
-The header is Joan's photo with a silver halo that breathes (it never rotates) and his name. Under it, a button reads "Talk to me · in my voice" ("Hablá conmigo · con mi voz"). Clicking it starts the ElevenLabs agent over WebRTC, and the call shows in a dark bar fixed to the bottom of the screen: a small photo, the state (Connecting…, Listening, Joan is speaking) and a timer, a waveform from the call's audio, and End. Errors (microphone blocked, no microphone, busy, failed) show as one short line in the bar with Close.
+The header is Joan's photo with a silver halo that breathes (it never rotates) and his name. Under it, a button reads "Talk to me · in my voice" ("Hablá conmigo · con mi voz"). Clicking it starts the ElevenLabs agent over WebRTC, and the call shows in a dark bar fixed to the bottom of the screen: a small photo, the state (Connecting…, Listening, Joan is speaking) and a timer, a waveform of Joan's voice (it rests while he listens: over WebRTC the SDK has no microphone analyser), and End. Errors (microphone blocked, no microphone, busy, failed) show as one short line in the bar with Close.
 
 ## Sub-features
 

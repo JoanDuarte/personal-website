@@ -141,9 +141,10 @@ themes, 420px wide at most, above the bottom blur and under the intro splash.
 It slides up when the call starts and the page keeps scrolling behind it,
 with 120px more room at the end so the last line is never under it. In it: a
 40px photo, the state and the time since the agent answered, a waveform of
-14 bars, and End in `--end`. While Joan listens the bars follow the
-microphone, while he speaks they follow his voice, both from the SDK's
-frequency data; under reduced motion they hold still. The orb keeps its call
+14 bars, and End in `--end`. While Joan speaks the bars follow his voice,
+from the SDK's frequency data; while he listens they rest, because over
+WebRTC the SDK has no analyser for the microphone. Under reduced motion they
+hold still. The orb keeps its call
 states too.
 
 | State | Bar first line | Bar second line | Orb |
