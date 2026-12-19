@@ -6,7 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 - Project links and links in posts open the linked site in the page's
-  language when the site has that version. From English, Catherby opens /en
+  language when the site has that version. From English, Stevay and Catherby open /en
   and YPF opens english.ypf.com. From Spanish, Flare opens /es, Clikan opens
   the Argentine App Store, Chess.com and Amazon open in Spanish, and GPT-4,
   Globant and the Merge open their Spanish pages. Sites with one language
