@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.9.0] - 2026-12-19
+
+### Changed
+- The top of the landing is Joan's photo with its silver halo and his name,
+  and under it a "Talk to me · in my voice" button ("Hablá conmigo · con mi
+  voz"). The photo is no longer the button. The call shows in a dark bar
+  fixed to the bottom of the screen, with a small photo, Listening or Joan is
+  speaking, a timer, a waveform from the call's audio, and End, so the page
+  can be read during the call. A blocked microphone, a missing one, a busy
+  agent, or a failed start shows as one line in the bar.
+
 ## [2.8.0] - 2026-12-19
 
 ### Changed

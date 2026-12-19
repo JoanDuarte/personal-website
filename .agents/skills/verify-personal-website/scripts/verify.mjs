@@ -328,12 +328,12 @@ async function cmdDoctor(state) {
 }
 
 // The landing intro sets html.intro until about 3.6s after load.
-const INTRO_DONE_FN = `document.readyState === 'complete' && !document.documentElement.classList.contains('intro') && Boolean(document.querySelector('button.orb-row'))`;
+const INTRO_DONE_FN = `document.readyState === 'complete' && !document.documentElement.classList.contains('intro') && Boolean(document.querySelector('button.talk-btn'))`;
 
 async function loadPage(pageId, url) {
   runOrca(["goto", "--page", pageId, "--url", url]);
   runOrca(["wait", "--page", pageId, "--load", "load"]);
-  runOrca(["wait", "--page", pageId, "--fn", INTRO_DONE_FN.replace(" && Boolean(document.querySelector('button.orb-row'))", ""), "--timeout", "10000"]);
+  runOrca(["wait", "--page", pageId, "--fn", INTRO_DONE_FN.replace(" && Boolean(document.querySelector('button.talk-btn'))", ""), "--timeout", "10000"]);
   await sleep(400);
 }
 
@@ -394,7 +394,7 @@ async function driveHomeLayout(state) {
       { check: "introRunsOnFirstLoad", ok: during.intro || during.reduced, actual: during },
       { check: "noHorizontalScroll", ok: m.scrollWidth <= m.clientWidth, actual: [m.scrollWidth, m.clientWidth] },
       { check: "columnAtMost600", ok: m.wrapWidth > 0 && m.wrapWidth <= 600, actual: m.wrapWidth },
-      { check: "twelveBlocks", ok: m.blocks === 12, actual: m.blocks },
+      { check: "thirteenBlocks", ok: m.blocks === 13, actual: m.blocks },
       { check: "headings", ok: /^Contributions \([\d,]+ in the last year\)$/.test(m.headings[0] ?? "") && /^Writing \(\d+ posts\)$/.test(m.headings[1] ?? "") && m.headings.length === 2, actual: m.headings },
       { check: "graphHasAYear", ok: m.cells >= 365, actual: m.cells },
       { check: "graphFits", ok: !m.graphOverflows, actual: m.visibleColumns },
@@ -482,7 +482,7 @@ async function driveLinksAndCards(state, opts) {
     actual: map,
   });
 
-  // Four real Tabs (the theme toggle, the EN/ES switch, the orb, Rosario) open the map card by keyboard, above the next paragraph.
+  // Four real Tabs (the theme toggle, the EN/ES switch, the call button, Rosario) open the map card by keyboard, above the next paragraph.
   runOrca(["eval", "--page", state.browserPageId, "--expression", "document.activeElement?.blur(); window.scrollTo(0, 0)"]);
   for (let i = 0; i < 4; i++) runOrca(["keypress", "--page", state.browserPageId, "--key", "Tab"]);
   await sleep(400);
@@ -529,20 +529,23 @@ async function driveVoiceOrb(state) {
   const read = () =>
     evalJson(
       state.browserPageId,
-      `(() => { const b = document.querySelector("button.orb-row"); const halo = getComputedStyle(b.querySelector(".halo")); return { label: b.querySelector(".t1").textContent, hint: b.querySelector(".t2").textContent, orb: b.querySelector(".orb").className, pressed: b.getAttribute("aria-pressed"), halo: halo.animationName }; })()`
+      `(() => { const b = document.querySelector("button.talk-btn"); const bar = document.querySelector(".callbar"); return { name: document.querySelector(".orb-row .name").textContent, button: b.textContent, pressed: b.getAttribute("aria-pressed"), orb: document.querySelector(".orb").className, halo: getComputedStyle(document.querySelector(".orb .halo")).animationName, bar: bar ? { state: bar.querySelector(".s1").textContent, position: getComputedStyle(bar).position, z: getComputedStyle(bar).zIndex, inBody: bar.parentElement === document.body } : null }; })()`
     );
   const before = read();
   const beforePath = saveScreenshot(state.browserPageId, join(dir, "idle.png"));
-  runOrca(["click", "--page", state.browserPageId, "--selector", "button.orb-row"]);
+  runOrca(["click", "--page", state.browserPageId, "--selector", "button.talk-btn"]);
   await sleep(4000);
   const after = read();
   const afterPath = saveScreenshot(state.browserPageId, join(dir, "after-click.png"));
-  if (after.pressed === "true") runOrca(["click", "--page", state.browserPageId, "--selector", "button.orb-row"]);
+  runOrca(["eval", "--page", state.browserPageId, "--expression", `document.querySelector(".callbar button")?.click()`]);
+  await sleep(500);
+  const ended = read();
   const checks = [
-    { check: "idleLabel", ok: before.label === "Talk to me" && before.hint === "Tap to ask me anything, in my own voice", actual: before },
+    { check: "idleHeader", ok: before.name === "Joan Duarte" && before.button === "Talk to me · in my voice" && before.bar === null, actual: before },
     { check: "haloOnlyBreathes", ok: before.halo === "soft", actual: before.halo },
-    // Without a granted microphone the session stays in Connecting or reports an error; both mean the click reached ElevenLabs.
-    { check: "clickStartsSession", ok: ["Connecting…", "Listening", "Joan is talking", "Voice unavailable"].includes(after.label), actual: after },
+    // Without a granted microphone the call stays on Connecting or shows a short reason in the bar; either means the click reached ElevenLabs.
+    { check: "clickOpensCallBar", ok: Boolean(after.bar?.inBody && after.bar.position === "fixed" && after.bar.z === "45" && after.bar.state), actual: after },
+    { check: "endClosesBar", ok: ended.bar === null && ended.pressed === "false", actual: ended },
   ];
   return { feature: "voice-orb", ok: checks.every((c) => c.ok), checks, artifacts: { beforePath, afterPath } };
 }

@@ -88,7 +88,7 @@ orca screenshot --page <id> --json
 
 Stable handles in this repo:
 
-- Voice orb: `button.orb-row` (`aria-pressed="true"` during a session); labels in `.t1` and `.t2`; state classes `listening` and `speaking` on `.orb`
+- Voice orb: `.orb-row` (photo and name); `button.talk-btn` starts a call (`aria-pressed="true"` during it); the call bar is `.callbar` on `document.body`, state in `.s1`, timer in `.s2`, End or Close is its button; state classes `listening` and `speaking` on `.orb`
 - Intro: `html.intro` while it plays; `.splash`
 - Project pills: `.pill` (`a` with an href, or `span` for Inception Crypto and Jdbrain); their cards: `.pill .tip`
 - Dotted prose links: `.home a.ul`; the Rosario link `a.loc` and its map card `a.loc .map`
@@ -114,7 +114,7 @@ Proof standards:
 
 - Exercise real user interactions (`orca hover`, `orca focus`, `orca click`) and inspect resulting DOM, console, and network state, not only a final screenshot.
 - Verify SSR HTML and metadata PNG headers over real HTTP alongside rendered browser checks.
-- Do not mock browser APIs to hide broken asset requests. Live microphone conversations ("Listening" and "Joan is talking") require microphone hardware and permission; in an automated browser the click stops at "Connecting…" or "Voice unavailable", and that is reported as such.
+- Do not mock browser APIs to hide broken asset requests. Live microphone conversations ("Listening" and "Joan is talking") require microphone hardware and permission; in an automated browser the click stops at "Connecting…" or an error line in the call bar, and that is reported as such.
 
 ## Cleanup
 

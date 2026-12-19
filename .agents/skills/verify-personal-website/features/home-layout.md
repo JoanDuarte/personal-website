@@ -5,7 +5,7 @@ The landing plays its intro once per visit, when the tab's session starts on it 
 ## Sub-features
 
 - `intro-once` verifies `html.intro` is set right after load and gone (splash hidden, every block at opacity 1) by 3.6s.
-- `layout-desktop` verifies the column and the 12 blocks at `1440x900`, and the contact line on one line.
+- `layout-desktop` verifies the column and the 13 blocks at `1440x900`, and the contact line on one line.
 - `layout-phone` verifies no horizontal scroll at `390x844`, with the oldest weeks of the graph hidden so it fits.
 - `layout-clean-logs` verifies zero console errors and zero failed same-origin requests.
 

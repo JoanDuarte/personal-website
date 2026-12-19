@@ -12,7 +12,7 @@ This directory is the maintained source for verifying the user-facing behavior o
 ## Driving conventions
 
 - Start each feature from a fresh `goto` so the intro and viewport do not carry over.
-- Prefer stable classes from the design (`button.orb-row`, `.pill`, `.tip`, `.grid i[data-t]`, `.posts a.post`, `main.article`) over pixel coordinates.
+- Prefer stable classes from the design (`button.talk-btn`, `.pill`, `.tip`, `.grid i[data-t]`, `.posts a.post`, `main.article`) over pixel coordinates.
 - Wait for `html.intro` to be gone before measuring the landing.
 - Check `orca console` and `orca network` on the pinned page for every rendered view.
 - Leave proof artifacts untouched during cleanup.

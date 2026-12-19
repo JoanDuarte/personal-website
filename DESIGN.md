@@ -35,7 +35,8 @@ text/background pair the page uses against 4.5:1. Decorative colors
 | `--ink` | `#1d1d1f` | pill names, headings, post titles, closing line of a post |
 | `--body` | `#6e6e73` | landing prose |
 | `--prose` | `#424245` | post prose, card text |
-| `--muted` | `#707074` | orb hint, post subtitles and dates, captions, card meta and hint, closed pills |
+| `--muted` | `#707074` | "in my voice" on the call button, post subtitles and dates, captions, card meta and hint, closed pills |
+| `--call`, `--call-ink`, `--call-muted`, `--end` | `#1d1d1f`, white, `#a1a1a6`, `#d70015` | the call bar (dark: `#2c2c2e` and `#aeaeb2`) |
 | chips | see `:root` | Live (green), Closed and Private (grey), Client (blue), Open source (purple) |
 
 ### Dark
@@ -88,7 +89,7 @@ downloaded. Landing prose is 17px with line-height 1.85; post prose 17px with
 ## Landing
 
 One column, 600px wide, padding `56px 48px 64px` (`40px 20px 48px` under
-680px). Top to bottom: the orb row, three paragraphs, Contributions, two
+680px). Top to bottom: the orb row, the call button, three paragraphs, Contributions, two
 paragraphs, Writing, and the contact paragraph.
 
 - **Pills** (`src/components/pill.tsx`): logo, name, and a green dot when the
@@ -124,19 +125,36 @@ paragraphs, Writing, and the contact paragraph.
 
 ## The orb
 
-`src/components/voice-orb.tsx`. A 76px circle with Joan's photo, a silver
-halo behind it, and two lines of text, all one button. The halo does not
-rotate; it only breathes (`soft`, 5s). It runs the existing ElevenLabs agent
-(Joan's cloned voice) over WebRTC, and the client library is fetched on
-hover or focus.
+`src/components/voice-orb.tsx`. The top of the landing is a 76px circle with
+Joan's photo and a silver halo behind it, with "Joan Duarte" (17px semibold)
+beside it. The halo does not rotate; it only breathes (`soft`, 5s). Under it
+sits a white pill button with a small mic: "Talk to me · in my voice"
+("Hablá conmigo · con mi voz"), the second half in `--muted`. It runs the
+existing ElevenLabs agent (Joan's cloned voice) over WebRTC, and the client
+library is fetched on hover or focus. The button needs JavaScript, so it is
+hidden without it. In December 2026 Joan picked this layout (option B of
+three mockups) over the photo itself being the button.
 
-| State | First line | Second line | Visual |
+The call lives in a bar fixed to the bottom of the screen, like a call on an
+iPhone: dark glass (`--call` at 90% with a 16px backdrop blur) in both
+themes, 420px wide at most, above the bottom blur and under the intro splash.
+It slides up when the call starts and the page keeps scrolling behind it,
+with 120px more room at the end so the last line is never under it. In it: a
+40px photo, the state and the time since the agent answered, a waveform of
+14 bars, and End in `--end`. While Joan listens the bars follow the
+microphone, while he speaks they follow his voice, both from the SDK's
+frequency data; under reduced motion they hold still. The orb keeps its call
+states too.
+
+| State | Bar first line | Bar second line | Orb |
 |---|---|---|---|
-| idle | Talk to me | Tap to ask me anything, in my own voice | halo breathing |
-| connecting | Connecting… | Allow the microphone to start | |
-| listening | Listening | Tap to end the conversation | two rings ripple out |
-| talking | Joan is talking | Tap to end the conversation | brighter halo, photo pulses |
-| error | Voice unavailable | the reason | |
+| idle | (no bar) | | halo breathing |
+| connecting | Connecting… | Allow the microphone | |
+| listening | Listening | 0:12 | two rings ripple out |
+| talking | Joan is speaking | 0:12 | brighter halo, photo pulses |
+| error | Microphone blocked. Allow it to talk. / This browser has no microphone access. / Joan's voice is busy. Try again soon. / The call could not start. | | |
+
+In the error state End becomes Close.
 
 ## Background
 

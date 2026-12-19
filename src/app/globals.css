@@ -21,6 +21,10 @@
   --oss-bg: light-dark(#f4f0fd, #261d45);
   --oss: light-dark(#6b4fcf, #b9a4f7);
   --line: light-dark(#f0f0f2, #232326);
+  --call: light-dark(#1d1d1f, #2c2c2e);
+  --call-ink: #ffffff;
+  --call-muted: light-dark(#a1a1a6, #aeaeb2);
+  --end: #d70015;
 }
 
 :root[data-theme="dark"] { color-scheme: dark; }
@@ -114,11 +118,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
 :root[data-theme="dark"] .ctl .sun { display: block; }
 
 /* Voice orb */
-.orb-row {
-  display: flex; align-items: center; gap: 16px; margin: 0 0 36px; padding: 0;
-  background: none; border: 0; font: inherit; letter-spacing: inherit; color: inherit;
-  text-align: left; cursor: pointer;
-}
+.orb-row { display: flex; align-items: center; gap: 16px; margin: 0 0 18px; }
+.orb-row .name { font-size: 17px; font-weight: 600; color: var(--ink); }
 .orb { display: block; position: relative; width: 76px; height: 76px; flex: none; border-radius: 50%; }
 .orb .face {
   position: absolute; inset: 0; border-radius: 50%; z-index: 2;
@@ -140,9 +141,51 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
 @keyframes soft { 50% { transform: scale(1.04); opacity: 0.95; } }
 @keyframes nudge { to { transform: scale(1.03); } }
 @keyframes ripple { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.7); opacity: 0; } }
-.talk { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.talk .t1 { font-size: 15px; font-weight: 500; color: var(--ink); }
-.talk .t2 { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+
+/* The button under the photo that starts a call. It needs JavaScript, so it
+   only shows once the layout's script has added the js class. */
+.talk-btn {
+  display: none; align-items: center; gap: 8px; height: 36px; margin: 0 0 36px; padding: 0 15px 0 7px;
+  border: 1px solid light-dark(#e5e5ea, #2c2c2e); border-radius: 999px; background: var(--surface); color: var(--ink);
+  font: 500 14px/1 inherit; letter-spacing: inherit; cursor: pointer; box-shadow: 0 1px 2px #0000000a;
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.25s, border-color 0.2s;
+}
+.js .talk-btn { display: inline-flex; }
+.talk-btn:hover { transform: translateY(-1px); border-color: light-dark(#d2d2d7, #3a3a3c); box-shadow: 0 6px 16px #0000000f; }
+.talk-btn:disabled { cursor: default; opacity: 0.5; transform: none; }
+.talk-btn .mic { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--page); }
+.talk-btn .via { color: var(--muted); font-weight: 400; }
+
+/* The call: a dark glass bar fixed above the bottom blur (z 40) and under the
+   intro splash (z 50), so the page scrolls behind it. */
+.callbar {
+  position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 45;
+  display: flex; align-items: center; gap: 12px; width: min(calc(100vw - 24px), 420px); padding: 8px;
+  border-radius: 999px; color: var(--call-ink);
+  background: color-mix(in srgb, var(--call) 90%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6);
+  box-shadow: 0 0 0 1px light-dark(#0000000d, #ffffff1f), 0 10px 30px #00000033;
+  transform: translateX(-50%); transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.3s;
+}
+@starting-style { .callbar { transform: translate(-50%, 140%); opacity: 0; } }
+.callbar .face {
+  width: 40px; height: 40px; flex: none; border-radius: 50%;
+  background: url("/images/joan-avatar.jpg") 46% 28% / 256% no-repeat;
+}
+.callbar .state { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.callbar .s1 { font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.callbar.failed .s1 { white-space: normal; font-size: 13px; line-height: 1.3; }
+.callbar .s2 { font-size: 12px; color: var(--call-muted); font-variant-numeric: tabular-nums; }
+.callbar .wave { display: flex; align-items: center; gap: 3px; height: 24px; }
+.callbar .wave i { width: 3px; height: 100%; border-radius: 2px; background: currentColor; transform: scaleY(0.15); transition: transform 0.08s linear; }
+.callbar button {
+  flex: none; height: 36px; padding: 0 16px; border: 0; border-radius: 999px; cursor: pointer;
+  font: 600 13px/1 inherit; letter-spacing: inherit; color: var(--call-ink);
+}
+.callbar .end { background: var(--end); }
+.callbar .close { background: #ffffff26; }
+/* Room under the last line, so the bar never covers it. */
+:root:has(.callbar) .site { padding-bottom: 120px; }
 
 /* Pills and their hover cards */
 .pill {
@@ -281,6 +324,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
 .intro .home > :nth-child(10) { animation-delay: 2.26s; }
 .intro .home > :nth-child(11) { animation-delay: 2.35s; }
 .intro .home > :nth-child(12) { animation-delay: 2.44s; }
+.intro .home > :nth-child(13) { animation-delay: 2.53s; }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes pop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
 @keyframes splash { 0% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
