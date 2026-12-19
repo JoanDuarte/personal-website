@@ -411,7 +411,7 @@ async function driveHomeLayout(state) {
 }
 
 const EXPECTED_LINKS = [
-  "https://dl3arn.vercel.app", "https://stevay.com", "https://catherby.app", "https://heyflare.app",
+  "https://dl3arn.vercel.app", "https://stevay.com/en", "https://catherby.app/en", "https://heyflare.app",
   "https://apps.apple.com/us/app/clikan-capture-your-real-life/id6754784652", "https://verelyn.com", "https://heyprive.com",
   "https://aequsy.vercel.app", "https://lacortineriadeco.com", "https://obraya-swart.vercel.app", "https://duamak.com.ar",
   "https://github.com/JoanDuarte/lc-checker", "https://github.com/JoanDuarte/grain-lineups",
@@ -450,11 +450,11 @@ async function driveLinksAndCards(state, opts) {
     { check: "writingLinks", ok: JSON.stringify(data.posts) === JSON.stringify(posts().map((p) => `/writing/${p.slug}`)), actual: data.posts },
   ];
 
-  runOrca(["hover", "--page", state.browserPageId, "--selector", 'a.pill[href="https://catherby.app"]']);
+  runOrca(["hover", "--page", state.browserPageId, "--selector", 'a.pill[href^="https://catherby.app"]']);
   await sleep(400);
   const card = evalJson(
     state.browserPageId,
-    `(() => { const t = document.querySelector('a.pill[href="https://catherby.app"] .tip'); const s = getComputedStyle(t); return { display: s.display, text: t.innerText, lift: getComputedStyle(t.parentElement).transform }; })()`
+    `(() => { const t = document.querySelector('a.pill[href^="https://catherby.app"] .tip'); const s = getComputedStyle(t); return { display: s.display, text: t.innerText, lift: getComputedStyle(t.parentElement).transform }; })()`
   );
   const cardPath = saveScreenshot(state.browserPageId, join(dir, "hover-card.png"));
   checks.push({ check: "hoverCardShows", ok: card.display === "flex" && card.text.includes("Live") && card.text.includes("Click to open the site"), actual: card });
@@ -499,12 +499,12 @@ async function driveLinksAndCards(state, opts) {
 
   // Four more Tabs from Rosario: the crypto link, Inception, DL3ARN, Stevay.
   for (let i = 0; i < 4; i++) runOrca(["keypress", "--page", state.browserPageId, "--key", "Tab"]);
-  const focusCard = evalJson(state.browserPageId, `{ focused: document.activeElement?.getAttribute("href"), documentFocused: document.hasFocus(), card: getComputedStyle(document.querySelector('a.pill[href="https://stevay.com"] .tip')).display }`);
+  const focusCard = evalJson(state.browserPageId, `{ focused: document.activeElement?.getAttribute("href"), documentFocused: document.hasFocus(), card: getComputedStyle(document.querySelector('a.pill[href^="https://stevay.com"] .tip')).display }`);
   // When the Orca window is in the background the document has no focus and
   // :focus-visible cannot match; the check is then advisory.
   checks.push({
     check: "cardOnKeyboardFocus",
-    ok: focusCard.focused === "https://stevay.com" && focusCard.card === "flex",
+    ok: focusCard.focused === "https://stevay.com/en" && focusCard.card === "flex",
     actual: focusCard,
     advisory: !focusCard.documentFocused,
   });

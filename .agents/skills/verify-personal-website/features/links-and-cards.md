@@ -25,7 +25,7 @@ Preconditions:
 
 - `verify.mjs doctor --state <state.json>` exits `0` and the intro has finished.
 
-- **Hover card.** `orca hover --page <id> --selector 'a.pill[href="https://catherby.app"]'`. The pill's `.tip` has `display: flex` and contains "Live" and "Click to open the site".
+- **Hover card.** `orca hover --page <id> --selector 'a.pill[href^="https://catherby.app"]'`. The pill's `.tip` has `display: flex` and contains "Live" and "Click to open the site".
 - **Map card.** `orca hover --page <id> --selector 'a.loc'`. `a.loc .map` has `display: block` and is 240px wide.
 - **Tooltip.** `orca hover --page <id> --selector '.grid > span:last-child i[data-t]'`. `getComputedStyle(el, "::after").content` reads like `"3 contributions on Dec 13"`.
 - **Keyboard.** Blur, then `orca keypress --page <id> --key Tab` five times (sound toggle, theme toggle, EN/ES switch, orb, Rosario): the map card shows. Four more (the crypto link, Inception, DL3ARN, Stevay): Stevay is focused and its card shows.

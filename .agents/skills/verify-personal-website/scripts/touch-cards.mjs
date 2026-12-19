@@ -56,7 +56,7 @@ async function phone(engine, label, device) {
   const noScroll = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
   // The page's left margin: cards keep 12px from the edge, so nothing sits at x=4.
   const outside = { tap: () => page.touchscreen.tap(4, 200) };
-  const pill = (href) => page.locator(`a.pill[href="${href}"]`);
+  const pill = (href) => page.locator(`a.pill[href^="${href}"]`);
   const catherby = pill("https://catherby.app");
   const stevay = pill("https://stevay.com");
 
@@ -134,7 +134,7 @@ async function phone(engine, label, device) {
   {
     const c = await engine.newContext(device);
     const p = await open(c, "/es");
-    const pill = p.locator('a.pill[href="https://catherby.app"]');
+    const pill = p.locator('a.pill[href^="https://catherby.app"]');
     await pill.scrollIntoViewIfNeeded();
     await pill.tap();
     await p.waitForTimeout(300);
@@ -161,7 +161,7 @@ async function phone(engine, label, device) {
 async function desktop(engine, label) {
   const ctx = await engine.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await open(ctx, "/");
-  const p = page.locator('a.pill[href="https://catherby.app"]');
+  const p = page.locator('a.pill[href^="https://catherby.app"]');
   await p.hover();
   await page.waitForTimeout(400);
   check(`${label}: hover shows the card`, await p.locator(".tip").isVisible());

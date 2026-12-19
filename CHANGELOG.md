@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.10.1] - 2026-12-19
+
+### Changed
+- Project links and links in posts open the linked site in the page's
+  language when the site has that version. From English, Stevay and Catherby open /en
+  and YPF opens english.ypf.com. From Spanish, Flare opens /es, Clikan opens
+  the Argentine App Store, Chess.com and Amazon open in Spanish, and GPT-4,
+  Globant and the Merge open their Spanish pages. Sites with one language
+  keep their link.
+
 ## [2.10.0] - 2026-12-19
 
 ### Added
