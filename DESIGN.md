@@ -3,7 +3,8 @@
 A light page in the Apple system font: a few paragraphs in Joan's voice where
 every project is a small pill with its logo, a GitHub contribution graph, a
 list of posts, and the voice orb at the top as Joan's photo with a silver halo.
-Behind it, a dot grid that pans slowly and a soft light that wanders across it.
+Behind it, a halftone of grey dots whose soft blobs drift across the page and
+take a project's color when you point at it.
 
 ## Where it comes from
 
@@ -14,8 +15,9 @@ design he built and approved as a static HTML file:
 the spec. The site ports them as they are; the only intended differences are
 listed under **Deviations**. The "Play" bar at the top of `landing.html` is a
 demo control and is not ported: the intro plays once on load instead. Of the
-three backgrounds in that file, the one Joan picked is `bb` (dots with the
-wandering light), at the strength it has there.
+three backgrounds in that file, Joan first picked `bb` (dots with the
+wandering light); in December 2026 he replaced it on the landing with the
+halftone under **Background**.
 
 ## Color
 
@@ -34,6 +36,7 @@ text/background pair the page uses against 4.5:1. Decorative colors
 | `--body` | `#6e6e73` | landing prose |
 | `--prose` | `#424245` | post prose, card text |
 | `--muted` | `#707074` | orb hint, post subtitles and dates, captions, card meta and hint, closed pills |
+| `--call`, `--call-ink`, `--call-muted`, `--end` | `#1d1d1f`, white, `#a1a1a6`, `#d70015` | the call bar (dark: `#2c2c2e` and `#aeaeb2`) |
 | chips | see `:root` | Live (green), Closed and Private (grey), Client (blue), Open source (purple) |
 
 ### Dark
@@ -123,28 +126,111 @@ paragraphs, Writing, and the contact paragraph.
 ## The orb
 
 `src/components/voice-orb.tsx`. A 76px circle with Joan's photo, a silver
-halo behind it, and two lines of text, all one button. The halo does not
-rotate; it only breathes (`soft`, 5s). It runs the existing ElevenLabs agent
-(Joan's cloned voice) over WebRTC, and the client library is fetched on
-hover or focus.
+halo behind it, and two lines of text, all one button: "Talk to me" and "Tap
+to ask me anything, in my own voice". The halo does not rotate; it only
+breathes (`soft`, 5s). It runs the existing ElevenLabs agent (Joan's cloned
+voice) over WebRTC, and the client library is fetched on hover or focus.
+During a call the second line reads "Tap to end the conversation", and a tap
+on the row ends it. In December 2026 Joan tried a separate "Talk to me · in
+my voice" pill under the photo and went back to the row.
 
-| State | First line | Second line | Visual |
+The call lives in a bar fixed to the bottom of the screen, like a call on an
+iPhone: dark glass (`--call` at 90% with a 16px backdrop blur) in both
+themes, 420px wide at most, above the bottom blur and under the intro splash.
+It slides up when the call starts and the page keeps scrolling behind it,
+with 120px more room at the end so the last line is never under it. In it: a
+40px photo, the state and the time since the agent answered, a waveform of
+14 bars, and End in `--end`. While Joan speaks the bars follow his voice,
+from the SDK's frequency data; while he listens they rest, because over
+WebRTC the SDK has no analyser for the microphone. Under reduced motion they
+hold still.
+
+| State | Bar first line | Bar second line | Orb |
 |---|---|---|---|
-| idle | Talk to me | Tap to ask me anything, in my own voice | halo breathing |
-| connecting | Connecting… | Allow the microphone to start | |
-| listening | Listening | Tap to end the conversation | two rings ripple out |
-| talking | Joan is talking | Tap to end the conversation | brighter halo, photo pulses |
-| error | Voice unavailable | the reason | |
+| idle | (no bar) | | halo breathing |
+| connecting | Connecting… | Allow the microphone | |
+| listening | Listening | 0:12 | two rings ripple out |
+| talking | Joan is speaking | 0:12 | brighter halo, photo pulses |
+| error | Microphone blocked. Allow it to talk. / This browser has no microphone access. / Joan's voice is busy. Try again soon. / The call could not start. / The call dropped. | | |
+
+In the error state End becomes Close.
 
 ## Background
 
-Two fixed layers behind the text: grey dots every 22px panning diagonally
-over 90 seconds, and the same grid in blue, masked to a 300×260 soft spot that
-wanders between five points over 18 seconds. A radial wash of the page color
-keeps the edges quiet. Post pages share the dots and the wash (the `backdrop`
-class) on the page color, held still and without the wandering light; the
-drafts had them plain white, and Joan asked for the landing's background
-instead.
+Every page's background is a halftone, from a standalone WebGL mockup Joan
+approved after seeing a personal site built with Paper Shaders: a grid of
+dots every 5px, turned 15°, whose size follows a slow, domain-warped noise
+field, so soft blobs drift and change shape and the light areas have almost
+no dots. The fragment shader is the mockup's, run on Paper Shaders'
+`ShaderMount` (`@paper-design/shaders` and `@paper-design/shaders-react`,
+pinned at 0.0.84) in `src/components/backdrop.tsx`; Paper's own halftone
+shader works on an image and has no moving field. The canvas is fixed behind
+the page, renders at most 1920×1200 pixels, and pauses offscreen and in a
+hidden tab.
+
+- **Paper and ink**: the page color shows through. The ink is a cool grey,
+  `rgb(70%, 72%, 76%)` in light and `rgb(36%, 37%, 40%)` in dark, with a
+  light wash of the same color where the dots are biggest.
+- **Readability**: under the 600px text column the layer fades to about 45%,
+  with 120px ramps on each side; the margins are at full strength. Under
+  680px wide, where the text is the whole width, the layer is at 80%.
+- **Project tint**: pointing at a project's pill, focusing it, or the first
+  tap on a phone eases the ink to that project's color over about a second,
+  and back to grey when the pointer leaves. The colors come from each logo
+  and sit in a list keyed by logo file in `backdrop.tsx`: Catherby `#2f9e6e`,
+  Flare `#fb8002`, Stevay `#6b74ff`, Duamak `#c9a46b`, Inception Crypto
+  `#4b79ed`, DL3ARN `#cca054`, Verelyn `#3550ee`, Privé `#2f8f80`, Aequsy
+  `#f0b400`, La Cortinería `#b07ad6`, ObraYa `#f5ab00`, jdbrain `#7e55d3`,
+  Electricity Maps `#3fae6a`, Strands Agents `#01cb60`. Pills without a brand
+  color keep the grey.
+  The tint is the landing's only: post pages and the 404 have the same
+  halftone, with the same fade under the text column, in grey.
+- Without WebGL the page is on its plain page color.
+
+Until December 2026, post pages and the 404 had the earlier grey dots every
+22px, held still; Joan asked for the landing's halftone there too.
+
+## Bottom blur
+
+A progressive blur along the bottom of the screen, built like catherby.app's
+(`src/components/bottom-blur.tsx`): four stacked `backdrop-filter` layers of
+1, 3, 6 and 10px, each masked lower, the last one tinted with 35% of the page
+color. It is 96px tall, 140px under 760px wide, and takes no pointer. It
+shows from the top of the page and fades out within 120px of the end, so the
+last line is never under it, and while a project card or the map card is
+open. Where `backdrop-filter` is missing, the last layer becomes an 80% fade
+of the page color.
+
+## Sound
+
+Soft UI sounds and a quiet ambient pad, off until the reader turns them on with the headphones at the
+top right of every page, left of the theme toggle (`src/lib/sound.ts`). The
+icon is headphones with a slash while off and plain headphones while on;
+`aria-label` is "Sounds" or "Sonidos" with `aria-pressed`. The pick is stored
+in `localStorage` under `sound`, and the layout's script sets `data-sound` on
+`<html>` before first paint, as with the theme. Without JavaScript the toggle
+is hidden and the page is quiet.
+
+Every sound is one or two short sine notes made with the Web Audio API, with
+peaks near -27 dBFS, and no files are loaded. A click on a link or button is
+one 1760 Hz tick of 50ms. On a phone, the first tap on a pill or place
+opens its card with a rising 880 to 1320 Hz pair, and a tap elsewhere or
+Escape closes it with the same pair falling; a touch that starts a scroll
+closes the card without a sound. Starting a call plays a rising C6 to G6, and
+ending it plays the same falling once the session is closed. While a call is
+connecting or open, the page plays nothing else, so no sound reaches the
+microphone or plays over Joan's voice. Hover, focus and scroll never make a
+sound.
+
+The pad is made in the browser too, so it has no file and no seam: five
+voices, each a sine and a triangle detuned 5 cents apart, gliding every 14s
+between Dmaj9 and Bm9 under a lowpass whose cutoff drifts around 900 Hz on a
+20s cycle, at about -40 dBFS. It fades in over about 1.5s when sounds are
+turned on and fades out the same way when they are turned off, while a call is
+connecting or open, and while the tab is hidden; once faded out the
+AudioContext is suspended. When sounds were left on from an earlier visit,
+the pad starts on the first click or key press, since browsers only let audio
+start from one.
 
 ## Motion
 
@@ -166,9 +252,10 @@ instead.
   browser's back and forward swap pages at once and restore the scroll.
   Browsers without the API change pages without one.
 - Pills lift on hover, cards fade in over 0.22s, Writing rows slide 6px.
-- The background pans and the light wanders; the orb halo breathes.
-- Under `prefers-reduced-motion` nothing animates, there is no splash, and
-  pages change without a cross-fade.
+- The halftone drifts; the orb halo breathes.
+- Under `prefers-reduced-motion` nothing animates, there is no splash, the
+  halftone is one still frame and a project tints it at once, and pages change
+  without a cross-fade.
 
 ## Posts
 

@@ -482,9 +482,9 @@ async function driveLinksAndCards(state, opts) {
     actual: map,
   });
 
-  // Four real Tabs (the theme toggle, the EN/ES switch, the orb, Rosario) open the map card by keyboard, above the next paragraph.
+  // Five real Tabs (the sound toggle, the theme toggle, the EN/ES switch, the orb, Rosario) open the map card by keyboard, above the next paragraph.
   runOrca(["eval", "--page", state.browserPageId, "--expression", "document.activeElement?.blur(); window.scrollTo(0, 0)"]);
-  for (let i = 0; i < 4; i++) runOrca(["keypress", "--page", state.browserPageId, "--key", "Tab"]);
+  for (let i = 0; i < 5; i++) runOrca(["keypress", "--page", state.browserPageId, "--key", "Tab"]);
   await sleep(400);
   const mapFocus = evalJson(
     state.browserPageId,
@@ -529,7 +529,7 @@ async function driveVoiceOrb(state) {
   const read = () =>
     evalJson(
       state.browserPageId,
-      `(() => { const b = document.querySelector("button.orb-row"); const halo = getComputedStyle(b.querySelector(".halo")); return { label: b.querySelector(".t1").textContent, hint: b.querySelector(".t2").textContent, orb: b.querySelector(".orb").className, pressed: b.getAttribute("aria-pressed"), halo: halo.animationName }; })()`
+      `(() => { const b = document.querySelector("button.orb-row"); const bar = document.querySelector(".callbar"); return { label: b.querySelector(".t1").textContent, hint: b.querySelector(".t2").textContent, pressed: b.getAttribute("aria-pressed"), orb: document.querySelector(".orb").className, halo: getComputedStyle(document.querySelector(".orb .halo")).animationName, bar: bar ? { state: bar.querySelector(".s1").textContent, position: getComputedStyle(bar).position, z: getComputedStyle(bar).zIndex, inBody: bar.parentElement === document.body } : null }; })()`
     );
   const before = read();
   const beforePath = saveScreenshot(state.browserPageId, join(dir, "idle.png"));
@@ -537,12 +537,15 @@ async function driveVoiceOrb(state) {
   await sleep(4000);
   const after = read();
   const afterPath = saveScreenshot(state.browserPageId, join(dir, "after-click.png"));
-  if (after.pressed === "true") runOrca(["click", "--page", state.browserPageId, "--selector", "button.orb-row"]);
+  runOrca(["eval", "--page", state.browserPageId, "--expression", `document.querySelector(".callbar button")?.click()`]);
+  await sleep(500);
+  const ended = read();
   const checks = [
-    { check: "idleLabel", ok: before.label === "Talk to me" && before.hint === "Tap to ask me anything, in my own voice", actual: before },
+    { check: "idleLabel", ok: before.label === "Talk to me" && before.hint === "Tap to ask me anything, in my own voice" && before.bar === null, actual: before },
     { check: "haloOnlyBreathes", ok: before.halo === "soft", actual: before.halo },
-    // Without a granted microphone the session stays in Connecting or reports an error; both mean the click reached ElevenLabs.
-    { check: "clickStartsSession", ok: ["Connecting…", "Listening", "Joan is talking", "Voice unavailable"].includes(after.label), actual: after },
+    // Without a granted microphone the call stays on Connecting or shows a short reason in the bar; either means the click reached ElevenLabs.
+    { check: "clickOpensCallBar", ok: Boolean(after.bar?.inBody && after.bar.position === "fixed" && after.bar.z === "45" && after.bar.state), actual: after },
+    { check: "endClosesBar", ok: ended.bar === null && ended.pressed === "false", actual: ended },
   ];
   return { feature: "voice-orb", ok: checks.every((c) => c.ok), checks, artifacts: { beforePath, afterPath } };
 }
@@ -570,8 +573,8 @@ async function drivePosts(state) {
             scrollWidth: document.documentElement.scrollWidth,
             clientWidth: document.documentElement.clientWidth,
             ogImage: document.querySelector('meta[property="og:image"]')?.content ?? null,
-            dots: document.querySelector(".dots") ? getComputedStyle(document.querySelector(".dots")).animationName : null,
-            glow: Boolean(document.querySelector(".glow")),
+            halftone: Boolean(document.querySelector(".halftone canvas")),
+            dots: Boolean(document.querySelector(".dots")),
           };
         })()`
       );
@@ -583,7 +586,7 @@ async function drivePosts(state) {
         { check: "imageSizesMatchPixels", ok: m.ratioMismatch.length === 0, actual: m.ratioMismatch },
         { check: "noHorizontalScroll", ok: m.scrollWidth <= m.clientWidth, actual: [m.scrollWidth, m.clientWidth] },
         { check: "ogImage", ok: Boolean(m.ogImage), actual: m.ogImage },
-        { check: "stillDotBackground", ok: m.dots === "none" && !m.glow, actual: { dots: m.dots, glow: m.glow } },
+        { check: "halftoneBackground", ok: m.halftone && !m.dots, actual: { halftone: m.halftone, dots: m.dots } },
         { check: "noPressPhoto", ok: !JSON.stringify(m).includes("messi-trophy-press"), actual: true },
       ];
       results.push({ viewport: vp.name, slug: post.slug, ok: assertions.every((a) => a.ok), assertions, screenshot: shot });

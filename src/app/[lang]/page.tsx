@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Backdrop } from "@/components/backdrop";
 import { Controls } from "@/components/controls";
 import { Pill } from "@/components/pill";
 import { Place } from "@/components/place";
@@ -155,14 +156,13 @@ export default async function Page({ params }: Props) {
   const monthYear = new Intl.DateTimeFormat(t.locale, { month: "short", year: "numeric", timeZone: "UTC" });
 
   return (
-    <div className="site backdrop">
+    <div className="site">
       <Controls lang={lang} path="/" />
       <div className="splash" aria-hidden="true">
         <div className="o" />
         <div className="n">Joan Duarte</div>
       </div>
-      <div className="dots" />
-      <div className="glow" />
+      <Backdrop tint />
       <main className="wrap home">
         <VoiceOrb lang={lang} />
 
