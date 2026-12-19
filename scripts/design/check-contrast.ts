@@ -42,7 +42,6 @@ const pairs: [fg: string, bg: string, use: string][] = [
   ["client", "client-bg", "Client chip"],
   ["oss", "oss-bg", "Open source chip"],
   ["surface", "ink", "contribution tooltip"],
-  ["muted", "surface", "· in my voice, on the call button"],
   ["call-ink", "call", "call bar state"],
   ["call-muted", "call", "call bar timer and hint"],
   ["call-ink", "end", "End button"],

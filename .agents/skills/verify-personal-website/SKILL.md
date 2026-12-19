@@ -88,7 +88,7 @@ orca screenshot --page <id> --json
 
 Stable handles in this repo:
 
-- Voice orb: `.orb-row` (photo and name); `button.talk-btn` starts a call (`aria-pressed="true"` during it); the call bar is `.callbar` on `document.body`, state in `.s1`, timer in `.s2`, End or Close is its button; state classes `listening` and `speaking` on `.orb`
+- Voice orb: `button.orb-row` starts and ends a call (`aria-pressed="true"` during it); labels in `.t1` and `.t2`; the call bar is `.callbar` on `document.body`, state in `.s1`, timer in `.s2`, End or Close is its button; state classes `listening` and `speaking` on `.orb`
 - Intro: `html.intro` while it plays; `.splash`
 - Project pills: `.pill` (`a` with an href, or `span` for Inception Crypto and Jdbrain); their cards: `.pill .tip`
 - Dotted prose links: `.home a.ul`; the Rosario link `a.loc` and its map card `a.loc .map`

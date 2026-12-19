@@ -18,7 +18,8 @@ const BARS = 14;
 
 const copy = {
   en: {
-    button: ["Talk to me", "in my voice"],
+    idle: ["Talk to me", "Tap to ask me anything, in my own voice"],
+    tapToEnd: "Tap to end the conversation",
     connecting: "Connecting…",
     listening: "Listening",
     talking: "Joan is speaking",
@@ -33,7 +34,8 @@ const copy = {
     busy: "Joan's voice is busy. Try again soon.",
   },
   es: {
-    button: ["Hablá conmigo", "con mi voz"],
+    idle: ["Hablá conmigo", "Tocá para preguntarme lo que quieras, con mi propia voz"],
+    tapToEnd: "Tocá para terminar la charla",
     connecting: "Conectando…",
     listening: "Escuchando",
     talking: "Joan está hablando",
@@ -51,10 +53,10 @@ const copy = {
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
-// The photo with its silver halo and Joan's name, and under it the button that
-// starts a call with the ElevenLabs agent in Joan's voice. The call itself
-// lives in a bar fixed to the bottom of the screen, so the page can be read
-// during it.
+// The photo with its silver halo and "Talk to me", all one button, starts a
+// call with the ElevenLabs agent in Joan's voice; tapping it again ends it.
+// The call itself lives in a bar fixed to the bottom of the screen, so the
+// page can be read during it.
 export function VoiceOrb({ lang }: { lang: Lang }) {
   const text = copy[lang];
   const conversationRef = useRef<VoiceConversation | null>(null);
@@ -87,8 +89,8 @@ export function VoiceOrb({ lang }: { lang: Lang }) {
     } catch {}
   }, []);
 
-  const start = useCallback(async () => {
-    if (status === "connecting" || live) return;
+  const toggle = useCallback(async () => {
+    if (status === "connecting" || live) return end();
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
       fail(text.noMic);
       return;
@@ -133,7 +135,7 @@ export function VoiceOrb({ lang }: { lang: Lang }) {
       else if (["limit", "capacity", "concurrent", "429"].some((k) => msg.includes(k))) fail(text.busy);
       else fail(text.error);
     }
-  }, [status, live, fail, text, lang]);
+  }, [status, live, end, fail, text, lang]);
 
   // The timer, from the moment the agent answers.
   useEffect(() => {
@@ -187,31 +189,25 @@ export function VoiceOrb({ lang }: { lang: Lang }) {
 
   return (
     <>
-      <div className="orb-row">
+      <button
+        type="button"
+        className="orb-row"
+        onClick={() => void toggle()}
+        onPointerEnter={() => void loadClient().catch(() => {})}
+        onFocus={() => void loadClient().catch(() => {})}
+        aria-pressed={status !== "idle" && status !== "error"}
+        disabled={!agentId}
+      >
         <span className={`orb${orbState}`} aria-hidden="true">
           <span className="ring" />
           <span className="ring r2" />
           <span className="halo" />
           <span className="face" />
         </span>
-        <span className="name">Joan Duarte</span>
-      </div>
-      <button
-        type="button"
-        className="talk-btn"
-        onClick={() => void start()}
-        onPointerEnter={() => void loadClient().catch(() => {})}
-        onFocus={() => void loadClient().catch(() => {})}
-        aria-pressed={status !== "idle" && status !== "error"}
-        disabled={!agentId}
-      >
-        <span className="mic" aria-hidden="true">
-          <svg viewBox="0 0 16 16" width="12" height="12">
-            <rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5" fill="currentColor" />
-            <path d="M3.5 8a4.5 4.5 0 0 0 9 0M8 12.5v2" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-          </svg>
+        <span className="talk">
+          <span className="t1">{text.idle[0]}</span>
+          <span className="t2">{status === "idle" || status === "error" ? text.idle[1] : text.tapToEnd}</span>
         </span>
-        {text.button[0]} <span className="via">· {text.button[1]}</span>
       </button>
       {status !== "idle" &&
         createPortal(
