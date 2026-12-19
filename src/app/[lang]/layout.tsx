@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
 import { Analytics } from "@vercel/analytics/next";
+import { BottomBlur } from "@/components/bottom-blur";
 import { CardTaps } from "@/components/card-taps";
 import bio from "@/data/bio.json";
 import { isLang, langs, ui } from "@/lib/i18n";
@@ -34,7 +35,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 // The reader's theme pick, applied before first paint so the page never shows
 // the other theme first. Without a pick, the page is light.
-const theme = `var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.dataset.theme=t}catch(e){}`;
+const theme = `var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.dataset.theme=t}catch(e){}var b=new URLSearchParams(location.search).get("bg");if(b)d.dataset.bg=b`;
 
 // Plays the landing intro once per visit: only when the first page of the tab's
 // session is the landing. Any first load marks the session, so a reload, the
@@ -54,6 +55,7 @@ export default async function RootLayout({ children, params }: Params & { childr
       <body>
         {/* Cross-fades the page on links inside the site (globals.css). */}
         <ViewTransition>{children}</ViewTransition>
+        <BottomBlur />
         <CardTaps />
         <Analytics />
       </body>
