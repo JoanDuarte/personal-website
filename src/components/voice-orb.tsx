@@ -99,12 +99,11 @@ export function VoiceOrb({ lang }: { lang: Lang }) {
 
   const toggle = useCallback(async () => {
     if (status === "connecting" || live) return hangUp();
-    play("start");
-    setCall(true);
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
       fail(text.noMic);
       return;
     }
+    play("start");
     setDetail(null);
     setStartedAt(null);
     setSeconds(0);
