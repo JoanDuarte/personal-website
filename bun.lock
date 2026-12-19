@@ -6,6 +6,7 @@
       "name": "personal-website-scaffold",
       "dependencies": {
         "@elevenlabs/client": "^1.1.2",
+        "@paper-design/shaders-react": "0.0.84",
         "@vercel/analytics": "^2.0.1",
         "next": "16.2.2",
         "react": "19.2.4",
@@ -269,6 +270,10 @@
     "@oxc-resolver/binding-win32-arm64-msvc": ["@oxc-resolver/binding-win32-arm64-msvc@11.24.2", "", { "os": "win32", "cpu": "arm64" }, "sha512-uokJqro2iBqkFvJdKQLP7d8/BUmFwESQFVmIJUQKj1Xn1a/LysJoe1vmeECLF5b3jsV8CAL5sEMJXX6SdK9Nhg=="],
 
     "@oxc-resolver/binding-win32-x64-msvc": ["@oxc-resolver/binding-win32-x64-msvc@11.24.2", "", { "os": "win32", "cpu": "x64" }, "sha512-UqGPmo56KDfLlfXFAFIrNflHT8tFxWGEivWg3Zeyp4Uy2NlKN1FGPr6/BxcLGG3+kZ6Wp14g5Uj+n71boqZfiw=="],
+
+    "@paper-design/shaders": ["@paper-design/shaders@0.0.84", "", {}, "sha512-Ujcxv+nMB6Mvp7Ew3fRWU/QtEXSxR4KOZTKrgMkVV7Q66EEuDlhpFasbMcmIs9Qd2mzfnIGDxpYCTS0Q1gdQxA=="],
+
+    "@paper-design/shaders-react": ["@paper-design/shaders-react@0.0.84", "", { "dependencies": { "@paper-design/shaders": "0.0.84" }, "peerDependencies": { "@types/react": "^18 || ^19", "react": "^18 || ^19" }, "optionalPeers": ["@types/react"] }, "sha512-Lq7OsitcVnDpZAFzZN3SPWYI9vfuQFsj9o7vmHPWDOLOmiwTFYyGOx7+yngc9+M2zjohn5nNME/SVdbXLIxVrw=="],
 
     "@rtsao/scc": ["@rtsao/scc@1.1.0", "", {}, "sha512-zt6OdqaDoOnJ1ZYsCYGt9YmWzDXl4vQdKTyJev62gFhRGKdx7mcT54V9KIjg+d2wi9EXsPvAPKe7i7WjfVWB8g=="],
 

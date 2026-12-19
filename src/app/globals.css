@@ -71,33 +71,20 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
   100% { --x: 40%; --y: 35%; }
 }
 
-/* Connect-the-dots on the preview, with ?bg=dots-connect (the layout's script
-   sets data-bg on <html>): the grid holds still and is centered, so the
-   drawings in src/components/sketch.tsx land on its dots. */
-.sketch { display: none; }
-[data-bg="dots-connect"] .dots { animation: none; background-position: 50% 0; }
-[data-bg="dots-connect"] .glow { animation: wander 18s ease-in-out infinite alternate; background-position: 50% 0; }
-[data-bg="dots-connect"] .sketch { display: block; position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
-.sketch svg { position: absolute; left: calc(50% + var(--sx)); top: calc(11px + var(--sy)); width: 1px; height: 1px; overflow: visible; }
-.sketch path { fill: none; stroke: light-dark(#bdbdc6, #46464d); stroke-width: 1; stroke-linejoin: round; }
-.sketch circle { fill: light-dark(#a9a9b3, #55555c); }
-.sketch .spark {
-  stroke: light-dark(#3f7ee8, #8fb8f5); stroke-width: 1.8; stroke-linecap: round;
-  stroke-dasharray: 2.5 200; stroke-dashoffset: 3; opacity: 0;
-  filter: drop-shadow(0 0 3px light-dark(#3f7ee8, #8fb8f5));
-  animation: trace 50s linear infinite; animation-delay: calc(var(--n) * 10s);
+/* Paper Shaders options on the preview (src/components/backdrop.tsx), picked
+   with ?bg=mesh, ?bg=orbit or ?bg=metal. */
+.shader { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+[data-bg="mesh"] .dots, [data-bg="mesh"] .glow, [data-bg="orbit"] .dots, [data-bg="orbit"] .glow { display: none; }
+.shader.mesh { background: radial-gradient(70vmax 60vmax at 15% 10%, light-dark(#dfe8f9, #16213a), transparent), radial-gradient(60vmax 60vmax at 90% 85%, light-dark(#e8e5f6, #1c1a2e), transparent); }
+.shader.orbit { background: radial-gradient(light-dark(#d0d0d8, #2e2e33) 1.1px, transparent 1.2px) 0 0 / 22px 22px; }
+/* Over the mesh, the column keeps 75% of the page color, so text stays AA. */
+[data-bg="mesh"] .backdrop::after {
+  background: linear-gradient(90deg, light-dark(#fbfbfd00, #11111300) calc(50% - 560px), light-dark(#fbfbfdbf, #111113bf) calc(50% - 320px) calc(50% + 320px), light-dark(#fbfbfd00, #11111300) calc(50% + 560px));
 }
-@keyframes trace {
-  0% { stroke-dashoffset: 3; opacity: 1; }
-  20% { stroke-dashoffset: -100; opacity: 1; }
-  20.01%, 100% { stroke-dashoffset: -100; opacity: 0; }
-}
+.shader.metal { position: absolute; inset: auto; top: 46px; left: calc(max(48px, 50% - 300px) - 10px); width: 96px; height: 96px; z-index: 0; }
+[data-bg="metal"] .orb .halo { display: none; }
 @media (max-width: 680px) {
-  .sketch svg:not(.phone) { display: none; }
-  .sketch svg.phone { left: calc(50% + var(--spx)); top: calc(11px + var(--spy)); opacity: 0.55; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sketch .spark { display: none; }
+  .shader.metal { top: 30px; left: 10px; }
 }
 
 /* Bottom blur (src/components/bottom-blur.tsx), built like catherby.app's:

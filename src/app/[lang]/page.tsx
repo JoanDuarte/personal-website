@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Backdrop } from "@/components/backdrop";
 import { Controls } from "@/components/controls";
 import { Pill } from "@/components/pill";
 import { Place } from "@/components/place";
-import { Sketch } from "@/components/sketch";
 import { VoiceOrb } from "@/components/voice-orb";
 import { dayLabel, getCalendar } from "@/lib/contributions";
 import { alternates, isLang, type Lang, localePath, ui } from "@/lib/i18n";
@@ -164,7 +164,7 @@ export default async function Page({ params }: Props) {
       </div>
       <div className="dots" />
       <div className="glow" />
-      <Sketch />
+      <Backdrop />
       <main className="wrap home">
         <VoiceOrb lang={lang} />
 
