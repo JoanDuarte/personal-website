@@ -156,14 +156,12 @@ export default async function Page({ params }: Props) {
   const monthYear = new Intl.DateTimeFormat(t.locale, { month: "short", year: "numeric", timeZone: "UTC" });
 
   return (
-    <div className="site backdrop">
+    <div className="site">
       <Controls lang={lang} path="/" />
       <div className="splash" aria-hidden="true">
         <div className="o" />
         <div className="n">Joan Duarte</div>
       </div>
-      <div className="dots" />
-      <div className="glow" />
       <Backdrop />
       <main className="wrap home">
         <VoiceOrb lang={lang} />

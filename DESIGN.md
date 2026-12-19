@@ -3,7 +3,8 @@
 A light page in the Apple system font: a few paragraphs in Joan's voice where
 every project is a small pill with its logo, a GitHub contribution graph, a
 list of posts, and the voice orb at the top as Joan's photo with a silver halo.
-Behind it, a dot grid that pans slowly and a soft light that wanders across it.
+Behind it, a halftone of grey dots whose soft blobs drift across the page and
+take a project's color when you point at it.
 
 ## Where it comes from
 
@@ -14,8 +15,9 @@ design he built and approved as a static HTML file:
 the spec. The site ports them as they are; the only intended differences are
 listed under **Deviations**. The "Play" bar at the top of `landing.html` is a
 demo control and is not ported: the intro plays once on load instead. Of the
-three backgrounds in that file, the one Joan picked is `bb` (dots with the
-wandering light), at the strength it has there.
+three backgrounds in that file, Joan first picked `bb` (dots with the
+wandering light); in December 2026 he replaced it on the landing with the
+halftone under **Background**.
 
 ## Color
 
@@ -138,13 +140,48 @@ hover or focus.
 
 ## Background
 
-Two fixed layers behind the text: grey dots every 22px panning diagonally
-over 90 seconds, and the same grid in blue, masked to a 300×260 soft spot that
-wanders between five points over 18 seconds. A radial wash of the page color
-keeps the edges quiet. Post pages share the dots and the wash (the `backdrop`
-class) on the page color, held still and without the wandering light; the
-drafts had them plain white, and Joan asked for the landing's background
-instead.
+The landing's background is a halftone, from a standalone WebGL mockup Joan
+approved after seeing a personal site built with Paper Shaders: a grid of
+dots every 5px, turned 15°, whose size follows a slow, domain-warped noise
+field, so soft blobs drift and change shape and the light areas have almost
+no dots. The fragment shader is the mockup's, run on Paper Shaders'
+`ShaderMount` (`@paper-design/shaders` and `@paper-design/shaders-react`,
+pinned at 0.0.84) in `src/components/backdrop.tsx`; Paper's own halftone
+shader works on an image and has no moving field. The canvas is fixed behind
+the page, renders at most 1920×1200 pixels, and pauses offscreen and in a
+hidden tab.
+
+- **Paper and ink**: the page color shows through. The ink is a cool grey,
+  `rgb(70%, 72%, 76%)` in light and `rgb(36%, 37%, 40%)` in dark, with a
+  light wash of the same color where the dots are biggest.
+- **Readability**: under the 600px text column the layer fades to about 45%,
+  with 120px ramps on each side; the margins are at full strength. Under
+  680px wide, where the text is the whole width, the layer is at 80%.
+- **Project tint**: pointing at a project's pill, focusing it, or the first
+  tap on a phone eases the ink to that project's color over about a second,
+  and back to grey when the pointer leaves. The colors come from each logo
+  and sit in a list keyed by logo file in `backdrop.tsx`: Catherby `#2f9e6e`,
+  Flare `#fb8002`, Stevay `#6b74ff`, Duamak `#c9a46b`, Inception Crypto
+  `#4b79ed`, DL3ARN `#cca054`, Verelyn `#3550ee`, Privé `#2f8f80`, Aequsy
+  `#f0b400`, La Cortinería `#b07ad6`, ObraYa `#f5ab00`, jdbrain `#7e55d3`,
+  Electricity Maps `#3fae6a`, Strands Agents `#01cb60`. Pills without a brand
+  color keep the grey.
+- Without WebGL the landing is on its plain page color.
+
+Post pages and the 404 keep the earlier grey dots every 22px, held still,
+under a radial wash of the page color (the `backdrop` class); the drafts had
+them plain white, and Joan asked for the landing's background instead.
+
+## Bottom blur
+
+A progressive blur along the bottom of the screen, built like catherby.app's
+(`src/components/bottom-blur.tsx`): four stacked `backdrop-filter` layers of
+1, 3, 6 and 10px, each masked lower, the last one tinted with 35% of the page
+color. It is 96px tall, 140px under 760px wide, and takes no pointer. It
+shows from the top of the page and fades out within 120px of the end, so the
+last line is never under it, and while a project card or the map card is
+open. Where `backdrop-filter` is missing, the last layer becomes an 80% fade
+of the page color.
 
 ## Motion
 
@@ -166,9 +203,10 @@ instead.
   browser's back and forward swap pages at once and restore the scroll.
   Browsers without the API change pages without one.
 - Pills lift on hover, cards fade in over 0.22s, Writing rows slide 6px.
-- The background pans and the light wanders; the orb halo breathes.
-- Under `prefers-reduced-motion` nothing animates, there is no splash, and
-  pages change without a cross-fade.
+- The halftone drifts; the orb halo breathes.
+- Under `prefers-reduced-motion` nothing animates, there is no splash, the
+  halftone is one still frame and a project tints it at once, and pages change
+  without a cross-fade.
 
 ## Posts
 

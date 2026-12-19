@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.8.0] - 2026-12-19
+
+### Changed
+- The landing's background is a halftone of grey dots whose soft blobs drift
+  slowly across the page, in place of the panning dot grid and its wandering
+  light. Pointing at a project, or the first tap on a phone, turns the dots
+  that project's color. It is drawn with WebGL through Paper Shaders, fades
+  under the text column, and holds still under reduced motion. Posts keep the
+  still dot grid.
+
+### Added
+- A progressive blur along the bottom of the screen, like the one on
+  catherby.app. It hides near the end of the page and while a card is open.
+
 ## [2.7.0] - 2026-12-18
 
 ### Fixed

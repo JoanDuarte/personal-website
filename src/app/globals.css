@@ -39,66 +39,31 @@ body { margin: 0; overflow-x: clip; }
 
 a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offset: 3px; border-radius: 999px; }
 
-/* Page shell and background: dot grid with a slow pan and a soft light that wanders. */
+/* Page shell. The landing's background is the halftone canvas
+   (src/components/backdrop.tsx); posts and the 404 keep a still dot grid
+   under a wash of the page color (the backdrop class). */
 .site { position: relative; min-height: 100dvh; padding: 56px 48px 64px; }
 .wrap { position: relative; z-index: 1; max-width: 600px; margin: 0 auto; }
 
-.dots, .glow, .backdrop::after { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.dots, .backdrop::after { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .dots {
   background-image: radial-gradient(light-dark(#d0d0d8, #2e2e33) 1.1px, transparent 1.2px);
   background-size: 22px 22px;
-  animation: pan 90s linear infinite;
-}
-.glow {
-  opacity: 0.75;
-  background-image: radial-gradient(light-dark(#8aa6d8, #4d6fae) 1.3px, transparent 1.5px);
-  background-size: 22px 22px;
-  -webkit-mask: radial-gradient(300px 260px at var(--x, 30%) var(--y, 20%), #000, transparent 72%);
-  mask: radial-gradient(300px 260px at var(--x, 30%) var(--y, 20%), #000, transparent 72%);
-  animation: pan 90s linear infinite, wander 18s ease-in-out infinite alternate;
 }
 .backdrop::after {
   content: "";
   background: radial-gradient(800px 500px at 50% 30%, light-dark(#fbfbfd00, #11111300), light-dark(#fbfbfd99, #11111399) 92%);
 }
-@keyframes pan { to { background-position: 22px 44px; } }
-@property --x { syntax: "<percentage>"; inherits: false; initial-value: 30%; }
-@property --y { syntax: "<percentage>"; inherits: false; initial-value: 20%; }
-@keyframes wander {
-  25% { --x: 75%; --y: 15%; }
-  50% { --x: 65%; --y: 60%; }
-  75% { --x: 20%; --y: 75%; }
-  100% { --x: 40%; --y: 35%; }
-}
 
-/* Paper Shaders options on the preview (src/components/backdrop.tsx), picked
-   with ?bg=rays, neuro, dither or glass. The dot grid and the orb stay. */
-.shader { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-/* rays: light from the top of the page, gone before the text. */
-.shader.rays { position: absolute; bottom: auto; height: 420px; -webkit-mask: linear-gradient(#000, #0000); mask: linear-gradient(#000, #0000); }
-/* neuro: only in the margins, never behind the column; none on phones. */
-.shader.neuro {
-  -webkit-mask: linear-gradient(90deg, #000 calc(50% - 440px), #0000 calc(50% - 330px) calc(50% + 330px), #000 calc(50% + 440px));
-  mask: linear-gradient(90deg, #000 calc(50% - 440px), #0000 calc(50% - 330px) calc(50% + 330px), #000 calc(50% + 440px));
-}
-/* dither: a wash from the top right corner. */
-.shader.dither {
-  -webkit-mask: radial-gradient(60vmax 50vmax at 100% 0, #000 20%, #0000); mask: radial-gradient(60vmax 50vmax at 100% 0, #000 20%, #0000);
-}
-@media (max-width: 680px) {
-  .shader.neuro { display: none; }
-  .shader.dither { -webkit-mask: radial-gradient(150px 110px at 100% 0, #000, #0000); mask: radial-gradient(150px 110px at 100% 0, #000, #0000); }
-}
-/* glass: a banner on the project card with its logo behind fluted glass. */
-[data-bg="halftone"] :is(.dots, .glow), [data-bg="halftone"] .backdrop::after { display: none; }
-/* The dots fade under the text column so body and muted text keep their contrast. */
-.shader.halftone {
+/* The halftone fades to about 45% under the text column so body and muted
+   text keep their contrast; on phones, where the text is the whole width,
+   the layer is at 80%. */
+.halftone {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
   -webkit-mask: linear-gradient(90deg, #000 calc(50% - 420px), #0007 calc(50% - 300px) calc(50% + 300px), #000 calc(50% + 420px));
   mask: linear-gradient(90deg, #000 calc(50% - 420px), #0007 calc(50% - 300px) calc(50% + 300px), #000 calc(50% + 420px));
 }
-@media (max-width: 680px) { .shader.halftone { -webkit-mask: none; mask: none; opacity: 0.8; } }
-.tip .art { display: none; }
-[data-bg="glass"] .tip .art { display: block; pointer-events: none; height: 72px; margin: -4px -6px 6px; border-radius: 9px; overflow: hidden; background: var(--graph); }
+@media (max-width: 680px) { .halftone { -webkit-mask: none; mask: none; opacity: 0.8; } }
 
 /* Bottom blur (src/components/bottom-blur.tsx), built like catherby.app's:
    four backdrop blurs, each stronger and masked lower, shown from the top
@@ -363,4 +328,3 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
   .intro .splash { display: none; }
 }
 
-.article-page .dots { animation: none; }

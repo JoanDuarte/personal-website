@@ -29,7 +29,6 @@ export function Pill({
       {live ? <i className="dot" /> : null}
       {card ? (
         <span className="tip">
-          <span className="art" data-logo={`/logos/${logo}`} />
           <span className="th">
             <b>{card.title ?? name}</b>
             {card.status ? <span className={`st ${card.status}`}>{ui[lang].status[card.status]}</span> : null}
