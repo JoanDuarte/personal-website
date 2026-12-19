@@ -39,28 +39,107 @@ body { margin: 0; overflow-x: clip; }
 
 a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offset: 3px; border-radius: 999px; }
 
-/* Page shell and background: still contour lines (public/images/topo.svg,
-   from scripts/design/topo.ts) with a pale light drifting under them. The
-   column keeps 75% of the page color over both, so text stays AA. */
+/* Page shell and background: dot grid with a slow pan and a soft light that wanders. */
 .site { position: relative; min-height: 100dvh; padding: 56px 48px 64px; }
 .wrap { position: relative; z-index: 1; max-width: 600px; margin: 0 auto; }
 
-.topo, .glow, .backdrop::after { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.topo {
-  background: light-dark(#dcdce3, #29292e);
-  -webkit-mask: url("/images/topo.svg") 0 0 / 960px 960px; mask: url("/images/topo.svg") 0 0 / 960px 960px;
+.dots, .glow, .backdrop::after { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.dots {
+  background-image: radial-gradient(light-dark(#d0d0d8, #2e2e33) 1.1px, transparent 1.2px);
+  background-size: 22px 22px;
+  animation: pan 90s linear infinite;
 }
-.glow { position: fixed; z-index: -1; overflow: hidden; }
-.glow::before {
-  content: ""; position: absolute; width: 70vmax; height: 70vmax; left: -20vmax; top: -25vmax; border-radius: 50%;
-  background: radial-gradient(closest-side, light-dark(#e3ebf9, #1d2944), light-dark(#e3ebf900, #1d294400));
-  animation: drift 40s ease-in-out infinite alternate;
+.glow {
+  opacity: 0.75;
+  background-image: radial-gradient(light-dark(#8aa6d8, #4d6fae) 1.3px, transparent 1.5px);
+  background-size: 22px 22px;
+  -webkit-mask: radial-gradient(300px 260px at var(--x, 30%) var(--y, 20%), #000, transparent 72%);
+  mask: radial-gradient(300px 260px at var(--x, 30%) var(--y, 20%), #000, transparent 72%);
+  animation: pan 90s linear infinite, wander 18s ease-in-out infinite alternate;
 }
 .backdrop::after {
   content: "";
+  background: radial-gradient(800px 500px at 50% 30%, light-dark(#fbfbfd00, #11111300), light-dark(#fbfbfd99, #11111399) 92%);
+}
+@keyframes pan { to { background-position: 22px 44px; } }
+@property --x { syntax: "<percentage>"; inherits: false; initial-value: 30%; }
+@property --y { syntax: "<percentage>"; inherits: false; initial-value: 20%; }
+@keyframes wander {
+  25% { --x: 75%; --y: 15%; }
+  50% { --x: 65%; --y: 60%; }
+  75% { --x: 20%; --y: 75%; }
+  100% { --x: 40%; --y: 35%; }
+}
+
+/* Background options for the preview, picked with ?bg= (the layout's script
+   sets data-bg on <html>). */
+[data-bg] .dots, [data-bg] .glow { animation: none; -webkit-mask: none; mask: none; background: none; opacity: 1; }
+[data-bg] .glow { position: fixed; z-index: -1; overflow: hidden; }
+/* The column keeps 75% of the page color over the light, so text stays AA. */
+[data-bg] .backdrop::after {
   background: linear-gradient(90deg, light-dark(#fbfbfd00, #11111300) calc(50% - 440px), light-dark(#fbfbfdbf, #111113bf) calc(50% - 320px) calc(50% + 320px), light-dark(#fbfbfd00, #11111300) calc(50% + 440px));
 }
-@keyframes drift { to { transform: translate(28vw, 34vh) scale(1.15); } }
+[data-bg] .glow::before, [data-bg] .glow::after { content: ""; position: absolute; border-radius: 50%; }
+@keyframes drift-a { to { transform: translate(28vw, 34vh) scale(1.15); } }
+@keyframes drift-b { to { transform: translate(-30vw, -26vh) scale(0.9); } }
+
+/* topo: still contour lines, with one pale light drifting under them. */
+[data-bg="topo"] .dots {
+  background: light-dark(#dcdce3, #29292e);
+  -webkit-mask: url("/images/topo.svg") 0 0 / 960px 960px; mask: url("/images/topo.svg") 0 0 / 960px 960px;
+}
+[data-bg="topo"] .glow::before {
+  width: 70vmax; height: 70vmax; left: -20vmax; top: -25vmax;
+  background: radial-gradient(closest-side, light-dark(#e3ebf9, #1d2944), light-dark(#e3ebf900, #1d294400));
+  animation: drift-a 40s ease-in-out infinite alternate;
+}
+
+/* halo: no pattern, the orb's silver and a pale blue drifting slowly, under a fine grain. */
+[data-bg="halo"] .glow::before, [data-bg="halo"] .glow::after { width: 75vmax; height: 75vmax; }
+[data-bg="halo"] .glow::before {
+  left: -25vmax; top: -30vmax;
+  background: radial-gradient(closest-side, light-dark(#dfe8f8, #1d2944), light-dark(#dfe8f800, #1d294400));
+  animation: drift-a 36s ease-in-out infinite alternate;
+}
+[data-bg="halo"] .glow::after {
+  right: -30vmax; bottom: -35vmax;
+  background: radial-gradient(closest-side, light-dark(#e6e6ec, #24242a), light-dark(#e6e6ec00, #24242a00));
+  animation: drift-b 44s ease-in-out infinite alternate;
+}
+[data-bg="halo"] .dots {
+  opacity: 0.05;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 160px 160px;
+}
+
+/* cells: faint graph paper whose squares fill in with the contribution
+   graph's blues, a few at a time, in the margins. */
+[data-bg="cells"] .dots {
+  background:
+    linear-gradient(light-dark(#efeff3, #1b1b1e) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, light-dark(#efeff3, #1b1b1e) 1px, transparent 1px) 0 0 / 22px 22px;
+}
+[data-bg="cells"] .glow {
+  position: absolute; z-index: 0;
+  -webkit-mask: linear-gradient(90deg, #000 calc(50% - 380px), #0000 calc(50% - 320px) calc(50% + 320px), #000 calc(50% + 380px));
+  mask: linear-gradient(90deg, #000 calc(50% - 380px), #0000 calc(50% - 320px) calc(50% + 320px), #000 calc(50% + 380px));
+}
+[data-bg="cells"] .glow::before, [data-bg="cells"] .glow::after { inset: 0; border-radius: 0; animation: twinkle 7s ease-in-out infinite alternate; }
+[data-bg="cells"] .glow::before {
+  background: light-dark(#cfe0fb, #1b3566);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='374' height='308'%3E%3Cg fill='%23000'%3E%3Crect x='3' y='3' width='17' height='17' rx='4'/%3E%3Crect x='157' y='69' width='17' height='17' rx='4'/%3E%3Crect x='267' y='201' width='17' height='17' rx='4'/%3E%3Crect x='69' y='245' width='17' height='17' rx='4'/%3E%3C/g%3E%3C/svg%3E") 1px 1px / 374px 308px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='374' height='308'%3E%3Cg fill='%23000'%3E%3Crect x='3' y='3' width='17' height='17' rx='4'/%3E%3Crect x='157' y='69' width='17' height='17' rx='4'/%3E%3Crect x='267' y='201' width='17' height='17' rx='4'/%3E%3Crect x='69' y='245' width='17' height='17' rx='4'/%3E%3C/g%3E%3C/svg%3E") 1px 1px / 374px 308px;
+}
+[data-bg="cells"] .glow::after {
+  background: light-dark(#8fb8f5, #26529e);
+  animation-delay: -7s;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='418' height='352'%3E%3Cg fill='%23000'%3E%3Crect x='91' y='25' width='17' height='17' rx='4'/%3E%3Crect x='311' y='113' width='17' height='17' rx='4'/%3E%3Crect x='25' y='179' width='17' height='17' rx='4'/%3E%3Crect x='201' y='289' width='17' height='17' rx='4'/%3E%3C/g%3E%3C/svg%3E") 1px 1px / 418px 352px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='418' height='352'%3E%3Cg fill='%23000'%3E%3Crect x='91' y='25' width='17' height='17' rx='4'/%3E%3Crect x='311' y='113' width='17' height='17' rx='4'/%3E%3Crect x='25' y='179' width='17' height='17' rx='4'/%3E%3Crect x='201' y='289' width='17' height='17' rx='4'/%3E%3C/g%3E%3C/svg%3E") 1px 1px / 418px 352px;
+}
+[data-theme="dark"][data-bg="halo"] .dots { opacity: 0.08; }
+@keyframes twinkle { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 680px) {
+  [data-bg="cells"] .glow { -webkit-mask: none; mask: none; opacity: 0.35; }
+}
 
 /* Bottom blur (src/components/bottom-blur.tsx), built like catherby.app's:
    four backdrop blurs, each stronger and masked lower, fading in while the
@@ -325,3 +404,4 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
   .intro .splash { display: none; }
 }
 
+.article-page .dots { animation: none; }

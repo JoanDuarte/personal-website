@@ -2,19 +2,6 @@
 
 All notable changes to this project will be documented in this file.
 
-## [2.8.0] - 2026-12-19
-
-### Changed
-- The background is faint contour lines with a pale blue light drifting
-  under them, in place of the panning dot grid and its wandering light. It was
-  one of three options tried on a preview. Posts and the 404 have the
-  lines without the light.
-
-### Added
-- A progressive blur along the bottom of the screen while you scroll, built
-  like the one on catherby.app. It hides at the top and the end of the page
-  and while a card is open, and never takes clicks.
-
 ## [2.7.0] - 2026-12-18
 
 ### Fixed

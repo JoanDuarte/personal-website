@@ -12,7 +12,7 @@ export default function GlobalNotFound() {
     <html lang="en">
       <body>
         <div className="site backdrop article-page">
-          <div className="topo" />
+          <div className="dots" />
           <main className="wrap article">
             <Link className="back" href="/">
               ← Joan Duarte
