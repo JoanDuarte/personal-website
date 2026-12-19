@@ -101,19 +101,19 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
 [data-bg="glass"] .tip .art { display: block; pointer-events: none; height: 72px; margin: -4px -6px 6px; border-radius: 9px; overflow: hidden; background: var(--graph); }
 
 /* Bottom blur (src/components/bottom-blur.tsx), built like catherby.app's:
-   four backdrop blurs, each stronger and masked lower, fading in while the
-   page is scrolled. Where backdrop-filter is missing, the last layer's tint
+   four backdrop blurs, each stronger and masked lower, shown from the top
+   of the page and hidden near the end. Where backdrop-filter is missing, the last layer's tint
    of the page color is the fade. It hides while a card is open, since cards
    near the bottom would sit under it. */
-.pblur { position: fixed; left: 0; right: 0; bottom: 0; height: 72px; z-index: 40; pointer-events: none; opacity: 0; transition: opacity 0.3s ease-out; }
+.pblur { position: fixed; left: 0; right: 0; bottom: 0; height: 96px; z-index: 40; pointer-events: none; opacity: 0; transition: opacity 0.3s ease-out; }
 .pblur.on { opacity: 1; }
 .pblur i { position: absolute; inset: 0; }
 .pblur i:nth-child(1) { -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); -webkit-mask: linear-gradient(#0000 0%, #000 50% 100%); mask: linear-gradient(#0000 0%, #000 50% 100%); }
-.pblur i:nth-child(2) { -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); -webkit-mask: linear-gradient(#0000 25%, #000 65% 100%); mask: linear-gradient(#0000 25%, #000 65% 100%); }
-.pblur i:nth-child(3) { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); -webkit-mask: linear-gradient(#0000 50%, #000 80% 100%); mask: linear-gradient(#0000 50%, #000 80% 100%); }
+.pblur i:nth-child(2) { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); -webkit-mask: linear-gradient(#0000 25%, #000 65% 100%); mask: linear-gradient(#0000 25%, #000 65% 100%); }
+.pblur i:nth-child(3) { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); -webkit-mask: linear-gradient(#0000 50%, #000 80% 100%); mask: linear-gradient(#0000 50%, #000 80% 100%); }
 .pblur i:nth-child(4) {
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  background: linear-gradient(light-dark(#fbfbfd00, #11111300), light-dark(#fbfbfd40, #11111340));
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  background: linear-gradient(light-dark(#fbfbfd00, #11111300), light-dark(#fbfbfd59, #11111359));
   -webkit-mask: linear-gradient(#0000 70%, #000 100%); mask: linear-gradient(#0000 70%, #000 100%);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -124,7 +124,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #3f7ee8; outline-offs
   :root:has(.pill:hover > .tip, .loc:hover > .map) .pblur { opacity: 0; }
 }
 @media (max-width: 760px) {
-  .pblur { height: 110px; }
+  .pblur { height: 140px; }
 }
 
 /* Landing text */
