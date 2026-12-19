@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.10.0] - 2026-12-19
+
+### Added
+- Headphones at the top right of every page, next to the theme and EN/ES
+  buttons, turn on soft UI sounds: a tick on links and buttons, a rising and
+  falling pair when a card opens and closes on a phone, and a chime when a
+  call starts and ends. They are off until the reader turns them on, the
+  choice is remembered, and the page stays quiet during a call.
+
 ## [2.9.0] - 2026-12-19
 
 ### Changed

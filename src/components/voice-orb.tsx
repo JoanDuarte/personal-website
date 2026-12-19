@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 // agents.json stays at the root: it is the ElevenLabs agents CLI layout, and this is the fallback agent id.
 import agents from "../../agents.json";
 import type { Lang } from "@/lib/i18n";
+import { play, setCall } from "@/lib/sound";
 
 type Status = "idle" | "connecting" | "listening" | "talking" | "error";
 
@@ -89,8 +90,17 @@ export function VoiceOrb({ lang }: { lang: Lang }) {
     } catch {}
   }, []);
 
+  // Ending from the orb or End: the end sound plays once the session is closed.
+  const hangUp = useCallback(async () => {
+    await end();
+    setCall(false);
+    play("end");
+  }, [end]);
+
   const toggle = useCallback(async () => {
-    if (status === "connecting" || live) return end();
+    if (status === "connecting" || live) return hangUp();
+    play("start");
+    setCall(true);
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
       fail(text.noMic);
       return;
@@ -135,7 +145,13 @@ export function VoiceOrb({ lang }: { lang: Lang }) {
       else if (["limit", "capacity", "concurrent", "429"].some((k) => msg.includes(k))) fail(text.busy);
       else fail(text.error);
     }
-  }, [status, live, end, fail, text, lang]);
+  }, [status, live, hangUp, fail, text, lang]);
+
+  // The UI sounds stay quiet while a call is connecting or open.
+  useEffect(() => {
+    setCall(status === "connecting" || live);
+    return () => setCall(false);
+  }, [status, live]);
 
   // The timer, from the moment the agent answers.
   useEffect(() => {
@@ -226,7 +242,7 @@ export function VoiceOrb({ lang }: { lang: Lang }) {
                 ))}
               </span>
             )}
-            <button type="button" className={status === "error" ? "close" : "end"} onClick={() => void end()}>
+            <button type="button" className={status === "error" ? "close" : "end"} onClick={() => void (status === "error" ? end() : hangUp())}>
               {status === "error" ? text.close : text.end}
             </button>
           </div>,

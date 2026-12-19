@@ -200,6 +200,27 @@ last line is never under it, and while a project card or the map card is
 open. Where `backdrop-filter` is missing, the last layer becomes an 80% fade
 of the page color.
 
+## Sound
+
+Soft UI sounds, off until the reader turns them on with the headphones at the
+top right of every page, left of the theme toggle (`src/lib/sound.ts`). The
+icon is headphones with a slash while off and plain headphones while on;
+`aria-label` is "Sounds" or "Sonidos" with `aria-pressed`. The pick is stored
+in `localStorage` under `sound`, and the layout's script sets `data-sound` on
+`<html>` before first paint, as with the theme. Without JavaScript the toggle
+is hidden and the page is quiet.
+
+Every sound is one or two short sine notes made with the Web Audio API, with
+peaks near -27 dBFS, and no files are loaded. A click on a link or button is
+one 1760 Hz tick of 50ms. On a phone, the first tap on a pill or place
+opens its card with a rising 880 to 1320 Hz pair, and a tap elsewhere or
+Escape closes it with the same pair falling; a touch that starts a scroll
+closes the card without a sound. Starting a call plays a rising C6 to G6, and
+ending it plays the same falling once the session is closed. While a call is
+connecting or open, the page plays nothing else, so no sound reaches the
+microphone or plays over Joan's voice. Hover, focus and scroll never make a
+sound.
+
 ## Motion
 
 - **The intro**, once per visit, when the visit starts on `/` or `/es`: a

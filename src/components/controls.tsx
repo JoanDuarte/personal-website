@@ -1,12 +1,16 @@
 "use client";
 
+import { useEffect, useSyncExternalStore } from "react";
 import { type Lang, localePath, ui } from "@/lib/i18n";
+import { play, setSound, soundOn } from "@/lib/sound";
 
-// The top-right controls of every page: the theme toggle and the EN/ES switch.
+// The top-right controls of every page: the sound toggle, the theme toggle and
+// the EN/ES switch.
 export function Controls({ lang, path }: { lang: Lang; path: string }) {
-  const { other, theme } = ui[lang];
+  const { other, theme, sound } = ui[lang];
   return (
     <div className="controls">
+      <SoundToggle label={sound} />
       <ThemeToggle label={theme} />
       {/* A plain link, so it works without JavaScript; the cookie makes the
           plain URLs open in the picked language next time (next.config.ts). */}
@@ -55,6 +59,50 @@ function ThemeToggle({ label }: { label: string }) {
           strokeWidth="1.4"
           strokeLinecap="round"
         />
+      </svg>
+    </button>
+  );
+}
+
+const watchSound = (onChange: () => void) => {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributeFilter: ["data-sound"] });
+  return () => observer.disconnect();
+};
+
+// Turns the UI sounds on and off (src/lib/sound.ts). Off until the reader turns
+// them on; turning them on plays one tap, so the reader hears what they chose.
+// While on, any click on a link or button taps; the cards and the call have
+// their own sounds and play them where they open and close.
+function SoundToggle({ label }: { label: string }) {
+  const on = useSyncExternalStore(watchSound, soundOn, () => false);
+
+  useEffect(() => {
+    function onClick(e: MouseEvent) {
+      if (e.defaultPrevented || !(e.target instanceof Element)) return;
+      const target = e.target.closest("a, button, [tabindex]");
+      if (target && !target.closest(".ctl.sound, .orb-row, .callbar")) play("tap");
+    }
+    addEventListener("click", onClick);
+    return () => removeEventListener("click", onClick);
+  }, []);
+
+  return (
+    <button
+      type="button"
+      className="ctl sound"
+      aria-label={label}
+      aria-pressed={on}
+      onClick={() => {
+        setSound(!on);
+        play("tap");
+      }}
+    >
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M2.5 10V8a5.5 5.5 0 0 1 11 0v2" />
+        <rect x="2" y="9.5" width="3" height="4.5" rx="1.2" fill="currentColor" stroke="none" />
+        <rect x="11" y="9.5" width="3" height="4.5" rx="1.2" fill="currentColor" stroke="none" />
+        <path className="off" d="M2 2l12 12" />
       </svg>
     </button>
   );

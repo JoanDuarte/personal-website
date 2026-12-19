@@ -10,7 +10,7 @@ Every project is a pill with its logo. Hovering a pill lifts it and shows a card
 - `hover-card` verifies the Catherby card shows Live and its hint, and the pill lifts 2px.
 - `dotted-links` verifies the three dotted links in the prose and their hrefs.
 - `map-card` verifies hovering "Rosario, Argentina" shows the 240px map card, on top of the next paragraph, with its four tiles, "Rosario, Santa Fe", "Open in Google Maps" and "© OpenStreetMap".
-- `map-focus` verifies four Tabs (theme toggle, EN/ES switch, orb, Rosario) open the map card above the next paragraph.
+- `map-focus` verifies five Tabs (sound toggle, theme toggle, EN/ES switch, orb, Rosario) open the map card above the next paragraph.
 - `focus-card` verifies Tab to Stevay shows its card.
 - `contribution-tooltip` verifies the `::after` text of a graph cell on hover.
 - `writing-links` verifies the five post links, newest first.
@@ -28,7 +28,7 @@ Preconditions:
 - **Hover card.** `orca hover --page <id> --selector 'a.pill[href="https://catherby.app"]'`. The pill's `.tip` has `display: flex` and contains "Live" and "Click to open the site".
 - **Map card.** `orca hover --page <id> --selector 'a.loc'`. `a.loc .map` has `display: block` and is 240px wide.
 - **Tooltip.** `orca hover --page <id> --selector '.grid > span:last-child i[data-t]'`. `getComputedStyle(el, "::after").content` reads like `"3 contributions on Dec 13"`.
-- **Keyboard.** Blur, then `orca keypress --page <id> --key Tab` four times (theme toggle, EN/ES switch, orb, Rosario): the map card shows. Four more (the crypto link, Inception, DL3ARN, Stevay): Stevay is focused and its card shows.
+- **Keyboard.** Blur, then `orca keypress --page <id> --key Tab` five times (sound toggle, theme toggle, EN/ES switch, orb, Rosario): the map card shows. Four more (the crypto link, Inception, DL3ARN, Stevay): Stevay is focused and its card shows.
 - **Taps on phones.** `scripts/touch-cards.mjs <baseUrl> <outDir>` (Playwright, Chromium and WebKit, iPhone SE and iPhone 15 Pro Max) taps a pill (card opens, no navigation), another pill (cards switch), the page margin (card closes), Escape, the pill again and the open card (one navigation each), a pill without a card, the Inception span, every card on the landing (inside the viewport, no sideways scroll), and the map card on a post in English and Spanish. It also hovers and clicks a pill on desktop. Setup is in the script's header.
 - **Proof.** `verify.mjs drive --state <state.json> --feature links-and-cards` writes `links-and-cards/{hover-card,map-card,contribution-tooltip}.png`. Add `--check-external-links` to fetch every external href (advisory: some sites refuse bots).
 

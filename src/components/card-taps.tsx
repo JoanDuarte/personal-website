@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { play } from "@/lib/sound";
 
 // On touch screens, the first tap on a pill or a place shows its card and a
 // second tap, on the pill or on the card, opens the link. A tap anywhere else,
@@ -11,6 +12,9 @@ export function CardTaps() {
     let touch = false;
     let open: HTMLElement | null = null;
     let width = innerWidth;
+    // A tap elsewhere closes the card on touch down, but its sound waits for
+    // the click, so a touch that starts a scroll stays quiet.
+    let closedByTap = false;
 
     const close = () => {
       open?.classList.remove("open");
@@ -20,15 +24,21 @@ export function CardTaps() {
 
     function onPointerDown(e: PointerEvent) {
       touch = e.pointerType === "touch";
-      if (open && !open.contains(e.target as Node)) close();
+      closedByTap = !!open && !open.contains(e.target as Node);
+      if (closedByTap) close();
     }
 
     function onClick(e: MouseEvent) {
+      const closed = closedByTap;
+      closedByTap = false;
       if (!touch || e.detail === 0 || !(e.target instanceof Element)) return;
       const owner = e.target.closest<HTMLElement>(".pill:has(> .tip), .loc:has(> .map)");
+      // A tap on a link or button closes the card with that control's tap (controls.tsx).
+      if (closed && !owner && !e.target.closest("a, button, [tabindex]")) play("close");
       if (!owner || owner === open) return;
       e.preventDefault();
       close();
+      play("open");
       const card = owner.querySelector<HTMLElement>(".tip, .map")!;
       shift(owner, card);
       owner.classList.add("open");
@@ -42,6 +52,7 @@ export function CardTaps() {
       if (e.key !== "Escape" || !open) return;
       if (open.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
       close();
+      play("close");
     }
 
     function onResize() {
