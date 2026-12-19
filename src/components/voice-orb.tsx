@@ -27,6 +27,7 @@ const copy = {
     close: "Close",
     bar: "Call with Joan's voice",
     error: "The call could not start.",
+    dropped: "The call dropped.",
     noMic: "This browser has no microphone access.",
     denied: "Microphone blocked. Allow it to talk.",
     busy: "Joan's voice is busy. Try again soon.",
@@ -41,6 +42,7 @@ const copy = {
     close: "Cerrar",
     bar: "Llamada con la voz de Joan",
     error: "No se pudo iniciar la llamada.",
+    dropped: "Se cortó la llamada.",
     noMic: "Este navegador no da acceso al micrófono.",
     denied: "Micrófono bloqueado. Permitilo para hablar.",
     busy: "La voz de Joan está ocupada. Probá en un rato.",
@@ -110,7 +112,7 @@ export function VoiceOrb({ lang }: { lang: Lang }) {
         },
         onDisconnect: (details) => {
           if (!mine()) return;
-          if (details.reason === "error") return fail(text.error);
+          if (details.reason === "error") return fail(text.dropped);
           conversationRef.current = null;
           setStatus((s) => (s === "error" ? s : "idle"));
         },

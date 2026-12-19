@@ -153,7 +153,7 @@ states too.
 | connecting | Connecting… | Allow the microphone | |
 | listening | Listening | 0:12 | two rings ripple out |
 | talking | Joan is speaking | 0:12 | brighter halo, photo pulses |
-| error | Microphone blocked. Allow it to talk. / This browser has no microphone access. / Joan's voice is busy. Try again soon. / The call could not start. | | |
+| error | Microphone blocked. Allow it to talk. / This browser has no microphone access. / Joan's voice is busy. Try again soon. / The call could not start. / The call dropped. | | |
 
 In the error state End becomes Close.
 
