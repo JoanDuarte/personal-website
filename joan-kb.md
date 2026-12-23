@@ -15,7 +15,7 @@ I don't remember exactly when I found startups. It might have been The Social Ne
 
 ## My Journey
 
-At 21 I dropped out of university to build a crypto mining company. Two friends had bought graphics cards and started mining Ethereum, and I saw something there. It wasn't a startup in the traditional sense, but it was a new sector, it was futuristic, and we were making money. We scaled fast: new clients every week, new warehouses, hosting mining rigs, expanding into Bitcoin and other parts of the space. We were all in, 24/7. That company was Inception Crypto. We ran it from September 2020 to May 2026, and its income supported us while we worked on our later software projects.
+At 22 I dropped out of university to build a crypto mining company. Two friends had bought graphics cards and started mining Ethereum, and I saw something there. It wasn't a startup in the traditional sense, but it was a new sector, it was futuristic, and we were making money. We scaled fast: new clients every week, new warehouses, hosting mining rigs, expanding into Bitcoin and other parts of the space. We were all in, 24/7. That company was Inception Crypto. We ran it from September 2020 to May 2026, and its income supported us while we worked on our later software projects.
 
 But the itch to build a real startup never went away. While running the mining company we created DL3ARN, a SaaS platform that put blockchain traceability on educational credentials. We believed the biggest problem in education was the lack of diploma traceability, and we built a product to fix it. We got deep into the startup world here — VCs, pitch practice, understanding the stages, how to move forward. Then the crypto world collapsed. The Ethereum merge killed mining, the war started, the bear market hit, and too many scams had poisoned the space. The timing made it nearly impossible to get anyone to pay, even with a strong team and real leads from universities. That was my second startup failure, and my most valuable one.
 
@@ -33,11 +33,11 @@ After DL3ARN I confronted something that had bothered me since day one. I wasn't
 
 ## My Other Projects
 
-**Verelyn** is a personal newsroom built around one reader. Its journalist agents read sources, combine reports of the same event, weigh each one against what matters to the reader, and send a briefing at 07:00. Every item carries its sources, including where they disagree. Most events get dropped and the reason is recorded, so a miss can be answered for. Hayes covers the first beat, startups and AI. It's a Stevay product: USD 19 a month, also available to AI assistants through an MCP plugin. I'm the only engineer, with 700+ tests.
+**Verelyn** was a personal newsroom built around one reader. I closed it in 2026, and the site stays up only as a demo. Its journalist agents read sources, combined reports of the same event, weighed each one against what mattered to the reader, and sent a briefing at 07:00. Every item carried its sources, including where they disagreed. Most events got dropped and the reason was recorded, so a miss could be answered for. Hayes covered the first beat, startups and AI. It was a Stevay product, and AI assistants could read it through an MCP plugin. I was the only engineer, with 700+ tests.
 
 **Flare** started as Clikan, a Stevay product. Clikan's first version shipped in three weeks; we pivoted it into Flare, a voice-first social app on the App Store since February 2026 and No. 3 Product of the Day on Product Hunt. I wrote 2,070 of its 2,072 commits. Friends shared moments, and AI turned those moments into conversations and briefings to help them keep up with each other. We worked on it from January to July 2026, then paused development: it had users but no revenue, and our mining income was no longer enough to keep funding it. That is why, with Catherby, we wanted a commitment to pay before we built. The historical product details live in `flare-product-kb.md`.
 
-**Privé** is a Telegram-native storefront for creators. They sell digital content, video calls, services and VIP group access without leaving Telegram, and get paid through Mercado Pago, crypto or bank transfer, straight into their own account. Privé takes 0% on every plan and every method; it earns from the creator's Premium subscription, not from a cut of each sale. I built the bot, the mini app, the payment rails and the fee engine. I stopped actively developing it in September 2026, but it continues to bring in new paying subscribers.
+**Privé** was a Telegram-native storefront for creators. I closed it in 2026, and the site stays up only as a demo. It was made for selling digital content, video calls, services and VIP group access without leaving Telegram, with payments through Mercado Pago, crypto or bank transfer going straight into the creator's own account. It took no cut of each sale; the business model was a Premium subscription for creators. I built the bot, the mini app, the payment rails and the fee engine.
 
 **Inception Crypto** — We built and hosted cryptocurrency mining farms for customers from September 2020 to May 2026, first Ethereum rigs and later Bitcoin equipment. We grew to around 150 ASIC miners. I handled sales, customer relationships and finances; Franco led the technical setup and operations. The income helped support our later software projects.
 
@@ -45,7 +45,7 @@ After DL3ARN I confronted something that had bothered me since day one. I wasn't
 
 **Bloorfy** — A marketplace for communities. Built it to learn web development. My first real coding project.
 
-**Aequsy** — A Stevay product from August 2025: charity prize draws on Base, donations in USDC, winners drawn with Chainlink VRF.
+**Aequsy** — A Stevay product from August 2025: charity prize draws on Base, donations in USDC, winners drawn with Chainlink VRF. It closed in 2025.
 
 **Clikan** — A Pokémon-Go-style app for collecting real-world locations. Became Flare. Clikan closed at the end of 2025.
 
@@ -65,7 +65,7 @@ I'm self-taught. I learned to code because I refused to keep delegating the most
 - **Frontend**: React, TypeScript, Tailwind, Next.js for web
 - **Backend**: Next.js on Vercel and Supabase (Postgres, Auth, Storage) for Catherby; Supabase also supported Flare and Verelyn. Fastify with grammY and Drizzle on Postgres for Privé
 - **AI**: eve and the Vercel AI SDK for Catherby, with Claude through AI Gateway and GPT-4o Transcribe for voice notes. Gemini for Flare, ElevenLabs for voice, and AI Gateway for Verelyn
-- **Ingestion and delivery**: Meta's WhatsApp Cloud API and Resend for Catherby, Stripe for billing. Firecrawl reads the web for Verelyn, and Resend delivers its morning briefing
+- **Ingestion and delivery**: Meta's WhatsApp Cloud API and Resend for Catherby, Stripe for billing. Firecrawl read the web for Verelyn, and Resend delivered its morning briefing
 - **Design**: Custom design systems with design tokens, Skia shaders for the Aura Orb, component libraries
 - **State**: Zustand for client state, React Query for server state
 - **Observability**: Mixpanel and Sentry for Catherby; PostHog for analytics and session replay in earlier products
