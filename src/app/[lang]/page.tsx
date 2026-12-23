@@ -43,7 +43,7 @@ function pills(lang: Lang) {
     grainLineups: p({ href: "https://github.com/JoanDuarte/grain-lineups", logo: "github.png", name: "grain-lineups", card: { status: "oss", text: en ? "Which ships are loading grain at each port." : "Qué barcos están cargando granos en cada puerto.", cta: t.onGitHub } }),
     nautilus: p({ href: "https://github.com/nautechsystems/nautilus_trader/pulls?q=is%3Apr+author%3AJoanDuarte", logo: "gh-nautechsystems.png", name: "nautilus_trader", card: { status: "oss", meta: en ? "★ 32.4k · Rust trading engine" : "★ 32.4k · Motor de trading en Rust", text: en ? "Fix: a bracket order reopened a position after its exits closed." : "Fix: una orden bracket reabría una posición después de que sus salidas la cerraran.", cta: t.prs } }),
     electricityMaps: p({ href: "https://github.com/electricitymaps/electricitymaps-contrib/pulls?q=is%3Apr+author%3AJoanDuarte", logo: "gh-electricitymaps.png", name: "Electricity Maps", card: { status: "oss", meta: en ? "★ 4.1k · Live carbon data for grids" : "★ 4.1k · Datos de carbono en vivo de las redes eléctricas", text: en ? "Fixes: Bolivia's new grid API, New England battery storage." : "Fixes: la nueva API de la red de Bolivia, el almacenamiento en baterías de New England.", cta: t.prs } }),
-    strands: p({ href: "https://github.com/search?q=org%3Astrands-agents+is%3Apr+author%3AJoanDuarte&type=pullrequests", logo: "gh-strands-agents.png", name: "Strands Agents", card: { status: "oss", meta: en ? "★ 9.5k · AWS's SDK for AI agents" : "★ 9.5k · El SDK de AWS para agentes de IA", text: en ? "Six fixes in review, none merged yet: citations for models that can't read them, and five bash bugs in its shell." : "Seis fixes en revisión, ninguno mergeado todavía: citas para modelos que no las pueden leer y cinco bugs de bash en su shell.", cta: t.prs } }),
+    strands: p({ href: "https://github.com/search?q=org%3Astrands-agents+is%3Apr+author%3AJoanDuarte&type=pullrequests", logo: "gh-strands-agents.png", name: "Strands Agents", card: { status: "oss", meta: en ? "★ 9.5k · AWS's SDK for AI agents" : "★ 9.5k · El SDK de AWS para agentes de IA", text: en ? "Six fixes in review, none merged yet: citations for models that can't read them, and five bugs in its shell." : "Seis fixes en revisión, ninguno mergeado todavía: citas para modelos que no las pueden leer y cinco bugs en su shell.", cta: t.prs } }),
     orca: p({ href: "https://orca.dev", logo: "orca.png", name: "Orca", card: { meta: en ? "Desktop app" : "App de escritorio", text: en ? "Where I run my agents: each one has its job, its memory and its own workspace." : "Donde corro mis agentes: cada uno tiene su tarea, su memoria y su propio espacio de trabajo.", cta: t.site } }),
     jdstack: p({ href: "https://github.com/JoanDuarte/jdstack", logo: "github.png", name: "Jdstack", card: { title: "jdstack", status: "oss", meta: en ? "Fork of pstack, adapted by me" : "Fork de pstack, adaptado por mí", text: en ? "The skills and playbooks my agents follow: how to plan, fix a bug, review and ship." : "Las skills y playbooks que siguen mis agentes: cómo planear, arreglar un bug, revisar y publicar.", cta: t.onGitHub } }),
     jdbrain: p({ logo: "obsidian.png", name: "Jdbrain", card: { title: "jdbrain", status: "priv", text: en ? "My notes, books, courses and decisions, in one place my agents can read." : "Mis notas, libros, cursos y decisiones, en un lugar que mis agentes pueden leer." } }),
@@ -80,7 +80,8 @@ function Before({ lang }: { lang: Lang }) {
             Lo que más me atrapa hoy es el trading de commodities físicos
           </Link>
           : los barcos, las cartas de crédito, la gente que mueve el petróleo y los granos del mundo. Hago herramientas abiertas para eso, como{" "}
-          {p.lcChecker} y {p.grainLineups}, y arreglo bugs en proyectos open source como {p.nautilus}, {p.electricityMaps} y {p.strands}, de AWS.
+          {p.lcChecker} y {p.grainLineups}, y arreglo bugs en proyectos open source como {p.nautilus} y {p.electricityMaps}. También tengo fixes en
+          revisión en {p.strands}, de AWS.
         </p>
       </>
     );
@@ -103,7 +104,8 @@ function Before({ lang }: { lang: Lang }) {
           Physical commodity trading is what I&apos;m most into right now
         </Link>
         : the ships, the letters of credit, the people who move the world&apos;s oil and grain. I build open tools for it, like {p.lcChecker} and{" "}
-        {p.grainLineups}, and I fix bugs in open source projects like {p.nautilus}, {p.electricityMaps} and AWS&apos;s {p.strands}.
+        {p.grainLineups}, and I fix bugs in open source projects like {p.nautilus} and {p.electricityMaps}. I also have fixes in
+        review at AWS&apos;s {p.strands}.
       </p>
     </>
   );
