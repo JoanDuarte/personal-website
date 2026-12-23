@@ -1,6 +1,6 @@
 ## Why
 
-<!-- Goal and context. For a spec-kit feature, link specs/<nnn-topic>/spec.md. -->
+<!-- Goal and context. -->
 
 ## What changed
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -111,7 +111,7 @@ function checkMetadataRoutes(root, configSrc, out) {
   }
 }
 
-function checkSkillsAndSpecify(root, out) {
+function checkSkillLinks(root, out) {
   const agentsDir = join(root, '.agents/skills');
   const claudeDir = join(root, '.claude/skills');
   const shared = realpathSync(agentsDir) + sep;
@@ -124,30 +124,14 @@ function checkSkillsAndSpecify(root, out) {
       out.push(`.claude/skills/${name} is a dangling symlink; remove it or restore .agents/skills/${name}`);
       continue;
     }
-    const linked = isLink && realpathSync(entry).startsWith(shared);
-    const specKitRender = name.startsWith('speckit-') && existsSync(join(agentsDir, name));
-    if (!linked && !specKitRender) {
-      out.push(`.claude/skills/${name} must be a symlink into .agents/skills (or a speckit-* render installed for both agents)`);
+    if (!isLink || !realpathSync(entry).startsWith(shared)) {
+      out.push(`.claude/skills/${name} must be a symlink into .agents/skills`);
     }
   }
 
   for (const name of readdirSync(agentsDir).filter((n) => !n.startsWith('.'))) {
     if (claudeEntries.has(name)) continue;
-    if (name.startsWith('speckit-')) {
-      out.push(`.agents/skills/${name} is missing its .claude/skills/${name} render; run \`specify integration use claude\``);
-    } else {
-      out.push(`.agents/skills/${name} is missing its Claude symlink; run \`ln -s ../../.agents/skills/${name} .claude/skills/${name}\``);
-    }
-  }
-
-  const specifyBash = join(root, '.specify/scripts/bash');
-  if (existsSync(specifyBash)) {
-    for (const file of readdirSync(specifyBash).filter((f) => f.endsWith('.sh'))) {
-      const mode = statSync(join(specifyBash, file)).mode;
-      if ((mode & 0o111) === 0) {
-        out.push(`.specify/scripts/bash/${file} is not executable; run \`chmod +x .specify/scripts/bash/*.sh\``);
-      }
-    }
+    out.push(`.agents/skills/${name} is missing its Claude symlink; run \`ln -s ../../.agents/skills/${name} .claude/skills/${name}\``);
   }
 }
 
@@ -213,7 +197,7 @@ function problems(root) {
   if (readFileSync(join(root, 'CLAUDE.md'), 'utf8').trim() !== '@AGENTS.md') {
     out.push('CLAUDE.md must be exactly @AGENTS.md; put instructions in AGENTS.md');
   }
-  checkSkillsAndSpecify(root, out);
+  checkSkillLinks(root, out);
   const config = readFileSync(join(root, 'next.config.ts'), 'utf8');
   checkMetadataRoutes(root, config, out);
   checkTokensAndUnderlines(root, out);
@@ -232,10 +216,8 @@ function writeNested(root, rel, content) {
 function fixture({
   claude = '@AGENTS.md\n',
   link = true,
-  claudeOnlySpeckit = false,
   agentsOnlySkill = false,
   danglingLink = false,
-  nonExecSpecifyScript = false,
   dsStore = false,
   satoriInset = false,
   omitTracingRoute = false,
@@ -250,15 +232,12 @@ function fixture({
 } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'repo-check-'));
   mkdirSync(join(root, '.agents/skills/demo'), { recursive: true });
-  mkdirSync(join(root, '.claude/skills/speckit-plan'), { recursive: true });
-  if (!claudeOnlySpeckit) mkdirSync(join(root, '.agents/skills/speckit-plan'));
+  mkdirSync(join(root, '.claude/skills'), { recursive: true });
   if (agentsOnlySkill) mkdirSync(join(root, '.agents/skills/unlinked'), { recursive: true });
   if (danglingLink) symlinkSync('../../.agents/skills/ghost', join(root, '.claude/skills/ghost'));
   if (dsStore) writeFileSync(join(root, '.claude/skills/.DS_Store'), '');
   if (link) symlinkSync('../../.agents/skills/demo', join(root, '.claude/skills/demo'));
   else mkdirSync(join(root, '.claude/skills/demo'));
-  writeNested(root, '.specify/scripts/bash/common.sh', '#!/usr/bin/env bash\n');
-  chmodSync(join(root, '.specify/scripts/bash/common.sh'), nonExecSpecifyScript ? 0o644 : 0o755);
   writeFileSync(join(root, 'CLAUDE.md'), claude);
 
   const tracingBlock = omitTracingRoute
@@ -333,10 +312,8 @@ test('bad fixtures fail', () => {
   for (const [opts, expected] of [
     [{ claude: '@AGENTS.md\n\nUse gstack.\n' }, /CLAUDE\.md/],
     [{ link: false }, /\.claude\/skills\/demo/],
-    [{ claudeOnlySpeckit: true }, /speckit-plan/],
     [{ agentsOnlySkill: true }, /\.agents\/skills\/unlinked is missing its Claude symlink/],
     [{ danglingLink: true }, /dangling symlink/],
-    [{ nonExecSpecifyScript: true }, /common\.sh is not executable/],
     [{ satoriInset: true }, /Satori-unsupported `inset`/],
     [{ omitTracingRoute: true }, /outputFileTracingIncludes\["\/apple-icon"\]/],
     [{ cssRgba: true }, /globals\.css uses hardcoded rgba/],

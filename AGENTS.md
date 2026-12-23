@@ -6,7 +6,7 @@ Gates: `bun run check` (lint, types, knip, guard and repo rules, WCAG contrast) 
 - The intro, the moving background and the voice session are progressive enhancements: without JavaScript or with reduced motion, the text, links and graph are all there.
 - Writing (docs, commits, UI copy) narrates what happened, with no punchlines or benefit lists.
 - A user-visible release bumps `VERSION` and adds a `CHANGELOG.md` entry.
-- Features go through spec-kit (`/speckit-specify` in Claude Code, `$speckit-specify` in Codex); small changes do not. Never hand-edit installed upstream skills.
+- Never hand-edit installed upstream skills.
 
 Production is the live site and the live voice agent. Vercel deploys `main` when a PR merges. A Vercel production deploy, promote, rollback, env or domain change, `bun run kb:upload`, and any change to the ElevenLabs agent need a person's yes, every time.
 
