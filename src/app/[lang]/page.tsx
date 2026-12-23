@@ -33,8 +33,8 @@ function pills(lang: Lang) {
     catherby: p({ href: en ? "https://catherby.app/en" : "https://catherby.app", logo: "catherby.png", name: "Catherby", live: true, card: { status: "live", meta: en ? "Main product" : "Producto principal", text: en ? "Agents that run a farm's back office: sales, stock, partners, payroll. They ask before they move money." : "Agentes que llevan la administración de un campo: ventas, stock, socios, sueldos. Preguntan antes de mover plata.", cta: t.site } }),
     flare: p({ href: en ? "https://heyflare.app" : "https://heyflare.app/es", logo: "heyflare.png", name: "Flare", live: true, card: { status: "live", meta: en ? "iOS and Android · #3 on Product Hunt" : "iOS y Android · #3 en Product Hunt", text: en ? "Say what's going on with you, and your closest friends hear it. #3 on Product Hunt." : "Contá qué te está pasando y lo escuchan tus amigos más cercanos. #3 en Product Hunt.", cta: t.site } }),
     clikan: p({ href: `https://apps.apple.com/${en ? "us" : "ar"}/app/clikan-capture-your-real-life/id6754784652`, logo: "clikan.png", name: "Clikan", closed: true, card: { status: "closed", meta: "2025", text: en ? "An app to save real moments." : "Una app para guardar momentos reales.", cta: t.appStore } }),
-    verelyn: p({ href: "https://verelyn.com", logo: "verelyn.png", name: "Verelyn", closed: true, card: { status: "closed", meta: "2026", text: en ? "News briefings with sources, for your AI assistant or your inbox." : "Resúmenes de noticias con fuentes, para tu asistente de IA o tu mail.", cta: t.site } }),
-    prive: p({ href: "https://heyprive.com", logo: "heyprive.png", name: "Privé", closed: true, card: { status: "closed", meta: "2026", text: en ? "Sell and get paid through Telegram, with Mercado Pago." : "Vendé y cobrá por Telegram, con Mercado Pago.", cta: t.site } }),
+    verelyn: p({ href: "https://verelyn.com", logo: "verelyn.png", name: "Verelyn", closed: true, card: { status: "closed", meta: "2026", text: en ? "News briefings with sources, for your AI assistant or your inbox. I closed it and left the site up only as a demo." : "Resúmenes de noticias con fuentes, para tu asistente de IA o tu mail. Lo cerré y dejé el sitio solo como demo.", cta: t.site } }),
+    prive: p({ href: "https://heyprive.com", logo: "heyprive.png", name: "Privé", closed: true, card: { status: "closed", meta: "2026", text: en ? "Sell and get paid through Telegram, with Mercado Pago. I closed it and left the site up only as a demo." : "Vendé y cobrá por Telegram, con Mercado Pago. Lo cerré y dejé el sitio solo como demo.", cta: t.site } }),
     aequsy: p({ href: "https://aequsy.vercel.app", logo: "aequsy.png", name: "Aequsy", closed: true, card: { status: "closed", meta: "2025", text: en ? "Prize draws for life goals, verified on-chain." : "Sorteos para metas de vida, verificados on-chain.", cta: t.site } }),
     cortineria: p({ href: "https://lacortineriadeco.com", logo: "lacortineriadeco.png", name: "La Cortinería", card: { status: "client", text: en ? "Quote blinds and awnings online at showroom prices." : "Cotizá cortinas y toldos online a precio de showroom.", cta: t.site } }),
     obraya: p({ href: "https://obraya-swart.vercel.app", logo: "obraya.svg", name: "ObraYa", card: { status: "client", text: en ? "Contractors describe the job on WhatsApp and get a quote back." : "Los contratistas cuentan el trabajo por WhatsApp y reciben un presupuesto.", cta: t.site } }),
@@ -43,9 +43,9 @@ function pills(lang: Lang) {
     grainLineups: p({ href: "https://github.com/JoanDuarte/grain-lineups", logo: "github.png", name: "grain-lineups", card: { status: "oss", text: en ? "Which ships are loading grain at each port." : "Qué barcos están cargando granos en cada puerto.", cta: t.onGitHub } }),
     nautilus: p({ href: "https://github.com/nautechsystems/nautilus_trader/pulls?q=is%3Apr+author%3AJoanDuarte", logo: "gh-nautechsystems.png", name: "nautilus_trader", card: { status: "oss", meta: en ? "★ 32.4k · Rust trading engine" : "★ 32.4k · Motor de trading en Rust", text: en ? "Fix: a bracket order reopened a position after its exits closed." : "Fix: una orden bracket reabría una posición después de que sus salidas la cerraran.", cta: t.prs } }),
     electricityMaps: p({ href: "https://github.com/electricitymaps/electricitymaps-contrib/pulls?q=is%3Apr+author%3AJoanDuarte", logo: "gh-electricitymaps.png", name: "Electricity Maps", card: { status: "oss", meta: en ? "★ 4.1k · Live carbon data for grids" : "★ 4.1k · Datos de carbono en vivo de las redes eléctricas", text: en ? "Fixes: Bolivia's new grid API, New England battery storage." : "Fixes: la nueva API de la red de Bolivia, el almacenamiento en baterías de New England.", cta: t.prs } }),
-    strands: p({ href: "https://github.com/strands-agents/harness-sdk/pulls?q=is%3Apr+author%3AJoanDuarte", logo: "gh-strands-agents.png", name: "Strands Agents", card: { status: "oss", meta: en ? "★ 9.5k · AWS's SDK for AI agents" : "★ 9.5k · El SDK de AWS para agentes de IA", text: en ? "Fixes: citations for models that can't read them, three bash bugs in its shell." : "Fixes: citas para modelos que no las pueden leer, tres bugs de bash en su shell.", cta: t.prs } }),
+    strands: p({ href: "https://github.com/search?q=org%3Astrands-agents+is%3Apr+author%3AJoanDuarte&type=pullrequests", logo: "gh-strands-agents.png", name: "Strands Agents", card: { status: "oss", meta: en ? "★ 9.5k · AWS's SDK for AI agents" : "★ 9.5k · El SDK de AWS para agentes de IA", text: en ? "Six fixes in review, none merged yet: citations for models that can't read them, and five bash bugs in its shell." : "Seis fixes en revisión, ninguno mergeado todavía: citas para modelos que no las pueden leer y cinco bugs de bash en su shell.", cta: t.prs } }),
     orca: p({ href: "https://orca.dev", logo: "orca.png", name: "Orca", card: { meta: en ? "Desktop app" : "App de escritorio", text: en ? "Where I run my agents: each one has its job, its memory and its own workspace." : "Donde corro mis agentes: cada uno tiene su tarea, su memoria y su propio espacio de trabajo.", cta: t.site } }),
-    jdstack: p({ href: "https://github.com/JoanDuarte/jdstack", logo: "github.png", name: "Jdstack", card: { title: "jdstack", status: "oss", text: en ? "The skills and playbooks my agents follow: how to plan, fix a bug, review and ship." : "Las skills y playbooks que siguen mis agentes: cómo planear, arreglar un bug, revisar y publicar.", cta: t.onGitHub } }),
+    jdstack: p({ href: "https://github.com/JoanDuarte/jdstack", logo: "github.png", name: "Jdstack", card: { title: "jdstack", status: "oss", meta: en ? "Fork of pstack, adapted by me" : "Fork de pstack, adaptado por mí", text: en ? "The skills and playbooks my agents follow: how to plan, fix a bug, review and ship." : "Las skills y playbooks que siguen mis agentes: cómo planear, arreglar un bug, revisar y publicar.", cta: t.onGitHub } }),
     jdbrain: p({ logo: "obsidian.png", name: "Jdbrain", card: { title: "jdbrain", status: "priv", text: en ? "My notes, books, courses and decisions, in one place my agents can read." : "Mis notas, libros, cursos y decisiones, en un lugar que mis agentes pueden leer." } }),
     chess: p({ href: `https://www.chess.com/${en ? "" : "es/"}member/joanduarte98`, logo: "chess.png", name: en ? "Chess" : "Ajedrez" }),
     reading: p({ href: "https://www.goodreads.com/joanduarte", logo: "goodreads.png", name: en ? "Reading" : "Lectura" }),
@@ -115,8 +115,8 @@ function After({ lang }: { lang: Lang }) {
     return (
       <>
         <p>
-          Trabajo con un equipo chico de agentes de IA en {p.orca}. Siguen {p.jdstack}, mi set abierto de skills y playbooks, y comparten {p.jdbrain},
-          mis notas, como memoria.
+          Trabajo con un equipo chico de agentes de IA en {p.orca}. Siguen {p.jdstack}, mi fork de pstack, un set abierto de skills y playbooks, y comparten{" "}
+          {p.jdbrain}, mis notas, como memoria.
         </p>
         <p>
           Me gusta el {p.chess} y la {p.reading}, y hablo español e inglés.
@@ -126,8 +126,8 @@ function After({ lang }: { lang: Lang }) {
   return (
     <>
       <p>
-        I work with a small team of AI agents in {p.orca}. They follow {p.jdstack}, my open set of skills and playbooks, and share {p.jdbrain}, my
-        notes, as their memory.
+        I work with a small team of AI agents in {p.orca}. They follow {p.jdstack}, my fork of pstack, an open set of skills and playbooks, and share{" "}
+        {p.jdbrain}, my notes, as their memory.
       </p>
       <p>
         I like playing {p.chess} and {p.reading}, and I speak Spanish and English.

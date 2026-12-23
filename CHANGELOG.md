@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.10.2] - 2026-12-22
+
+### Changed
+- The Strands Agents card says its six fixes are in review and none is
+  merged yet, and counts five bash bugs where it said three. Its link opens
+  a GitHub search across the whole strands-agents organization, because the
+  old one listed only one of the six pull requests.
+- The jdstack card and the paragraph about the agents say jdstack is a fork
+  of pstack.
+- The Verelyn and Privé cards say Joan closed them and left the sites up only
+  as demos.
+
 ## [2.10.1] - 2026-12-19
 
 ### Changed
