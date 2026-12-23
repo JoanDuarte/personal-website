@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.10.2] - 2026-12-22
+
+### Changed
+- The Strands Agents card says its six fixes are in review and none is
+  merged yet, and counts five bugs in its shell where it said three. Its
+  link opens a GitHub search across the whole strands-agents organization,
+  because the old one listed only one of the six pull requests.
+- The paragraph about open source lists nautilus_trader and Electricity Maps
+  as the projects where Joan fixes bugs, and says apart that he has fixes in
+  review at Strands Agents.
+- The jdstack card and the paragraph about the agents say jdstack is a fork
+  of pstack.
+- The Verelyn and Privé cards say Joan closed them and left the sites up only
+  as demos.
+- `joan-kb.md` says Verelyn and Privé closed in 2026 and Aequsy in 2025, with
+  no price or paying subscribers, and that Joan left university at 22, as the
+  site says. The live voice agent keeps the old text until someone uploads
+  the file.
+
 ## [2.10.1] - 2026-12-19
 
 ### Changed

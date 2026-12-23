@@ -417,7 +417,7 @@ const EXPECTED_LINKS = [
   "https://github.com/JoanDuarte/lc-checker", "https://github.com/JoanDuarte/grain-lineups",
   "https://github.com/nautechsystems/nautilus_trader/pulls?q=is%3Apr+author%3AJoanDuarte",
   "https://github.com/electricitymaps/electricitymaps-contrib/pulls?q=is%3Apr+author%3AJoanDuarte",
-  "https://github.com/strands-agents/harness-sdk/pulls?q=is%3Apr+author%3AJoanDuarte",
+  "https://github.com/search?q=org%3Astrands-agents+is%3Apr+author%3AJoanDuarte&type=pullrequests",
   "https://orca.dev", "https://github.com/JoanDuarte/jdstack", "https://www.chess.com/member/joanduarte98",
   "https://www.goodreads.com/joanduarte", "https://github.com/JoanDuarte", "https://x.com/jotyduarte",
   "https://www.linkedin.com/in/joanduarte/",
