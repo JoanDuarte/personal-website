@@ -1,4 +1,4 @@
-# The gates from .specify/memory/constitution.md, run on every push and PR.
+# Runs `bun run check` on every push and PR.
 # Vercel builds and deploys on its own; this only runs what Vercel does not:
 # lint, types, dead code and the hook guard's test.
 name: ci
