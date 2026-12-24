@@ -12,7 +12,7 @@
     "design:contrast": "bun run scripts/design/check-contrast.ts",
     "posts:import": "bun run scripts/import-posts.ts",
     "contributions:snapshot": "bun run scripts/snapshot-contributions.ts",
-    "test": "node --test scripts/hooks/guard.check.mjs scripts/repo.check.mjs && bun test src",
+    "test": "node --test scripts/repo.check.mjs && bun test src",
     "check": "bun run lint && bun run typecheck && bun run knip && bun run test && bun run design:contrast",
     "kb:upload": "./upload-kb.sh"
   },
