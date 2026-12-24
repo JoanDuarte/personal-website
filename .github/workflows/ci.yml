@@ -1,6 +1,6 @@
 # Runs `bun run check` on every push and PR.
 # Vercel builds and deploys on its own; this only runs what Vercel does not:
-# lint, types, dead code and the hook guard's test.
+# lint, types, dead code, tests and contrast.
 name: ci
 
 on:
@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # The guard test runs on node: the hook runs the guard with node.
+      # scripts/repo.check.mjs runs on node.
       - uses: actions/setup-node@v4
         with:
           node-version: 24
