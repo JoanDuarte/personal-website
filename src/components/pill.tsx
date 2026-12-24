@@ -2,7 +2,7 @@ import { type Lang, ui } from "@/lib/i18n";
 
 type Status = keyof (typeof ui)["en"]["status"];
 
-type Card = { title?: string; status?: Status; meta?: string; text: string; cta?: string };
+type Card = { title?: string; status?: Status; meta?: string; text: string; cta?: string; tap?: string };
 
 export function Pill({
   lang,
@@ -38,7 +38,7 @@ export function Pill({
           {card.cta ? (
             <span className="cta">
               <span className="mouse">{card.cta}</span>
-              <span className="touch">{ui[lang].tapAgain}</span>
+              <span className="touch">{card.tap ?? ui[lang].tapAgain}</span>
             </span>
           ) : null}
         </span>

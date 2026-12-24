@@ -98,7 +98,10 @@ paragraphs, Writing, and the contact paragraph.
   sentence, and a "Click to open…" hint. Cards also open on keyboard focus.
   On touch screens the first tap shows the card and a second tap, on the pill
   or the card, opens the link; a tap elsewhere or Escape closes it. There the
-  hint reads "Tap again to open" ("Tocá de nuevo para abrir"). The card
+  hint reads "Tap again to open" ("Tocá de nuevo para abrir"). The cards of
+  the open source projects Joan contributes to say only what the project is,
+  with its Y Combinator batch if it has one, and link to his merged pull
+  requests. The card
   slides sideways to stay 12px inside the screen
   (`src/components/card-taps.tsx`). Inception Crypto and Jdbrain have no
   public page, so they are not links.
