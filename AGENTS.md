@@ -11,5 +11,4 @@ If `~/.agents/skills/poteto-mode/SKILL.md` is missing or has no `orca-harness` b
 - Hex colors in `og-card.tsx` and `apple-icon.tsx` are intentional: Satori cannot read CSS variables.
 - Writing narrates what happened, with no punchlines or benefit lists.
 - A user-visible release bumps `VERSION` and adds a `CHANGELOG.md` entry.
-- Never hand-edit the skills listed in `skills-lock.json`. They are copies of other repos.
 - Production is the live site and the live voice agent. A merge to `main` deploys the site, and so does a production deploy from the Vercel CLI. A promote, a rollback or a domain change acts on the live site at once. An env change reaches it on the next deploy. `bun run kb:upload` and any change in ElevenLabs act on the live agent. Editing `joan-kb.md` or `flare-product-kb.md` changes nothing live until the upload.
