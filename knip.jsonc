@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  // Claude Code invokes scripts/hooks/guard.mjs from .claude/settings.json, outside JS imports.
+  // Run from the command line, outside JS imports.
   "entry": ["scripts/**/*.ts", "scripts/**/*.mjs"],
   // Knip does not follow .claude/skills symlinks; vendored skills carry standalone scripts.
   "ignore": [".agents/skills/**"],
