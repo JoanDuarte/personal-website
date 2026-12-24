@@ -60,7 +60,6 @@ const tints: Record<string, string> = {
   "lacortineriadeco.png": "#b07ad6",
   "obraya.svg": "#f5ab00",
   "obsidian.png": "#7e55d3",
-  "gh-electricitymaps.png": "#3fae6a",
   "gh-strands-agents.png": "#01cb60",
 };
 const inkLight = [0.7, 0.72, 0.76];

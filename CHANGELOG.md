@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.10.3] - 2026-12-24
+
+### Changed
+- The sentence about open source names Orca, LiteLLM, Strands Agents and
+  nautilus_trader. Electricity Maps and the sentence about fixes in review
+  at Strands Agents are gone.
+- Those four cards say what the project is, with its Y Combinator batch if it
+  has one, and link to Joan's merged pull requests. The LiteLLM card links to
+  the pull request he co-authored. They no longer describe each fix or show
+  star counts.
+- Orca has one card, shown in both places that name it. It also says Joan
+  runs his agents there, and it opens his merged pull requests instead of
+  orca.dev.
+- The paragraph about the agents and the jdstack card say jdstack is pstack
+  adapted to how Joan works.
+
 ## [2.10.2] - 2026-12-22
 
 ### Changed

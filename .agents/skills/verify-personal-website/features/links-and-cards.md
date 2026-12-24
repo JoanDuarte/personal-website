@@ -4,7 +4,7 @@ Every project is a pill with its logo. Hovering a pill lifts it and shows a card
 
 ## Sub-features
 
-- `links-match-design` verifies the 23 external hrefs, in order, against `landing.html`.
+- `links-match-design` verifies the 24 external hrefs, in order, against `landing.html`.
 - `logos-load` verifies every pill logo decodes.
 - `not-links` verifies Inception Crypto and Jdbrain render as spans (no public page).
 - `hover-card` verifies the Catherby card shows Live and its hint, and the pill lifts 2px.

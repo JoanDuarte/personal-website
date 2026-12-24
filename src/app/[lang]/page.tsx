@@ -41,11 +41,11 @@ function pills(lang: Lang) {
     duamak: p({ href: "https://duamak.com.ar", logo: "duamak-mark.png", name: "Duamak", card: { status: "client", text: en ? "A construction company. Website, ERP integration and ads." : "Una constructora. Sitio web, integración con el ERP y publicidad.", cta: t.site } }),
     lcChecker: p({ href: "https://github.com/JoanDuarte/lc-checker", logo: "github.png", name: "lc-checker", card: { status: "oss", text: en ? "Checks a letter of credit against its shipping documents." : "Revisa una carta de crédito contra sus documentos de embarque.", cta: t.onGitHub } }),
     grainLineups: p({ href: "https://github.com/JoanDuarte/grain-lineups", logo: "github.png", name: "grain-lineups", card: { status: "oss", text: en ? "Which ships are loading grain at each port." : "Qué barcos están cargando granos en cada puerto.", cta: t.onGitHub } }),
-    nautilus: p({ href: "https://github.com/nautechsystems/nautilus_trader/pulls?q=is%3Apr+author%3AJoanDuarte", logo: "gh-nautechsystems.png", name: "nautilus_trader", card: { status: "oss", meta: en ? "★ 32.4k · Rust trading engine" : "★ 32.4k · Motor de trading en Rust", text: en ? "Fix: a bracket order reopened a position after its exits closed." : "Fix: una orden bracket reabría una posición después de que sus salidas la cerraran.", cta: t.prs } }),
-    electricityMaps: p({ href: "https://github.com/electricitymaps/electricitymaps-contrib/pulls?q=is%3Apr+author%3AJoanDuarte", logo: "gh-electricitymaps.png", name: "Electricity Maps", card: { status: "oss", meta: en ? "★ 4.1k · Live carbon data for grids" : "★ 4.1k · Datos de carbono en vivo de las redes eléctricas", text: en ? "Fixes: Bolivia's new grid API, New England battery storage." : "Fixes: la nueva API de la red de Bolivia, el almacenamiento en baterías de New England.", cta: t.prs } }),
-    strands: p({ href: "https://github.com/search?q=org%3Astrands-agents+is%3Apr+author%3AJoanDuarte&type=pullrequests", logo: "gh-strands-agents.png", name: "Strands Agents", card: { status: "oss", meta: en ? "★ 9.5k · AWS's SDK for AI agents" : "★ 9.5k · El SDK de AWS para agentes de IA", text: en ? "Six fixes in review, none merged yet: citations for models that can't read them, and five bugs in its shell." : "Seis fixes en revisión, ninguno mergeado todavía: citas para modelos que no las pueden leer y cinco bugs en su shell.", cta: t.prs } }),
-    orca: p({ href: "https://orca.dev", logo: "orca.png", name: "Orca", card: { meta: en ? "Desktop app" : "App de escritorio", text: en ? "Where I run my agents: each one has its job, its memory and its own workspace." : "Donde corro mis agentes: cada uno tiene su tarea, su memoria y su propio espacio de trabajo.", cta: t.site } }),
-    jdstack: p({ href: "https://github.com/JoanDuarte/jdstack", logo: "github.png", name: "Jdstack", card: { title: "jdstack", status: "oss", meta: en ? "Fork of pstack, adapted by me" : "Fork de pstack, adaptado por mí", text: en ? "The skills and playbooks my agents follow: how to plan, fix a bug, review and ship." : "Las skills y playbooks que siguen mis agentes: cómo planear, arreglar un bug, revisar y publicar.", cta: t.onGitHub } }),
+    orca: p({ href: "https://github.com/stablyai/orca/pulls?q=is%3Apr+is%3Amerged+author%3AJoanDuarte", logo: "orca.png", name: "Orca", card: { status: "oss", meta: "Y Combinator W22", text: en ? "An app to run many AI agents at once. I run mine there." : "Una app para correr muchos agentes de IA a la vez. Ahí corro los míos.", cta: t.prs, tap: t.prsTap } }),
+    litellm: p({ href: "https://github.com/BerriAI/litellm/pull/61027", logo: "gh-berriai.png", name: "LiteLLM", card: { status: "oss", meta: "Y Combinator W23", text: en ? "A gateway to call 100+ AI models with one API." : "Un gateway para llamar a más de 100 modelos de IA con una sola API.", cta: t.coauthored(61027), tap: t.coauthoredTap(61027) } }),
+    strands: p({ href: "https://github.com/search?q=org%3Astrands-agents+is%3Apr+is%3Amerged+author%3AJoanDuarte&type=pullrequests", logo: "gh-strands-agents.png", name: "Strands Agents", card: { status: "oss", text: en ? "AWS's SDK for AI agents." : "El SDK de AWS para agentes de IA.", cta: t.prs, tap: t.prsTap } }),
+    nautilus: p({ href: "https://github.com/nautechsystems/nautilus_trader/pulls?q=is%3Apr+is%3Amerged+author%3AJoanDuarte", logo: "gh-nautechsystems.png", name: "nautilus_trader", card: { status: "oss", text: en ? "A trading engine written in Rust." : "Un motor de trading hecho en Rust.", cta: t.prs, tap: t.prsTap } }),
+    jdstack: p({ href: "https://github.com/JoanDuarte/jdstack", logo: "github.png", name: "Jdstack", card: { title: "jdstack", status: "oss", meta: en ? "pstack, adapted to how I work" : "pstack, adaptado a mi forma de trabajar", text: en ? "The skills and playbooks my agents follow: how to plan, fix a bug, review and ship." : "Las skills y playbooks que siguen mis agentes: cómo planear, arreglar un bug, revisar y publicar.", cta: t.onGitHub } }),
     jdbrain: p({ logo: "obsidian.png", name: "Jdbrain", card: { title: "jdbrain", status: "priv", text: en ? "My notes, books, courses and decisions, in one place my agents can read." : "Mis notas, libros, cursos y decisiones, en un lugar que mis agentes pueden leer." } }),
     chess: p({ href: `https://www.chess.com/${en ? "" : "es/"}member/joanduarte98`, logo: "chess.png", name: en ? "Chess" : "Ajedrez" }),
     reading: p({ href: "https://www.goodreads.com/joanduarte", logo: "goodreads.png", name: en ? "Reading" : "Lectura" }),
@@ -80,8 +80,7 @@ function Before({ lang }: { lang: Lang }) {
             Lo que más me atrapa hoy es el trading de commodities físicos
           </Link>
           : los barcos, las cartas de crédito, la gente que mueve el petróleo y los granos del mundo. Hago herramientas abiertas para eso, como{" "}
-          {p.lcChecker} y {p.grainLineups}, y arreglo bugs en proyectos open source como {p.nautilus} y {p.electricityMaps}. También tengo fixes en
-          revisión en {p.strands}, de AWS.
+          {p.lcChecker} y {p.grainLineups}. Arreglo bugs en proyectos open source como {p.orca}, {p.litellm}, {p.strands} y {p.nautilus}.
         </p>
       </>
     );
@@ -104,8 +103,7 @@ function Before({ lang }: { lang: Lang }) {
           Physical commodity trading is what I&apos;m most into right now
         </Link>
         : the ships, the letters of credit, the people who move the world&apos;s oil and grain. I build open tools for it, like {p.lcChecker} and{" "}
-        {p.grainLineups}, and I fix bugs in open source projects like {p.nautilus} and {p.electricityMaps}. I also have fixes in
-        review at AWS&apos;s {p.strands}.
+        {p.grainLineups}. I fix bugs in open source projects like {p.orca}, {p.litellm}, {p.strands} and {p.nautilus}.
       </p>
     </>
   );
@@ -117,7 +115,7 @@ function After({ lang }: { lang: Lang }) {
     return (
       <>
         <p>
-          Trabajo con un equipo chico de agentes de IA en {p.orca}. Siguen {p.jdstack}, mi fork de pstack, un set abierto de skills y playbooks, y comparten{" "}
+          Trabajo con un equipo de agentes de IA en {p.orca}. Siguen {p.jdstack}, pstack adaptado a mi forma de trabajar, y comparten{" "}
           {p.jdbrain}, mis notas, como memoria.
         </p>
         <p>
@@ -128,7 +126,7 @@ function After({ lang }: { lang: Lang }) {
   return (
     <>
       <p>
-        I work with a small team of AI agents in {p.orca}. They follow {p.jdstack}, my fork of pstack, an open set of skills and playbooks, and share{" "}
+        I work with a team of AI agents in {p.orca}. They follow {p.jdstack}, pstack adapted to how I work, and share{" "}
         {p.jdbrain}, my notes, as their memory.
       </p>
       <p>

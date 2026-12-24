@@ -148,4 +148,4 @@ Common flags for `all`:
 - `--url https://joanduarte.com` verifies a deployed site without launching Next.js locally.
 - `--feature <name>` drives one feature (`home-layout`, `links-and-cards`, `voice-orb`, `posts`, or `metadata-and-ssr`).
 - `--evidence-dir <dir>` writes proof artifacts to a caller-chosen folder.
-- `--check-external-links` fetches all 23 external pill links and records their status codes (advisory).
+- `--check-external-links` fetches all 24 external pill links and records their status codes (advisory).
