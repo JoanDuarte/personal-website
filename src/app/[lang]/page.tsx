@@ -45,7 +45,7 @@ function pills(lang: Lang) {
     litellm: p({ href: "https://github.com/BerriAI/litellm/pull/61027", logo: "gh-berriai.png", name: "LiteLLM", card: { status: "oss", meta: "Y Combinator W23", text: en ? "A gateway to call 100+ AI models with one API." : "Un gateway para llamar a más de 100 modelos de IA con una sola API.", cta: t.coauthored(61027), tap: t.coauthoredTap(61027) } }),
     strands: p({ href: "https://github.com/search?q=org%3Astrands-agents+is%3Apr+is%3Amerged+author%3AJoanDuarte&type=pullrequests", logo: "gh-strands-agents.png", name: "Strands Agents", card: { status: "oss", text: en ? "AWS's SDK for AI agents." : "El SDK de AWS para agentes de IA.", cta: t.prs, tap: t.prsTap } }),
     nautilus: p({ href: "https://github.com/nautechsystems/nautilus_trader/pulls?q=is%3Apr+is%3Amerged+author%3AJoanDuarte", logo: "gh-nautechsystems.png", name: "nautilus_trader", card: { status: "oss", text: en ? "A trading engine written in Rust." : "Un motor de trading hecho en Rust.", cta: t.prs, tap: t.prsTap } }),
-    jdstack: p({ href: "https://github.com/JoanDuarte/jdstack", logo: "github.png", name: "Jdstack", card: { title: "jdstack", status: "oss", meta: en ? "Fork of pstack, adapted by me" : "Fork de pstack, adaptado por mí", text: en ? "The skills and playbooks my agents follow: how to plan, fix a bug, review and ship." : "Las skills y playbooks que siguen mis agentes: cómo planear, arreglar un bug, revisar y publicar.", cta: t.onGitHub } }),
+    jdstack: p({ href: "https://github.com/JoanDuarte/jdstack", logo: "github.png", name: "Jdstack", card: { title: "jdstack", status: "oss", meta: en ? "pstack, adapted to how I work" : "pstack, adaptado a mi forma de trabajar", text: en ? "The skills and playbooks my agents follow: how to plan, fix a bug, review and ship." : "Las skills y playbooks que siguen mis agentes: cómo planear, arreglar un bug, revisar y publicar.", cta: t.onGitHub } }),
     jdbrain: p({ logo: "obsidian.png", name: "Jdbrain", card: { title: "jdbrain", status: "priv", text: en ? "My notes, books, courses and decisions, in one place my agents can read." : "Mis notas, libros, cursos y decisiones, en un lugar que mis agentes pueden leer." } }),
     chess: p({ href: `https://www.chess.com/${en ? "" : "es/"}member/joanduarte98`, logo: "chess.png", name: en ? "Chess" : "Ajedrez" }),
     reading: p({ href: "https://www.goodreads.com/joanduarte", logo: "goodreads.png", name: en ? "Reading" : "Lectura" }),
@@ -115,7 +115,7 @@ function After({ lang }: { lang: Lang }) {
     return (
       <>
         <p>
-          Trabajo con un equipo chico de agentes de IA en {p.orca}. Siguen {p.jdstack}, mi fork de pstack, un set abierto de skills y playbooks, y comparten{" "}
+          Trabajo con un equipo de agentes de IA en {p.orca}. Siguen {p.jdstack}, pstack adaptado a mi forma de trabajar, y comparten{" "}
           {p.jdbrain}, mis notas, como memoria.
         </p>
         <p>
@@ -126,7 +126,7 @@ function After({ lang }: { lang: Lang }) {
   return (
     <>
       <p>
-        I work with a small team of AI agents in {p.orca}. They follow {p.jdstack}, my fork of pstack, an open set of skills and playbooks, and share{" "}
+        I work with a team of AI agents in {p.orca}. They follow {p.jdstack}, pstack adapted to how I work, and share{" "}
         {p.jdbrain}, my notes, as their memory.
       </p>
       <p>

@@ -15,6 +15,8 @@ All notable changes to this project will be documented in this file.
 - Orca has one card, shown in both places that name it. It also says Joan
   runs his agents there, and it opens his merged pull requests instead of
   orca.dev.
+- The paragraph about the agents and the jdstack card say jdstack is pstack
+  adapted to how Joan works.
 
 ## [2.10.2] - 2026-12-22
 
