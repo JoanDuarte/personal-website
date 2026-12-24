@@ -1,15 +1,16 @@
-Joan Mateo Duarte Politi's personal site at <https://joanduarte.com>: the landing and the Writing posts, ported from the HTML design Joan approved.
+# personal-website
 
-Gates: `bun run check` (lint, types, knip, guard and repo rules, WCAG contrast) and `verify-personal-website` for real browser verification before shipping UI changes. Pull env vars with `vercel env pull .env.local`, never type them by hand.
+Joan's site, <https://joanduarte.com>: the landing and the Writing posts.
+
+Check: `bun run check`. A UI change also needs the `verify-personal-website` skill. Code changes follow jdstack's `poteto-mode`. Pull env vars with `vercel env pull .env.local`.
+
+If `~/.agents/skills/poteto-mode/SKILL.md` is missing or has no `orca-harness` beside it, stop and give the person this command: `npx -y skills add JoanDuarte/jdstack -s '*' -a claude-code -a codex -a antigravity -g -y`.
 
 - `DESIGN.md` is binding and wins over any design skill.
-- The intro, the moving background and the voice session are progressive enhancements: without JavaScript or with reduced motion, the text, links and graph are all there.
-- Writing (docs, commits, UI copy) narrates what happened, with no punchlines or benefit lists.
+- The intro, the moving background and the voice session are extras. Without JavaScript or with reduced motion, the text, links and graph are all there. When a call cannot start, the call bar shows an error and the page stays the same.
+- Hex colors in `og-card.tsx` and `apple-icon.tsx` are intentional: Satori cannot read CSS variables.
+- Writing narrates what happened, with no punchlines or benefit lists.
+- The site does not list Joan's courses or credentials.
 - A user-visible release bumps `VERSION` and adds a `CHANGELOG.md` entry.
-- Never hand-edit installed upstream skills.
-
-Production is the live site and the live voice agent. Vercel deploys `main` when a PR merges. A Vercel production deploy, promote, rollback, env or domain change, `bun run kb:upload`, and any change to the ElevenLabs agent need a person's yes, every time.
-
-Code work uses `jdstack` (`/poteto-mode` and its playbooks in `.agents/skills/`). Inside Orca, read `orca-harness` once per session for orchestration, browser verification, and workspace tools.
-
-Agents never merge. A person merges in GitHub.
+- Never hand-edit the skills listed in `skills-lock.json`. They are copies of other repos.
+- Production is the live site and the live voice agent. A merge to `main` deploys the site. A Vercel promote or rollback, and an env or domain change, act on the live site. `bun run kb:upload` and any change in ElevenLabs act on the live agent. Editing `joan-kb.md` or `flare-product-kb.md` changes nothing live until the upload.
