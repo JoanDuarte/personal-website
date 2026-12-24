@@ -12,8 +12,9 @@ All notable changes to this project will be documented in this file.
   has one, and link to Joan's merged pull requests. The LiteLLM card links to
   the pull request he co-authored. They no longer describe each fix or show
   star counts.
-- Orca has two cards: this one, and the one further down that says he runs
-  his agents there.
+- Orca has one card, shown in both places that name it. It also says Joan
+  runs his agents there, and it opens his merged pull requests instead of
+  orca.dev.
 
 ## [2.10.2] - 2026-12-22
 

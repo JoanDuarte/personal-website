@@ -41,11 +41,10 @@ function pills(lang: Lang) {
     duamak: p({ href: "https://duamak.com.ar", logo: "duamak-mark.png", name: "Duamak", card: { status: "client", text: en ? "A construction company. Website, ERP integration and ads." : "Una constructora. Sitio web, integración con el ERP y publicidad.", cta: t.site } }),
     lcChecker: p({ href: "https://github.com/JoanDuarte/lc-checker", logo: "github.png", name: "lc-checker", card: { status: "oss", text: en ? "Checks a letter of credit against its shipping documents." : "Revisa una carta de crédito contra sus documentos de embarque.", cta: t.onGitHub } }),
     grainLineups: p({ href: "https://github.com/JoanDuarte/grain-lineups", logo: "github.png", name: "grain-lineups", card: { status: "oss", text: en ? "Which ships are loading grain at each port." : "Qué barcos están cargando granos en cada puerto.", cta: t.onGitHub } }),
-    orcaFixes: p({ href: "https://github.com/stablyai/orca/pulls?q=is%3Apr+is%3Amerged+author%3AJoanDuarte", logo: "orca.png", name: "Orca", card: { status: "oss", meta: "Y Combinator W22", text: en ? "An app to run many AI agents at once." : "Una app para correr muchos agentes de IA a la vez.", cta: t.prs, tap: t.prsTap } }),
+    orca: p({ href: "https://github.com/stablyai/orca/pulls?q=is%3Apr+is%3Amerged+author%3AJoanDuarte", logo: "orca.png", name: "Orca", card: { status: "oss", meta: "Y Combinator W22", text: en ? "An app to run many AI agents at once. I run mine there." : "Una app para correr muchos agentes de IA a la vez. Ahí corro los míos.", cta: t.prs, tap: t.prsTap } }),
     litellm: p({ href: "https://github.com/BerriAI/litellm/pull/61027", logo: "gh-berriai.png", name: "LiteLLM", card: { status: "oss", meta: "Y Combinator W23", text: en ? "A gateway to call 100+ AI models with one API." : "Un gateway para llamar a más de 100 modelos de IA con una sola API.", cta: t.coauthored(61027), tap: t.coauthoredTap(61027) } }),
     strands: p({ href: "https://github.com/search?q=org%3Astrands-agents+is%3Apr+is%3Amerged+author%3AJoanDuarte&type=pullrequests", logo: "gh-strands-agents.png", name: "Strands Agents", card: { status: "oss", text: en ? "AWS's SDK for AI agents." : "El SDK de AWS para agentes de IA.", cta: t.prs, tap: t.prsTap } }),
     nautilus: p({ href: "https://github.com/nautechsystems/nautilus_trader/pulls?q=is%3Apr+is%3Amerged+author%3AJoanDuarte", logo: "gh-nautechsystems.png", name: "nautilus_trader", card: { status: "oss", text: en ? "A trading engine written in Rust." : "Un motor de trading hecho en Rust.", cta: t.prs, tap: t.prsTap } }),
-    orca: p({ href: "https://orca.dev", logo: "orca.png", name: "Orca", card: { meta: en ? "Desktop app" : "App de escritorio", text: en ? "Where I run my agents: each one has its job, its memory and its own workspace." : "Donde corro mis agentes: cada uno tiene su tarea, su memoria y su propio espacio de trabajo.", cta: t.site } }),
     jdstack: p({ href: "https://github.com/JoanDuarte/jdstack", logo: "github.png", name: "Jdstack", card: { title: "jdstack", status: "oss", meta: en ? "Fork of pstack, adapted by me" : "Fork de pstack, adaptado por mí", text: en ? "The skills and playbooks my agents follow: how to plan, fix a bug, review and ship." : "Las skills y playbooks que siguen mis agentes: cómo planear, arreglar un bug, revisar y publicar.", cta: t.onGitHub } }),
     jdbrain: p({ logo: "obsidian.png", name: "Jdbrain", card: { title: "jdbrain", status: "priv", text: en ? "My notes, books, courses and decisions, in one place my agents can read." : "Mis notas, libros, cursos y decisiones, en un lugar que mis agentes pueden leer." } }),
     chess: p({ href: `https://www.chess.com/${en ? "" : "es/"}member/joanduarte98`, logo: "chess.png", name: en ? "Chess" : "Ajedrez" }),
@@ -81,7 +80,7 @@ function Before({ lang }: { lang: Lang }) {
             Lo que más me atrapa hoy es el trading de commodities físicos
           </Link>
           : los barcos, las cartas de crédito, la gente que mueve el petróleo y los granos del mundo. Hago herramientas abiertas para eso, como{" "}
-          {p.lcChecker} y {p.grainLineups}. Arreglo bugs en proyectos open source como {p.orcaFixes}, {p.litellm}, {p.strands} y {p.nautilus}.
+          {p.lcChecker} y {p.grainLineups}. Arreglo bugs en proyectos open source como {p.orca}, {p.litellm}, {p.strands} y {p.nautilus}.
         </p>
       </>
     );
@@ -104,7 +103,7 @@ function Before({ lang }: { lang: Lang }) {
           Physical commodity trading is what I&apos;m most into right now
         </Link>
         : the ships, the letters of credit, the people who move the world&apos;s oil and grain. I build open tools for it, like {p.lcChecker} and{" "}
-        {p.grainLineups}. I fix bugs in open source projects like {p.orcaFixes}, {p.litellm}, {p.strands} and {p.nautilus}.
+        {p.grainLineups}. I fix bugs in open source projects like {p.orca}, {p.litellm}, {p.strands} and {p.nautilus}.
       </p>
     </>
   );

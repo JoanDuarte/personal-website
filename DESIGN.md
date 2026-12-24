@@ -101,7 +101,8 @@ paragraphs, Writing, and the contact paragraph.
   hint reads "Tap again to open" ("Tocá de nuevo para abrir"). The cards of
   the open source projects Joan contributes to say only what the project is,
   with its Y Combinator batch if it has one, and link to his merged pull
-  requests. Their hint says so, on touch screens too. The card
+  requests. Their hint says so, on touch screens too. Orca's card also says
+  Joan runs his agents there, and both mentions of Orca show it. The card
   slides sideways to stay 12px inside the screen
   (`src/components/card-taps.tsx`). Inception Crypto and Jdbrain have no
   public page, so they are not links.
