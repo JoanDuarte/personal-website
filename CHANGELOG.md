@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.10.3] - 2026-12-24
+
+### Changed
+- The sentence about open source names Orca, LiteLLM, Strands Agents and
+  nautilus_trader. Electricity Maps and the sentence about fixes in review
+  at Strands Agents are gone.
+- Orca has a second card, about Joan's two merged fixes. The card further
+  down still says he runs his agents there.
+- LiteLLM has a card for the bug Joan reported and whose fix he co-authored.
+- The Strands Agents card says one fix is merged and more are in review.
+- The star counts on the Strands Agents and nautilus_trader cards are
+  current.
+
 ## [2.10.2] - 2026-12-22
 
 ### Changed

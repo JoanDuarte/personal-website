@@ -181,7 +181,7 @@ hidden tab.
   Flare `#fb8002`, Stevay `#6b74ff`, Duamak `#c9a46b`, Inception Crypto
   `#4b79ed`, DL3ARN `#cca054`, Verelyn `#3550ee`, Privé `#2f8f80`, Aequsy
   `#f0b400`, La Cortinería `#b07ad6`, ObraYa `#f5ab00`, jdbrain `#7e55d3`,
-  Electricity Maps `#3fae6a`, Strands Agents `#01cb60`. Pills without a brand
+  Strands Agents `#01cb60`. Pills without a brand
   color keep the grey.
   The tint is the landing's only: post pages and the 404 have the same
   halftone, with the same fade under the text column, in grey.
