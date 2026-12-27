@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.11.1] - 2026-12-27
+
+### Fixed
+- On `/familytree` and `/es/familytree`, the card of an opened person appears
+  above every other element. The next pill used to cover it.
+- Both pages show the correct year for one wedding.
+
 ## [2.11.0] - 2026-12-27
 
 ### Added
