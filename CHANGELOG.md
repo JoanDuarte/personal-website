@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.11.0] - 2026-12-27
+
+### Added
+- Two unlisted static pages, `/familytree` in English and `/es/familytree` in
+  Spanish. They follow the EN/ES switch and ask search engines not to index
+  them.
+
 ## [2.10.3] - 2026-12-24
 
 ### Changed

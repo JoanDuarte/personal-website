@@ -22,7 +22,11 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return {
       beforeFiles: [{ source: "/", destination: "/en" }],
-      afterFiles: [{ source: "/writing/:slug", destination: "/en/writing/:slug" }],
+      afterFiles: [
+        { source: "/writing/:slug", destination: "/en/writing/:slug" },
+        { source: "/familytree", destination: "/familytree.html" },
+        { source: "/es/familytree", destination: "/es/familytree.html" },
+      ],
     };
   },
   async redirects() {
@@ -32,6 +36,14 @@ const nextConfig: NextConfig = {
       { source: "/en/:path*", destination: "/:path*", permanent: true },
       { source: "/", has: es, destination: "/es", permanent: false },
       { source: "/writing/:slug", has: es, destination: "/es/writing/:slug", permanent: false },
+      { source: "/familytree", has: es, destination: "/es/familytree", permanent: false },
+    ];
+  },
+  async headers() {
+    const headers = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
+    return [
+      { source: "/:page(familytree|familytree\\.html)", headers },
+      { source: "/es/:page(familytree|familytree\\.html)", headers },
     ];
   },
 };
